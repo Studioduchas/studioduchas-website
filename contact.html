@@ -36,11 +36,12 @@
       <a class="btn light" style="justify-self:start" href="https://cal.com/studioduchas/design-consultation" target="_blank" rel="noopener">Book a consultation</a></div>
     <p class="muted">Or email <a href="mailto:hello@studioduchas.com">hello@studioduchas.com</a></p>
   </div>
-  <form class="form" action="https://formsubmit.co/hello@studioduchas.com" method="POST">
-    <input type="hidden" name="_subject" value="New enquiry from studioduchas.com">
-    <input type="hidden" name="_next" value="https://studioduchas.com/thanks.html">
-    <input type="hidden" name="_template" value="table">
-    <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <form class="form" action="https://api.web3forms.com/submit" method="POST">
+    <input type="hidden" name="access_key" value="9590b66d-44b4-4c16-988c-ec7a45e43f5b">
+    <input type="hidden" name="subject" value="New enquiry from studioduchas.com">
+    <input type="hidden" name="from_name" value="studioduchas.com">
+    <input type="hidden" name="redirect" value="https://studioduchas.com/thanks.html">
+    <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
     <div class="two"><label for="first">First name<input id="first" type="text" name="First name" required autocomplete="given-name"></label>
     <label for="last">Last name<input id="last" type="text" name="Last name" required autocomplete="family-name"></label></div>
     <label for="email">Email<input id="email" type="email" name="email" required autocomplete="email"></label>

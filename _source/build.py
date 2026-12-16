@@ -7,6 +7,7 @@ SITE = "https://studioduchas.com"
 EMAIL = "hello@studioduchas.com"
 INSTAGRAM = "https://www.instagram.com/studio_duchas/"
 # Set this to Brian's Acuity scheduling link when he sends it.
+FORM_KEY = os.environ.get("FORM_KEY", "9590b66d-44b4-4c16-988c-ec7a45e43f5b")
 ACUITY = os.environ.get("ACUITY_URL", "contact.html#book")
 ACUITY_EXTERNAL = ACUITY.startswith("http")
 CONSULT = "https://cal.com/studioduchas/design-consultation"
@@ -58,6 +59,8 @@ COTTAGE = '''<svg viewBox="0 0 900 780" fill="none" stroke="#2B2A27" stroke-line
 <path d="M330 478 L420 540 M120 700 L170 645 M680 700 L727 532 M595 118 L540 170" stroke="#4F6B6E" stroke-width="1"/></svg>'''
 
 NAV = [("index.html", "Home"), ("about.html", "About Us"), ("services.html", "Services"), ("projects.html", "Projects"), ("contact.html", "Contact"), ("legal.html", "Legal")]
+if os.environ.get("PRICING") == "1":
+    NAV.insert(3, ("pricing.html", "Pricing"))
 LEGAL_PAGES = ("legal.html", "terms.html", "privacy.html", "accessibility.html")
 
 
@@ -222,11 +225,12 @@ contact = f'''
       <a class="btn light" style="justify-self:start" href="{CONSULT}" target="_blank" rel="noopener">Book a consultation</a></div>
     <p class="muted">Or email <a href="mailto:{EMAIL}">{EMAIL}</a></p>
   </div>
-  <form class="form" action="https://formsubmit.co/{EMAIL}" method="POST">
-    <input type="hidden" name="_subject" value="New enquiry from studioduchas.com">
-    <input type="hidden" name="_next" value="{SITE}/thanks.html">
-    <input type="hidden" name="_template" value="table">
-    <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <form class="form" action="https://api.web3forms.com/submit" method="POST">
+    <input type="hidden" name="access_key" value="{FORM_KEY}">
+    <input type="hidden" name="subject" value="New enquiry from studioduchas.com">
+    <input type="hidden" name="from_name" value="studioduchas.com">
+    <input type="hidden" name="redirect" value="{SITE}/thanks.html">
+    <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
     <div class="two"><label for="first">First name<input id="first" type="text" name="First name" required autocomplete="given-name"></label>
     <label for="last">Last name<input id="last" type="text" name="Last name" required autocomplete="family-name"></label></div>
     <label for="email">Email<input id="email" type="email" name="email" required autocomplete="email"></label>
@@ -265,7 +269,7 @@ privacy = legal("Legal", "Privacy Statement", "How Studio Dúchas collects, uses
  ("Who I am", f"<p>Studio Dúchas is a design studio based in Northern Ireland, and is responsible for the personal data collected through this website. Contact: <a href=\"mailto:{EMAIL}\">{EMAIL}</a>.</p>"),
  ("What I collect", "<ul><li>Your name, email and message when you use the contact form</li><li>Your name, email, phone (if given) and appointment details when you book a call</li><li>Your email, if you tick the box for news and new work</li></ul>"),
  ("Why I use it", "<p>To reply to your enquiry, arrange and hold consultations, and prepare a quote if you ask for one. That's because you asked me to, or because it's needed to provide a service. News emails are sent only if you opt in, and you can unsubscribe at any time.</p>"),
- ("Who else handles it", "<p>Your data passes through the services that run this site: GitHub Pages (hosting), FormSubmit (delivering contact form messages by email), Cal.com (bookings), Stripe (consultation payments) and Google Workspace (email). Some of these may store data outside the UK under approved safeguards. I never sell your data or share it for marketing.</p>"),
+ ("Who else handles it", "<p>Your data passes through the services that run this site: GitHub Pages (hosting), Web3Forms (delivering contact form messages by email), Cal.com (bookings), Stripe (consultation payments) and Google Workspace (email). Some of these may store data outside the UK under approved safeguards. I never sell your data or share it for marketing.</p>"),
  ("How long I keep it", "<p>Enquiries that don't become projects are deleted after 12 months. Project records are kept for 6 years, for tax and insurance reasons. Mailing list details are kept until you unsubscribe.</p>"),
  ("Your rights", "<p>You can ask to see, correct or delete your data, or object to how it's used. Email me and I'll reply within one month. If you're unhappy with how I've handled your data, you can complain to the Information Commissioner's Office at <a href=\"https://ico.org.uk\" target=\"_blank\" rel=\"noopener\">ico.org.uk</a>.</p>"),
  ("Cookies", "<p>This website doesn't use cookies, analytics or tracking, and its fonts are hosted on the site itself. The booking pages, run by Cal.com, and the payment page, run by Stripe, may set their own essential cookies.</p>"),
@@ -287,6 +291,46 @@ legalhub = f'''<section class="hero"><div class="wrap legal stack">
 <div class="item"><span class="n">02</span><h2><a href="privacy.html">Privacy Statement</a></h2><p>What personal data is collected, why, who handles it, and your rights.</p></div>
 <div class="item"><span class="n">03</span><h2><a href="accessibility.html">Accessibility Statement</a></h2><p>How the site supports everyone, and how to ask for another format.</p></div>
 </div><p class="muted" style="margin-top:28px;font-size:14px">Questions about any of these? Email <a href="mailto:{EMAIL}">{EMAIL}</a>.</p></div></section>'''
+
+def prow(name, note, founding, standard):
+    return f'<div class="prow"><div><h3>{name}</h3><p class="muted">{note}</p></div><div class="pp"><span class="from">from</span><span class="now">£{founding}</span><span class="was">usually from £{standard}</span></div></div>'
+
+pricing = f'''
+<section class="hero" style="padding-bottom:24px"><div class="wrap stack">
+  <span class="eyebrow">Pricing</span><h1 style="max-width:16ch">Clear, fixed fees. No surprises.</h1>
+  <p class="lead">Every project gets a written, fixed-fee quote before any work starts. Prices below are starting points, so you know what to expect before we talk. Larger or more complex projects are quoted individually.</p>
+</div></section>
+<section style="padding-top:8px;padding-bottom:8px"><div class="wrap">
+  <div class="founding"><span class="eyebrow">Founding client offer</span><p><strong>The studio is new, so the first 10 clients get founding prices,</strong> shown below. Standard prices apply after that.</p></div>
+</div></section>
+<section><div class="wrap">
+  <div class="pgroup" id="consult"><span class="eyebrow">Start here</span><h2>Consultations</h2>
+    <div class="prow"><div><h3>Intro call · 30 minutes</h3><p class="muted">A relaxed chat about your site and ideas, and which service fits.</p></div><div class="pp"><span class="now">Free</span></div></div>
+    <div class="prow"><div><h3>Design consultation · 1 hour</h3><p class="muted">A focused hour by video or on site: options sketched together and clear next steps. The fee comes off your first invoice if you go ahead with a project.</p></div><div class="pp"><span class="now">£95</span></div></div>
+  </div>
+  <div class="pgroup" id="concept"><span class="eyebrow">01</span><h2>Concept Design</h2>
+    {prow("Concept pack", "Site visit, brief, sketch options, massing studies and a preferred layout with a short design summary.", "450", "650")}
+  </div>
+  <div class="pgroup" id="planning"><span class="eyebrow">02</span><h2>Planning Drawings</h2>
+    {prow("Single-storey extension or dormer", "Survey, existing and proposed plans, elevations and sections, site and location plans.", "950", "1,350")}
+    {prow("Two-storey extension", "As above, for larger or two-storey additions.", "1,550", "2,100")}
+    {prow("Certificate of Lawfulness", "Drawings to confirm your project doesn't need full planning permission.", "550", "800")}
+  </div>
+  <div class="pgroup" id="visuals"><span class="eyebrow">03</span><h2>Architectural Visuals</h2>
+    {prow("Concept visual", "A single clear image to test an idea or explain a design.", "175", "250")}
+    {prow("Photoreal still", "One high-quality interior or exterior image.", "325", "450")}
+    {prow("Set of three photoreal stills", "Three views of the same project, ideal for marketing or approval.", "800", "1,100")}
+  </div>
+</div></section>
+<section class="band-paper"><div class="wrap grid-2" style="align-items:start">
+  <div class="stack"><span class="eyebrow">Good to know</span><h2>What's included, and what isn't</h2>
+    <ul class="ticks"><li>A fixed quote in writing before work starts</li><li>One round of changes on each stage</li><li>Drawings sent as PDF, ready to submit or print</li><li>Travel free within 15 miles of Derry, then 45p a mile</li><li>Extra work beyond the quote at £60 an hour, always agreed first</li></ul></div>
+  <div class="stack"><h3 style="margin-top:44px">Not included</h3>
+    <ul class="ticks no"><li>Council planning fees, paid directly to the council (currently about £347 for a householder application and £307 for a Certificate of Lawfulness)</li><li>Structural engineer, topographical survey or specialist reports</li><li>Building Regulations or construction drawings</li></ul>
+    <p class="muted" style="font-size:14px">Payment: 50% to start, 50% on delivery. No VAT is charged. Prices are starting points; your written quote is fixed.</p></div>
+</div></section>
+{CTA}'''
+
 
 def projcard(n, kind, title, text):
     return f'<div class="card">{plate(kind)}<span class="num">{n:02d} · {kind}</span><h3>{title}</h3><p class="muted">{text}</p><span class="soon">Coming soon</span></div>'
@@ -313,6 +357,7 @@ PAGES = {
  "index.html": ("Home", "Studio Dúchas: architectural design, concept design, planning drawings and visuals, rooted in heritage and designed for place.", home),
  "services.html": ("Services", "Concept design, planning drawings and architectural visuals from Studio Dúchas.", services),
  "about.html": ("About Us", "Studio Dúchas is a design studio founded on heritage: build forward from where you come from.", about),
+ **({"pricing.html": ("Pricing", "Guide prices for concept design, planning drawings and architectural visuals from Studio Dúchas.", pricing)} if os.environ.get("PRICING") == "1" else {}),
  "projects.html": ("Projects", "Selected work from Studio Dúchas: concept design, planning drawings and architectural visuals.", projects),
  "contact.html": ("Contact", "Tell Studio Dúchas about your project, or book a free 30-minute intro call.", contact),
  "thanks.html": ("Thank you", "Your enquiry has been sent.", thanks),
