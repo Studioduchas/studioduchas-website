@@ -101,6 +101,14 @@ details.sec[open]{padding-bottom:14px}
 .room{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr 28px;gap:6px;margin-bottom:6px}
 .room textarea{grid-column:1/-1;min-height:38px;font-size:14px}
 .room input{padding:7px 6px;min-width:0}.room>*{min-width:0}
+.rbox{border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:10px}
+.r2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px}.r2 label,.ops label{font-size:11px;color:#6b665d;display:block}
+.r2 input,.ops input,.ops select{min-width:0;padding:6px;font:inherit;font-size:14px;width:100%;border:1px solid var(--stone);border-radius:6px}
+.ops{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr 24px;gap:4px;align-items:end;margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)}.ops>div:nth-child(5){grid-column:1/5;grid-row:2}.ops>.x{grid-column:5;grid-row:1}
+.sk{display:grid;grid-template-columns:1fr;gap:10px;margin-top:8px}
+.sk .slot{border:1px dashed var(--stone);border-radius:8px;padding:8px;display:flex;gap:10px;align-items:center}
+.sk .slot img{width:110px;height:80px;object-fit:cover;border-radius:4px}
+.sk .slot span{flex:1;font-size:14px}
 .roomhd{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr 28px;gap:6px;font-size:11px;color:#6b665d;text-transform:uppercase;letter-spacing:.08em}
 .photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:8px}
 .ph{background:#f6f3ee;border-radius:8px;overflow:hidden;position:relative}
@@ -120,6 +128,7 @@ details.sec[open]{padding-bottom:14px}
 .pv .kv td:first-child{width:38%;color:#6b665d}
 .pv .pp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pv .pp figure{margin:0;break-inside:avoid}
+.pv .skp figure{margin:0 0 12px;break-inside:avoid}.pv .skp img{width:100%;max-height:600px;object-fit:contain}
 .pv .pp img{width:100%;max-height:270px;object-fit:contain;background:#f6f3ee}
 .pv figcaption{font-size:11.5px;color:#4a4740;margin-top:3px}
 @media print{
@@ -165,15 +174,22 @@ details.sec[open]{padding-bottom:14px}
     <label class="f">Windows and doors (material, condition)</label><input type="text" data-k="e_windows">
     <div class="row2"><div><label class="f">Ground floor ceiling height</label><input type="text" data-k="e_gfh"></div><div><label class="f">First floor ceiling height</label><input type="text" data-k="e_ffh"></div></div>
     <div class="row2"><div><label class="f">Typical cill height</label><input type="text" data-k="e_cill"></div><div><label class="f">Typical head height</label><input type="text" data-k="e_head"></div></div>
+    <div class="row2"><div><label class="f">Eaves height (from ground)</label><input type="text" data-k="e_eaves"></div><div><label class="f">Ridge height (from ground)</label><input type="text" data-k="e_ridge"></div></div>
+    <label class="f">Roof pitch (degrees)</label><input type="text" data-k="e_pitch">
     <div id="yn_building"></div>
     <label class="f">Condition notes</label><textarea data-k="e_notes"></textarea>
   </details>
   <details class="sec"><summary>Services</summary><div id="yn_services"></div>
     <label class="f">Services notes (locations of boiler, meters, fuse board, soil stack)</label><textarea data-k="sv_notes"></textarea>
   </details>
+  <details class="sec"><summary>Survey sketches</summary>
+    <p class="sub">Draw each plan and elevation by hand with running dimensions, then photograph it here. Sketches are kept sharper than site photos.</p>
+    <div class="sk" id="sketches"></div>
+    <input type="file" id="skIn" accept="image/*" capture="environment" hidden>
+    <button type="button" class="btn ghost small" id="addSk" style="margin-top:8px">+ Add another sketch</button>
+  </details>
   <details class="sec"><summary>Rooms and measurements</summary>
-    <p class="sub">Sizes in metres. Add a note for anything odd: chimney breasts, steps, sloping ceilings.</p>
-    <div class="roomhd"><span>Room</span><span>Length</span><span>Width</span><span>Height</span><span></span></div>
+    <p class="sub">Sizes in metres. Measure both diagonals to check the room is square, and add each window and door.</p>
     <div id="rooms"></div>
     <button type="button" class="btn ghost small" id="addRoom">+ Add room</button>
     <label class="f">External overall sizes and garden</label><textarea data-k="m_ext"></textarea>
@@ -211,9 +227,12 @@ const YN = {
  building:["Signs of damp","Cracking or movement","Chimney to keep or remove","Loft space usable","Asbestos suspected (older textured ceilings, boards)"],
  services:["Mains gas","Oil tank","Septic tank or treatment plant","Soil stack near the work","Boiler or flue affected","Underfloor or pipes to move"]
 };
-const LEAVE = ["Photos of every elevation and the street","Photos of each room affected","All rooms measured, including heights","Overall external sizes and boundaries","Window and door positions and sizes","Roof pitch and eaves and ridge heights","Levels and steps noted","Next steps and fee agreed with the client"];
+const LEAVE = ["Photos of every elevation and the street","Photos of each room affected","All rooms measured, including heights","Overall external sizes and boundaries","Window and door positions and sizes","Roof pitch and eaves and ridge heights","Diagonals measured in each room","Wall thicknesses at doors and windows","Hand sketches photographed for each floor and elevation","Levels and steps noted","Next steps and fee agreed with the client"];
 
 let V = null, photos = [];
+const SK_DEFAULT = ["Ground floor plan","First floor plan","Front elevation","Rear elevation","Side elevation","Site plan"];
+const newRoom = () => ({n:"",l:"",w:"",h:"",d1:"",d2:"",wall:"",note:"",ops:[]});
+let skTarget = null;
 // ---- IndexedDB ----
 let dbp = new Promise((res,rej)=>{ const r=indexedDB.open("sd-sitevisits",1); r.onupgradeneeded=()=>r.result.createObjectStore("visits",{keyPath:"id"}); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); });
 const tx = async (mode, fn) => { const db = await dbp; return new Promise((res,rej)=>{ const t=db.transaction("visits",mode); const s=t.objectStore("visits"); const out=fn(s); t.oncomplete=()=>res(out&&out.result!==undefined?out.result:out); t.onerror=()=>rej(t.error); }); };
@@ -222,7 +241,7 @@ const allV = () => tx("readonly", s=>s.getAll());
 const getV = id => tx("readonly", s=>s.get(id));
 const delV = id => tx("readwrite", s=>s.delete(id));
 
-function blank(){ return {id:"v"+Date.now().toString(36), date:new Date().toISOString().slice(0,10), time:new Date().toTimeString().slice(0,5), yn:{}, ync:{}, leave:{}, rooms:[{n:"",l:"",w:"",h:"",note:""}], photos:[]}; }
+function blank(){ return {id:"v"+Date.now().toString(36), date:new Date().toISOString().slice(0,10), time:new Date().toTimeString().slice(0,5), yn:{}, ync:{}, leave:{}, rooms:[newRoom()], photos:[], sketches:SK_DEFAULT.map(n=>({name:n,src:""}))}; }
 
 function drawYN(){
   for (const [g,items] of Object.entries(YN)) {
@@ -233,14 +252,23 @@ function drawYN(){
   $("leave").innerHTML = LEAVE.map((t,i)=>`<label><input type="checkbox" data-lv="${i}" ${V.leave[i]?"checked":""}> ${t}</label>`).join("");
 }
 function drawRooms(){
-  $("rooms").innerHTML = V.rooms.map((r,i)=>`<div class="room"><input type="text" placeholder="e.g. Kitchen" value="${esc(r.n)}" data-r="${i}" data-f="n"><input inputmode="decimal" value="${esc(r.l)}" data-r="${i}" data-f="l"><input inputmode="decimal" value="${esc(r.w)}" data-r="${i}" data-f="w"><input inputmode="decimal" value="${esc(r.h)}" data-r="${i}" data-f="h"><button type="button" class="x" data-rdel="${i}" aria-label="Remove room">×</button><textarea placeholder="Notes" data-r="${i}" data-f="note">${esc(r.note)}</textarea></div>`).join("");
+  $("rooms").innerHTML = V.rooms.map((r,i)=>{ r.ops=r.ops||[];
+   return `<div class="rbox"><div class="room" style="grid-template-columns:1.6fr 1fr 1fr 1fr 28px"><input type="text" placeholder="Room, e.g. Kitchen" value="${esc(r.n)}" data-r="${i}" data-f="n"><input inputmode="decimal" placeholder="Length" value="${esc(r.l)}" data-r="${i}" data-f="l"><input inputmode="decimal" placeholder="Width" value="${esc(r.w)}" data-r="${i}" data-f="w"><input inputmode="decimal" placeholder="Height" value="${esc(r.h)}" data-r="${i}" data-f="h"><button type="button" class="x" data-rdel="${i}" aria-label="Remove room">×</button></div>
+   <div class="r2"><div><label>Diagonal 1</label><input inputmode="decimal" value="${esc(r.d1)}" data-r="${i}" data-f="d1"></div><div><label>Diagonal 2</label><input inputmode="decimal" value="${esc(r.d2)}" data-r="${i}" data-f="d2"></div><div><label>External wall thickness</label><input inputmode="decimal" value="${esc(r.wall)}" data-r="${i}" data-f="wall"></div></div>
+   ${r.ops.map((o,j)=>`<div class="ops"><div><label>Type</label><select data-o="${i}:${j}" data-of="t">${["Window","Door","Rooflight","Opening"].map(t=>`<option${o.t===t?" selected":""}>${t}</option>`).join("")}</select></div><div><label>Width</label><input inputmode="decimal" value="${esc(o.w)}" data-o="${i}:${j}" data-of="w"></div><div><label>Height</label><input inputmode="decimal" value="${esc(o.h)}" data-o="${i}:${j}" data-of="h"></div><div><label>Cill</label><input inputmode="decimal" value="${esc(o.c)}" data-o="${i}:${j}" data-of="c"></div><div><label>Wall / from corner</label><input type="text" value="${esc(o.p)}" data-o="${i}:${j}" data-of="p"></div><button type="button" class="x" data-odel="${i}:${j}" aria-label="Remove">×</button></div>`).join("")}
+   <button type="button" class="btn ghost small" data-oadd="${i}" style="margin:8px 0 4px">+ Window or door</button>
+   <textarea placeholder="Notes: chimney breasts, steps, sloping ceilings, radiators" data-r="${i}" data-f="note" style="width:100%;min-height:38px;font-size:14px">${esc(r.note)}</textarea></div>`; }).join("");
+}
+function drawSketches(){
+  V.sketches = V.sketches || SK_DEFAULT.map(n=>({name:n,src:""}));
+  $("sketches").innerHTML = V.sketches.map((k,i)=>`<div class="slot">${k.src?`<img src="${k.src}" alt="">`:""}<span><input type="text" value="${esc(k.name)}" data-skn="${i}" style="font-size:14px;padding:5px 7px"></span><button type="button" class="btn ${k.src?"ghost ":""}small" data-skadd="${i}">${k.src?"Retake":"Add"}</button>${k.src?`<button type="button" class="x" data-skdel="${i}" aria-label="Remove">×</button>`:""}</div>`).join("");
 }
 function drawPhotos(){
   $("photos").innerHTML = V.photos.map((p,i)=>`<div class="ph"><img src="${p.src}" alt=""><button type="button" class="x" data-pdel="${i}" aria-label="Remove photo">×</button><input type="text" placeholder="Label, e.g. Rear elevation" value="${esc(p.label)}" data-pl="${i}"></div>`).join("");
 }
 function fill(){
   document.querySelectorAll("[data-k]").forEach(e=>e.value=V[e.dataset.k]||"");
-  drawYN(); drawRooms(); drawPhotos();
+  drawYN(); drawRooms(); drawPhotos(); drawSketches();
 }
 let saveT;
 function touch(){ clearTimeout(saveT); $("status").textContent="Saving…"; saveT=setTimeout(async()=>{ V.updated=new Date().toISOString(); try{ await putV(V); LS.setItem("sdv-current",V.id); $("status").textContent="Saved on this device"; drawSaved(); }catch(e){ $("status").textContent="Couldn't save: storage may be full"; } },400); }
@@ -254,13 +282,14 @@ function drawPick(){
   $("pick").innerHTML = `<option value="">Choose…</option>` + P.map(p=>`<option value="${p.id}">${esc(p.client)} – ${esc(p.project)}</option>`).join("");
 }
 
+async function shrink(f, max, q){
+  const img = await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=URL.createObjectURL(f); });
+  const s = Math.min(1, max/Math.max(img.width,img.height)); const c=document.createElement("canvas"); c.width=Math.round(img.width*s); c.height=Math.round(img.height*s);
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(img.src);
+  return c.toDataURL("image/jpeg", q);
+}
 async function addPhotos(files){
-  for (const f of files) {
-    const img = await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=URL.createObjectURL(f); });
-    const s = Math.min(1, 1400/Math.max(img.width,img.height)); const c=document.createElement("canvas"); c.width=Math.round(img.width*s); c.height=Math.round(img.height*s);
-    c.getContext("2d").drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(img.src);
-    V.photos.push({src:c.toDataURL("image/jpeg",0.72), label:""});
-  }
+  for (const f of files) V.photos.push({src: await shrink(f, 1400, 0.72), label:""});
   drawPhotos(); touch();
 }
 
@@ -275,12 +304,13 @@ function buildPrint(){
    ${[V.b_goal,V.b_must,V.b_nice,V.b_budget,V.b_time,V.b_style,V.b_who].some(Boolean)?`<h2>Client brief</h2>${kv([["What they want",V.b_goal],["Must-haves",V.b_must],["Nice-to-haves",V.b_nice],["Build budget",V.b_budget],["Timescale",V.b_time],["Style",V.b_style],["Household and use",V.b_who]])}`:""}
    ${sec("Planning", yn("planning"))}
    ${sec("Site and surroundings", yn("site")+kv([["North",V.s_north],["Notes",V.s_notes]]))}
-   ${sec("Existing building", kv([["Age",V.e_age],["Storeys",V.e_storeys],["Walls",V.e_walls],["Roof",V.e_roof],["Windows and doors",V.e_windows],["Ground floor ceiling",V.e_gfh],["First floor ceiling",V.e_ffh],["Cill height",V.e_cill],["Head height",V.e_head]])+yn("building")+kv([["Condition notes",V.e_notes]]))}
+   ${sec("Existing building", kv([["Age",V.e_age],["Storeys",V.e_storeys],["Walls",V.e_walls],["Roof",V.e_roof],["Windows and doors",V.e_windows],["Ground floor ceiling",V.e_gfh],["First floor ceiling",V.e_ffh],["Cill height",V.e_cill],["Head height",V.e_head],["Eaves height",V.e_eaves],["Ridge height",V.e_ridge],["Roof pitch",V.e_pitch]])+yn("building")+kv([["Condition notes",V.e_notes]]))}
    ${sec("Services", yn("services")+kv([["Notes",V.sv_notes]]))}
-   ${rooms.length?`<h2>Rooms (metres)</h2><table><tr><th>Room</th><th class="a">Length</th><th class="a">Width</th><th class="a">Height</th></tr>${rooms.map(r=>`<tr><td>${esc(r.n)}${r.note?`<span class="inc">${esc(r.note)}</span>`:""}</td><td class="a">${esc(r.l)}</td><td class="a">${esc(r.w)}</td><td class="a">${esc(r.h)}</td></tr>`).join("")}</table>`:""}
+   ${rooms.length?`<h2>Rooms (metres)</h2><table><tr><th>Room</th><th class="a">L</th><th class="a">W</th><th class="a">H</th><th class="a">Diagonals</th><th class="a">Wall</th></tr>${rooms.map(r=>`<tr><td><b>${esc(r.n)}</b>${(r.ops||[]).filter(o=>o.w||o.h).map(o=>`<span class="inc">${esc(o.t)} ${esc(o.w)} × ${esc(o.h)}${o.c?", cill "+esc(o.c):""}${o.p?", "+esc(o.p):""}</span>`).join("")}${r.note?`<span class="inc">${esc(r.note)}</span>`:""}</td><td class="a">${esc(r.l)}</td><td class="a">${esc(r.w)}</td><td class="a">${esc(r.h)}</td><td class="a">${r.d1||r.d2?esc(r.d1)+" / "+esc(r.d2):""}${r.d1&&r.d2&&Math.abs(parseFloat(r.d1)-parseFloat(r.d2))>0.02?" (check square)":""}</td><td class="a">${esc(r.wall)}</td></tr>`).join("")}</table>`:""}
    ${V.m_ext?kv([["External sizes and garden",V.m_ext]]):""}
    <h2>Before leaving</h2><table class="kv">${LEAVE.map((t,i)=>`<tr><td>${t}</td><td>${V.leave[i]?"Done":"Not done"}</td></tr>`).join("")}</table>
    ${V.n_steps||V.n_notes?`<h2>Next steps</h2>${kv([["Agreed",V.n_steps],["Other notes",V.n_notes]])}`:""}
+   ${(V.sketches||[]).some(k=>k.src)?`<h2>Survey sketches</h2><div class="skp">${V.sketches.filter(k=>k.src).map(k=>`<figure><img src="${k.src}" alt=""><figcaption>${esc(k.name)}</figcaption></figure>`).join("")}</div>`:""}
    ${V.photos.length?`<h2>Photos</h2><div class="pp">${V.photos.map((p,i)=>`<figure><img src="${p.src}" alt=""><figcaption>${i+1}. ${esc(p.label)}</figcaption></figure>`).join("")}</div>`:""}
    <div class="foot"><span>Studio Dúchas · site visit record</span><span>${esc(V.client||"")}</span></div></div>`;
 }
@@ -292,6 +322,8 @@ document.addEventListener("input", e=>{
   else if (t.dataset.ync) V.ync[t.dataset.ync]=t.value;
   else if (t.dataset.r!==undefined) V.rooms[t.dataset.r][t.dataset.f]=t.value;
   else if (t.dataset.pl!==undefined) V.photos[t.dataset.pl].label=t.value;
+  else if (t.dataset.o){ const [i,j]=t.dataset.o.split(':'); V.rooms[i].ops[j][t.dataset.of]=t.value; }
+  else if (t.dataset.skn!==undefined) V.sketches[t.dataset.skn].name=t.value;
   else if (t.dataset.lv!==undefined) V.leave[t.dataset.lv]=t.checked;
   else return;
   touch();
@@ -300,11 +332,17 @@ document.addEventListener("click", async e=>{
   const t=e.target;
   if (t.dataset.yn){ V.yn[t.dataset.yn] = V.yn[t.dataset.yn]===t.dataset.v ? "" : t.dataset.v; drawYN(); touch(); }
   if (t.dataset.rdel!==undefined){ V.rooms.splice(+t.dataset.rdel,1); drawRooms(); touch(); }
+  if (t.dataset.oadd!==undefined){ V.rooms[t.dataset.oadd].ops.push({t:"Window",w:"",h:"",c:"",p:""}); drawRooms(); touch(); }
+  if (t.dataset.odel){ const [i,j]=t.dataset.odel.split(':'); V.rooms[i].ops.splice(+j,1); drawRooms(); touch(); }
+  if (t.dataset.skadd!==undefined){ skTarget=+t.dataset.skadd; $("skIn").click(); }
+  if (t.dataset.skdel!==undefined){ V.sketches[t.dataset.skdel].src=""; drawSketches(); touch(); }
   if (t.dataset.pdel!==undefined){ V.photos.splice(+t.dataset.pdel,1); drawPhotos(); touch(); }
   if (t.dataset.open){ V = await getV(t.dataset.open); LS.setItem("sdv-current",V.id); fill(); drawSaved(); window.scrollTo(0,0); }
 });
 $("pick").onchange = ()=>{ const p=getJSON("sdt-projects",[]).find(x=>x.id===$("pick").value); if(!p) return; V.client=p.client||""; V.site=p.site||""; V.project=p.project||""; V.projectId=p.id; fill(); touch(); };
-$("addRoom").onclick = ()=>{ V.rooms.push({n:"",l:"",w:"",h:"",note:""}); drawRooms(); touch(); };
+$("addRoom").onclick = ()=>{ V.rooms.push(newRoom()); drawRooms(); touch(); };
+$("addSk").onclick = ()=>{ drawSketches(); V.sketches.push({name:"Sketch "+(V.sketches.length+1),src:""}); drawSketches(); touch(); };
+$("skIn").onchange = async e=>{ const f=e.target.files[0]; e.target.value=""; if(!f||skTarget===null) return; V.sketches[skTarget].src = await shrink(f, 2200, 0.82); drawSketches(); touch(); };
 $("photoIn").onchange = e=>{ addPhotos([...e.target.files]); e.target.value=""; };
 $("pdfBtn").onclick = ()=>{ buildPrint(); setTimeout(()=>window.print(), 300); };
 $("newBtn").onclick = async ()=>{ const b=$("newBtn"); if(!b.dataset.arm){ b.dataset.arm=1; b.textContent="Tap again to start"; setTimeout(()=>{delete b.dataset.arm;b.textContent="New visit";},3000); return; } delete b.dataset.arm; b.textContent="New visit"; V=blank(); fill(); await putV(V); LS.setItem("sdv-current",V.id); drawSaved(); window.scrollTo(0,0); };
