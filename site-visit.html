@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#4F6B6E">
+<title>Site visit | Studio Dúchas</title>
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<style>
+
+@font-face{font-family:Fraunces;src:url(fonts/fraunces.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:Karla;src:url(fonts/karla.woff2) format("woff2");font-weight:200 800}
+:root{--slate:#4F6B6E;--lime:#F2EEE6;--oak:#2B2A27;--turf:#8A6E4B;--stone:#B9B4AA;--line:#d9d3c7}
+*{box-sizing:border-box}
+body{margin:0;font-family:Karla,system-ui,sans-serif;color:var(--oak);background:#e9e4da;font-size:15px;line-height:1.45}
+h1,h2,h3{font-family:Fraunces,serif;font-weight:400;margin:0}
+.app{display:grid;grid-template-columns:minmax(340px,440px) 1fr;min-height:100vh}
+.panel{background:var(--lime);border-right:1px solid var(--line);padding:20px 20px 80px;overflow:auto;max-height:100vh;position:sticky;top:0}
+.panel h1{font-size:26px;margin-bottom:4px}
+.panel .sub{color:#6b665d;font-size:13px;margin:0 0 14px}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:14px 0}
+legend{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--turf);font-weight:700;padding:0 0 8px}
+label.f{display:block;font-size:12px;color:#6b665d;margin:8px 0 3px}
+input[type=text],input[type=email],input[type=date],input[type=number],textarea{width:100%;font:inherit;padding:7px 9px;border:1px solid var(--stone);border-radius:6px;background:#fff}
+textarea{min-height:70px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chk{display:flex;gap:8px;align-items:flex-start;padding:5px 0;cursor:pointer}
+.chk input{margin-top:3px;flex:none;accent-color:var(--slate)}
+.chk .p{margin-left:auto;white-space:nowrap;color:var(--slate);font-weight:600}
+.stages{margin:0 0 6px 24px;padding-left:10px;border-left:2px solid var(--line);display:none}
+.pkg.on .stages{display:block}
+.stages .chk{font-size:13px;padding:2px 0}
+.qty{width:58px!important;padding:3px 6px!important;margin-left:auto}
+.toggle{display:flex;border:1px solid var(--slate);border-radius:999px;overflow:hidden;margin-top:4px}
+.toggle button{flex:1;border:0;background:transparent;font:inherit;padding:7px;cursor:pointer;color:var(--slate)}
+.toggle button.on{background:var(--slate);color:var(--lime)}
+.adhoc{display:grid;grid-template-columns:1fr 92px 28px;gap:6px;margin-bottom:6px}
+.adhoc select{font:inherit;border:1px solid var(--stone);border-radius:6px}
+.x{border:0;background:none;font-size:18px;color:var(--turf);cursor:pointer}
+.btn{display:inline-block;border:1px solid var(--slate);background:var(--slate);color:var(--lime);font:inherit;font-weight:600;padding:9px 16px;border-radius:999px;cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--slate)}
+.btn.small{padding:5px 12px;font-size:13px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;position:sticky;bottom:0;background:var(--lime);padding:12px 0;border-top:1px solid var(--line);margin-top:10px}
+.view{padding:28px;overflow:auto}
+.sheet{background:#fff;max-width:794px;margin:0 auto;padding:56px 60px;box-shadow:0 2px 18px rgba(0,0,0,.08);min-height:1123px}
+.qhead{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--slate);padding-bottom:18px}
+.qhead img{width:120px;background:var(--slate);padding:12px 14px;border-radius:4px}
+.qhead .meta{text-align:right;font-size:13px;color:#6b665d}
+.qhead .meta b{display:block;font-family:Fraunces,serif;font-weight:400;font-size:28px;color:var(--oak);margin-bottom:6px}
+.to{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:22px 0;font-size:14px}
+.to .k{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--turf);font-weight:700;margin-bottom:3px}
+.note{white-space:pre-wrap;font-size:14.5px;margin:0 0 18px}
+.sheet h2{font-size:20px;margin:22px 0 8px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--turf);border-bottom:1px solid var(--line);padding:6px 0}
+td{padding:8px 0;border-bottom:1px solid #eee;vertical-align:top}
+td.a,th.a{text-align:right;white-space:nowrap;padding-left:16px}
+td .inc{display:block;color:#6b665d;font-size:12.5px;margin-top:2px}
+td.sub{padding-left:16px;color:#4a4740}
+tr.disc td{color:var(--turf)}
+.offer{background:var(--lime);border-left:3px solid var(--turf);padding:12px 16px;margin:14px 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.offer .k{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--turf);font-weight:700}
+.offer td{border-bottom:1px solid var(--line)}
+tr.tot td{border-top:2px solid var(--oak);border-bottom:0;font-weight:700;font-size:16px;padding-top:10px}
+tr.tot td.a{font-family:Fraunces,serif;font-weight:400;font-size:24px}
+.small{font-size:12.5px;color:#6b665d}
+.btn.small{color:var(--lime)}.btn.ghost.small{color:var(--slate)}
+ul.ni{margin:4px 0;padding-left:18px;font-size:13px;color:#4a4740}
+.sign{margin-top:28px;font-size:14px}
+.foot{margin-top:34px;border-top:1px solid var(--line);padding-top:10px;font-size:11.5px;color:#6b665d;display:flex;justify-content:space-between}
+.empty{color:#999;font-style:italic}
+#emailBox{display:none;position:fixed;inset:0;background:rgba(43,42,39,.45);align-items:center;justify-content:center;padding:20px;z-index:9}
+#emailBox.on{display:flex}
+#emailBox .card{background:var(--lime);border-radius:10px;max-width:640px;width:100%;padding:20px}
+#emailBox textarea{min-height:300px;font-size:14px}
+@media (max-width:860px){.app{grid-template-columns:1fr}.panel{max-height:none;position:static}.view{padding:10px}.sheet{padding:26px 20px;min-height:0}.to{grid-template-columns:1fr}}
+@media print{
+ @page{size:A4;margin:14mm}
+ body{background:#fff}.panel,#emailBox{display:none!important}.app{display:block}.view{padding:0}
+ .sheet{box-shadow:none;padding:0;max-width:none;min-height:0}
+ .qhead img{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ tr{break-inside:avoid}
+}
+
+body{background:var(--lime)}
+.wrapf{max-width:720px;margin:0 auto;padding:16px 14px 110px}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.hd h1{font-size:28px}
+details.sec{background:#fff;border:1px solid var(--line);border-radius:10px;margin:10px 0;padding:0 14px}
+details.sec>summary{list-style:none;cursor:pointer;padding:14px 0;font-family:Fraunces,serif;font-size:20px;display:flex;justify-content:space-between;align-items:center}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::after{content:"+";color:var(--turf);font-family:Karla,sans-serif}
+details.sec[open]>summary::after{content:"–"}
+details.sec[open]{padding-bottom:14px}
+.yn{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:6px 0;border-bottom:1px solid #f0ece4;font-size:14.5px}
+.yn .seg{display:flex;border:1px solid var(--stone);border-radius:999px;overflow:hidden}
+.yn .seg button{border:0;background:#fff;font:inherit;font-size:13px;padding:6px 10px;cursor:pointer;color:var(--oak)}
+.yn .seg button.on{background:var(--slate);color:var(--lime)}
+.yn input[type=text]{grid-column:1/-1;font-size:14px;padding:6px 8px}
+.room{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr 28px;gap:6px;margin-bottom:6px}
+.room textarea{grid-column:1/-1;min-height:38px;font-size:14px}
+.room input{padding:7px 6px;min-width:0}.room>*{min-width:0}
+.roomhd{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr 28px;gap:6px;font-size:11px;color:#6b665d;text-transform:uppercase;letter-spacing:.08em}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:8px}
+.ph{background:#f6f3ee;border-radius:8px;overflow:hidden;position:relative}
+.ph img{width:100%;height:120px;object-fit:cover;display:block}
+.ph input{border:0;border-radius:0;font-size:13px;padding:6px}
+.ph .x{position:absolute;top:2px;right:4px;background:rgba(255,255,255,.85);border-radius:50%;width:24px;height:24px;line-height:22px;padding:0}
+.ticks label{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #f0ece4;font-size:14.5px}
+.ticks input{width:20px;height:20px;accent-color:var(--slate);flex:none}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center;flex-wrap:wrap;z-index:5}
+.status{font-size:12.5px;color:#6b665d}
+#print{display:none}
+.saved div{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.saved span{flex:1}
+/* print layout */
+.pv h2{font-size:18px;margin:16px 0 6px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.pv table td{font-size:12.5px;padding:4px 0}
+.pv .kv td:first-child{width:38%;color:#6b665d}
+.pv .pp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pv .pp figure{margin:0;break-inside:avoid}
+.pv .pp img{width:100%;max-height:270px;object-fit:contain;background:#f6f3ee}
+.pv figcaption{font-size:11.5px;color:#4a4740;margin-top:3px}
+@media print{
+ @page{size:A4;margin:14mm}
+ body{background:#fff}.wrapf,.bar,#emailBox{display:none!important}
+ #print{display:block}
+ .pv h2{break-after:avoid}
+}
+</style>
+</head>
+<body>
+<div class="wrapf">
+  <div class="hd"><h1>Site visit</h1><span class="status" id="status"></span></div>
+  <p class="sub">Private page. Saved on this device as you type, and works without signal once it has been opened on Wi-Fi.</p>
+
+  <details class="sec" open><summary>Visit</summary>
+    <label class="f">Pick a project from your tracker (optional)</label><select id="pick" style="width:100%;font:inherit;padding:8px;border:1px solid var(--stone);border-radius:6px"></select>
+    <label class="f">Client name(s)</label><input type="text" data-k="client">
+    <label class="f">Site address</label><input type="text" data-k="site">
+    <label class="f">Project</label><input type="text" data-k="project">
+    <div class="row2"><div><label class="f">Date</label><input type="date" data-k="date"></div><div><label class="f">Time</label><input type="time" data-k="time"></div></div>
+    <div class="row2"><div><label class="f">Weather</label><input type="text" data-k="weather"></div><div><label class="f">Present</label><input type="text" data-k="present"></div></div>
+  </details>
+
+  <details class="sec"><summary>Client brief</summary>
+    <label class="f">What they want to achieve</label><textarea data-k="b_goal"></textarea>
+    <label class="f">Must-haves</label><textarea data-k="b_must"></textarea>
+    <label class="f">Nice-to-haves</label><textarea data-k="b_nice"></textarea>
+    <div class="row2"><div><label class="f">Build budget</label><input type="text" data-k="b_budget"></div><div><label class="f">Timescale</label><input type="text" data-k="b_time"></div></div>
+    <label class="f">Style likes and dislikes</label><textarea data-k="b_style"></textarea>
+    <label class="f">Who lives there, and how they use the house</label><textarea data-k="b_who"></textarea>
+  </details>
+
+  <details class="sec"><summary>Planning</summary><div id="yn_planning"></div></details>
+  <details class="sec"><summary>Site and surroundings</summary><div id="yn_site"></div>
+    <label class="f">Which way is north (e.g. rear garden faces south-west)</label><input type="text" data-k="s_north">
+    <label class="f">Other site notes</label><textarea data-k="s_notes"></textarea>
+  </details>
+  <details class="sec"><summary>Existing building</summary>
+    <div class="row2"><div><label class="f">Approximate age</label><input type="text" data-k="e_age"></div><div><label class="f">Storeys</label><input type="text" data-k="e_storeys"></div></div>
+    <label class="f">Walls (type, finish, thickness)</label><input type="text" data-k="e_walls">
+    <label class="f">Roof (shape, covering, pitch)</label><input type="text" data-k="e_roof">
+    <label class="f">Windows and doors (material, condition)</label><input type="text" data-k="e_windows">
+    <div class="row2"><div><label class="f">Ground floor ceiling height</label><input type="text" data-k="e_gfh"></div><div><label class="f">First floor ceiling height</label><input type="text" data-k="e_ffh"></div></div>
+    <div class="row2"><div><label class="f">Typical cill height</label><input type="text" data-k="e_cill"></div><div><label class="f">Typical head height</label><input type="text" data-k="e_head"></div></div>
+    <div id="yn_building"></div>
+    <label class="f">Condition notes</label><textarea data-k="e_notes"></textarea>
+  </details>
+  <details class="sec"><summary>Services</summary><div id="yn_services"></div>
+    <label class="f">Services notes (locations of boiler, meters, fuse board, soil stack)</label><textarea data-k="sv_notes"></textarea>
+  </details>
+  <details class="sec"><summary>Rooms and measurements</summary>
+    <p class="sub">Sizes in metres. Add a note for anything odd: chimney breasts, steps, sloping ceilings.</p>
+    <div class="roomhd"><span>Room</span><span>Length</span><span>Width</span><span>Height</span><span></span></div>
+    <div id="rooms"></div>
+    <button type="button" class="btn ghost small" id="addRoom">+ Add room</button>
+    <label class="f">External overall sizes and garden</label><textarea data-k="m_ext"></textarea>
+  </details>
+  <details class="sec"><summary>Photos</summary>
+    <p class="sub">Photos are shrunk to save space. Keep the originals on your phone too.</p>
+    <label class="btn small" style="cursor:pointer">+ Take or add photos<input type="file" id="photoIn" accept="image/*" capture="environment" multiple hidden></label>
+    <div class="photos" id="photos"></div>
+  </details>
+  <details class="sec"><summary>Before you leave</summary><div class="ticks" id="leave"></div></details>
+  <details class="sec"><summary>Next steps</summary>
+    <label class="f">What was agreed, and who does what</label><textarea data-k="n_steps"></textarea>
+    <label class="f">Other notes</label><textarea data-k="n_notes"></textarea>
+  </details>
+  <details class="sec"><summary>Saved visits</summary><div class="saved" id="saved"></div></details>
+</div>
+
+<div class="bar">
+  <button type="button" class="btn small" id="pdfBtn">Save as PDF</button>
+  <button type="button" class="btn ghost small" id="newBtn">New visit</button>
+  <a class="btn ghost small" href="projects-tracker.html">Projects</a>
+</div>
+<div id="print"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmtDate = d => d ? new Date(d+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}) : "";
+let LS; try { LS = window.localStorage; LS.getItem("x"); } catch(e) { LS = {getItem(){return null}, setItem(){}}; }
+function getJSON(k, d){ try { return JSON.parse(LS.getItem(k)) ?? d; } catch(e){ return d; } }
+
+const YN = {
+ planning:["Conservation area","Listed building","Area of Outstanding Natural Beauty","Previous extensions or planning history","Permitted development rights used up or removed","Flood risk","Protected trees nearby","Shared or disputed boundaries"],
+ site:["Easy access for survey and builders","Neighbours' windows close to the work","Overlooking or overshadowing concerns","Trees or hedges near the work","Sloping site or level changes","Manholes or drains near the work","Overhead cables","Parking affected"],
+ building:["Signs of damp","Cracking or movement","Chimney to keep or remove","Loft space usable","Asbestos suspected (older textured ceilings, boards)"],
+ services:["Mains gas","Oil tank","Septic tank or treatment plant","Soil stack near the work","Boiler or flue affected","Underfloor or pipes to move"]
+};
+const LEAVE = ["Photos of every elevation and the street","Photos of each room affected","All rooms measured, including heights","Overall external sizes and boundaries","Window and door positions and sizes","Roof pitch and eaves and ridge heights","Levels and steps noted","Next steps and fee agreed with the client"];
+
+let V = null, photos = [];
+// ---- IndexedDB ----
+let dbp = new Promise((res,rej)=>{ const r=indexedDB.open("sd-sitevisits",1); r.onupgradeneeded=()=>r.result.createObjectStore("visits",{keyPath:"id"}); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); });
+const tx = async (mode, fn) => { const db = await dbp; return new Promise((res,rej)=>{ const t=db.transaction("visits",mode); const s=t.objectStore("visits"); const out=fn(s); t.oncomplete=()=>res(out&&out.result!==undefined?out.result:out); t.onerror=()=>rej(t.error); }); };
+const putV = v => tx("readwrite", s=>s.put(v));
+const allV = () => tx("readonly", s=>s.getAll());
+const getV = id => tx("readonly", s=>s.get(id));
+const delV = id => tx("readwrite", s=>s.delete(id));
+
+function blank(){ return {id:"v"+Date.now().toString(36), date:new Date().toISOString().slice(0,10), time:new Date().toTimeString().slice(0,5), yn:{}, ync:{}, leave:{}, rooms:[{n:"",l:"",w:"",h:"",note:""}], photos:[]}; }
+
+function drawYN(){
+  for (const [g,items] of Object.entries(YN)) {
+    $("yn_"+g).innerHTML = items.map((t,i)=>{ const k=g+i, v=V.yn[k]||"";
+      return `<div class="yn"><span>${t}</span><span class="seg">${["Yes","No","Not sure"].map(o=>`<button type="button" data-yn="${k}" data-v="${o}" class="${v===o?"on":""}">${o}</button>`).join("")}</span>
+      ${v==="Yes"||v==="Not sure"||V.ync[k]?`<input type="text" placeholder="Details" data-ync="${k}" value="${esc(V.ync[k])}">`:""}</div>`; }).join("");
+  }
+  $("leave").innerHTML = LEAVE.map((t,i)=>`<label><input type="checkbox" data-lv="${i}" ${V.leave[i]?"checked":""}> ${t}</label>`).join("");
+}
+function drawRooms(){
+  $("rooms").innerHTML = V.rooms.map((r,i)=>`<div class="room"><input type="text" placeholder="e.g. Kitchen" value="${esc(r.n)}" data-r="${i}" data-f="n"><input inputmode="decimal" value="${esc(r.l)}" data-r="${i}" data-f="l"><input inputmode="decimal" value="${esc(r.w)}" data-r="${i}" data-f="w"><input inputmode="decimal" value="${esc(r.h)}" data-r="${i}" data-f="h"><button type="button" class="x" data-rdel="${i}" aria-label="Remove room">×</button><textarea placeholder="Notes" data-r="${i}" data-f="note">${esc(r.note)}</textarea></div>`).join("");
+}
+function drawPhotos(){
+  $("photos").innerHTML = V.photos.map((p,i)=>`<div class="ph"><img src="${p.src}" alt=""><button type="button" class="x" data-pdel="${i}" aria-label="Remove photo">×</button><input type="text" placeholder="Label, e.g. Rear elevation" value="${esc(p.label)}" data-pl="${i}"></div>`).join("");
+}
+function fill(){
+  document.querySelectorAll("[data-k]").forEach(e=>e.value=V[e.dataset.k]||"");
+  drawYN(); drawRooms(); drawPhotos();
+}
+let saveT;
+function touch(){ clearTimeout(saveT); $("status").textContent="Saving…"; saveT=setTimeout(async()=>{ V.updated=new Date().toISOString(); try{ await putV(V); LS.setItem("sdv-current",V.id); $("status").textContent="Saved on this device"; drawSaved(); }catch(e){ $("status").textContent="Couldn't save: storage may be full"; } },400); }
+
+async function drawSaved(){
+  const all = (await allV()).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  $("saved").innerHTML = all.length ? all.map(v=>`<div><span><b>${fmtDate(v.date)}</b> ${esc(v.client||"No name")}, ${esc(v.site||"")} · ${v.photos.length} photos</span>${v.id===V.id?'<span style="flex:none" class="status">Open</span>':`<button type="button" class="btn ghost small" data-open="${v.id}">Open</button>`}</div>`).join("") : '<p class="sub">Nothing saved yet.</p>';
+}
+function drawPick(){
+  const P = getJSON("sdt-projects", []).filter(p=>!["Complete","Lost"].includes(p.stage));
+  $("pick").innerHTML = `<option value="">Choose…</option>` + P.map(p=>`<option value="${p.id}">${esc(p.client)} – ${esc(p.project)}</option>`).join("");
+}
+
+async function addPhotos(files){
+  for (const f of files) {
+    const img = await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=URL.createObjectURL(f); });
+    const s = Math.min(1, 1400/Math.max(img.width,img.height)); const c=document.createElement("canvas"); c.width=Math.round(img.width*s); c.height=Math.round(img.height*s);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(img.src);
+    V.photos.push({src:c.toDataURL("image/jpeg",0.72), label:""});
+  }
+  drawPhotos(); touch();
+}
+
+function buildPrint(){
+  const sec = (t, h) => h.trim() ? `<h2>${t}</h2>${h}` : "";
+  const kv = rows => !rows.some(r=>r[1]) ? "" : `<table class="kv">${rows.filter(r=>r[1]).map(r=>`<tr><td>${r[0]}</td><td>${esc(r[1]).replace(/\n/g,"<br>")}</td></tr>`).join("")}</table>`;
+  const yn = g => { const r=YN[g].map((t,i)=>[t,V.yn[g+i]?V.yn[g+i]+(V.ync[g+i]?": "+V.ync[g+i]:""):""]).filter(r=>r[1]); return r.length?kv(r):""; };
+  const rooms = V.rooms.filter(r=>r.n||r.l||r.w);
+  $("print").innerHTML = `<div class="sheet pv" style="box-shadow:none;padding:0;min-height:0">
+   <div class="qhead"><img src="img/logo-stacked-lime.svg" alt="Studio Dúchas"><div class="meta"><b>Site visit</b>${fmtDate(V.date)}${V.time?", "+esc(V.time):""}</div></div>
+   ${kv([["Client",V.client],["Site address",V.site],["Project",V.project],["Weather",V.weather],["Present",V.present]])}
+   ${[V.b_goal,V.b_must,V.b_nice,V.b_budget,V.b_time,V.b_style,V.b_who].some(Boolean)?`<h2>Client brief</h2>${kv([["What they want",V.b_goal],["Must-haves",V.b_must],["Nice-to-haves",V.b_nice],["Build budget",V.b_budget],["Timescale",V.b_time],["Style",V.b_style],["Household and use",V.b_who]])}`:""}
+   ${sec("Planning", yn("planning"))}
+   ${sec("Site and surroundings", yn("site")+kv([["North",V.s_north],["Notes",V.s_notes]]))}
+   ${sec("Existing building", kv([["Age",V.e_age],["Storeys",V.e_storeys],["Walls",V.e_walls],["Roof",V.e_roof],["Windows and doors",V.e_windows],["Ground floor ceiling",V.e_gfh],["First floor ceiling",V.e_ffh],["Cill height",V.e_cill],["Head height",V.e_head]])+yn("building")+kv([["Condition notes",V.e_notes]]))}
+   ${sec("Services", yn("services")+kv([["Notes",V.sv_notes]]))}
+   ${rooms.length?`<h2>Rooms (metres)</h2><table><tr><th>Room</th><th class="a">Length</th><th class="a">Width</th><th class="a">Height</th></tr>${rooms.map(r=>`<tr><td>${esc(r.n)}${r.note?`<span class="inc">${esc(r.note)}</span>`:""}</td><td class="a">${esc(r.l)}</td><td class="a">${esc(r.w)}</td><td class="a">${esc(r.h)}</td></tr>`).join("")}</table>`:""}
+   ${V.m_ext?kv([["External sizes and garden",V.m_ext]]):""}
+   <h2>Before leaving</h2><table class="kv">${LEAVE.map((t,i)=>`<tr><td>${t}</td><td>${V.leave[i]?"Done":"Not done"}</td></tr>`).join("")}</table>
+   ${V.n_steps||V.n_notes?`<h2>Next steps</h2>${kv([["Agreed",V.n_steps],["Other notes",V.n_notes]])}`:""}
+   ${V.photos.length?`<h2>Photos</h2><div class="pp">${V.photos.map((p,i)=>`<figure><img src="${p.src}" alt=""><figcaption>${i+1}. ${esc(p.label)}</figcaption></figure>`).join("")}</div>`:""}
+   <div class="foot"><span>Studio Dúchas · site visit record</span><span>${esc(V.client||"")}</span></div></div>`;
+}
+
+// events
+document.addEventListener("input", e=>{
+  const t=e.target;
+  if (t.dataset.k) V[t.dataset.k]=t.value;
+  else if (t.dataset.ync) V.ync[t.dataset.ync]=t.value;
+  else if (t.dataset.r!==undefined) V.rooms[t.dataset.r][t.dataset.f]=t.value;
+  else if (t.dataset.pl!==undefined) V.photos[t.dataset.pl].label=t.value;
+  else if (t.dataset.lv!==undefined) V.leave[t.dataset.lv]=t.checked;
+  else return;
+  touch();
+});
+document.addEventListener("click", async e=>{
+  const t=e.target;
+  if (t.dataset.yn){ V.yn[t.dataset.yn] = V.yn[t.dataset.yn]===t.dataset.v ? "" : t.dataset.v; drawYN(); touch(); }
+  if (t.dataset.rdel!==undefined){ V.rooms.splice(+t.dataset.rdel,1); drawRooms(); touch(); }
+  if (t.dataset.pdel!==undefined){ V.photos.splice(+t.dataset.pdel,1); drawPhotos(); touch(); }
+  if (t.dataset.open){ V = await getV(t.dataset.open); LS.setItem("sdv-current",V.id); fill(); drawSaved(); window.scrollTo(0,0); }
+});
+$("pick").onchange = ()=>{ const p=getJSON("sdt-projects",[]).find(x=>x.id===$("pick").value); if(!p) return; V.client=p.client||""; V.site=p.site||""; V.project=p.project||""; V.projectId=p.id; fill(); touch(); };
+$("addRoom").onclick = ()=>{ V.rooms.push({n:"",l:"",w:"",h:"",note:""}); drawRooms(); touch(); };
+$("photoIn").onchange = e=>{ addPhotos([...e.target.files]); e.target.value=""; };
+$("pdfBtn").onclick = ()=>{ buildPrint(); setTimeout(()=>window.print(), 300); };
+$("newBtn").onclick = async ()=>{ const b=$("newBtn"); if(!b.dataset.arm){ b.dataset.arm=1; b.textContent="Tap again to start"; setTimeout(()=>{delete b.dataset.arm;b.textContent="New visit";},3000); return; } delete b.dataset.arm; b.textContent="New visit"; V=blank(); fill(); await putV(V); LS.setItem("sdv-current",V.id); drawSaved(); window.scrollTo(0,0); };
+window.addEventListener("beforeprint", ()=>{ buildPrint(); document.title=`Studio Duchas site visit ${V.date}${V.client?" - "+V.client:""}`; });
+window.addEventListener("afterprint", ()=>{ document.title="Site visit | Studio Dúchas"; });
+
+(async()=>{
+  const id = LS.getItem("sdv-current"); V = id ? await getV(id) : null; if(!V){ V=blank(); }
+  fill(); drawPick(); drawSaved();
+  if ("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").then(()=>$("status").textContent ||= "Ready to use offline").catch(()=>{});
+})();
+</script>
+</body>
+</html>
