@@ -431,3 +431,6 @@ if os.environ.get("QUOTE_BUILDER", "1") == "1":
     apt = open(os.path.join(HERE, "appointment.html"), encoding="utf-8").read().replace("/*STYLE*/", _style)
     open(os.path.join(OUT, "appointment-builder.html"), "w", encoding="utf-8").write(apt)
     print("built appointment-builder.html")
+    trk = open(os.path.join(HERE, "tracker.html"), encoding="utf-8").read().replace("/*STYLE*/", _style)
+    open(os.path.join(OUT, "projects-tracker.html"), "w", encoding="utf-8").write(trk)
+    print("built projects-tracker.html")

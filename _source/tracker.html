@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Projects | Studio Dúchas</title>
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<style>
+/*STYLE*/
+body{background:var(--lime)}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:3}
+.top h1{font-size:26px}
+.top .btns{display:flex;flex-wrap:wrap;gap:6px}
+.stats{display:flex;flex-wrap:wrap;gap:10px;padding:14px 20px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 14px;min-width:130px}
+.stat .k{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--turf);font-weight:700}
+.stat b{display:block;font-family:Fraunces,serif;font-weight:400;font-size:24px}
+.stat.warn b{color:#a4462f}
+.board{display:flex;gap:12px;overflow-x:auto;padding:4px 20px 30px;align-items:flex-start}
+.col{flex:0 0 250px;background:#e9e4da;border-radius:10px;padding:10px;min-height:120px}
+.col.over{outline:2px dashed var(--slate)}
+.col h2{font-family:Karla,sans-serif;font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--oak);display:flex;justify-content:space-between;margin:2px 2px 8px}
+.col h2 span{color:#6b665d;font-weight:600}
+.pc{background:#fff;border-radius:8px;padding:10px 12px;margin-bottom:8px;box-shadow:0 1px 3px rgba(0,0,0,.08);cursor:pointer;font-size:13.5px;border-left:3px solid var(--slate)}
+.pc:hover{box-shadow:0 2px 8px rgba(0,0,0,.14)}
+.pc .c{font-weight:700}
+.pc .p{color:#4a4740;margin:2px 0 6px}
+.pc .m{display:flex;justify-content:space-between;font-size:12.5px;color:#6b665d}
+.pc .m b{color:var(--oak)}
+.pc .owe{color:#a4462f}
+.pc .na{margin-top:6px;font-size:12.5px;padding-top:6px;border-top:1px solid #eee}
+.pc .na.late{color:#a4462f;font-weight:700}
+.pc.lost{opacity:.6;border-left-color:var(--stone)}
+.pc.done{border-left-color:#4F7A5A}
+#ed{display:none;position:fixed;inset:0;background:rgba(43,42,39,.45);align-items:flex-start;justify-content:center;padding:20px;z-index:9;overflow:auto}
+#ed.on{display:flex}
+#ed .card{background:var(--lime);border-radius:10px;max-width:620px;width:100%;padding:20px}
+#ed select{width:100%;font:inherit;padding:7px;border:1px solid var(--stone);border-radius:6px}
+.money{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0;font-size:13px}
+.money div{background:#fff;border-radius:6px;padding:8px 10px}
+.money b{display:block;font-size:17px}
+.inv{font-size:12.5px;color:#4a4740;margin:4px 0 0}
+.empty-note{color:#6b665d;font-size:13px;padding:6px 2px}
+@media (max-width:860px){.board{flex-direction:column}.col{flex:none;width:100%;min-height:0}.col h2{margin-bottom:2px}.top{position:static}.money{grid-template-columns:1fr 1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div><h1>Projects</h1><p class="sub" style="margin:0">Private page. Saved only in this browser. Export a backup to move it to another device.</p></div>
+  <div class="btns">
+    <button type="button" class="btn small" id="newP">+ New project</button>
+    <button type="button" class="btn ghost small" id="fromQ">+ From latest quote</button>
+    <button type="button" class="btn ghost small" id="exp">Export backup</button>
+    <label class="btn ghost small" style="cursor:pointer">Import backup<input type="file" id="imp" accept=".json" hidden></label>
+    <a class="btn ghost small" href="quote-builder.html">Quotes</a>
+    <a class="btn ghost small" href="appointment-builder.html">Appointment</a>
+    <a class="btn ghost small" href="invoice-builder.html">Invoices</a>
+  </div>
+</div>
+<div class="stats" id="stats"></div>
+<div class="board" id="board"></div>
+
+<div id="ed"><div class="card">
+  <h2 style="font-size:22px;margin-bottom:4px" id="edTitle">Project</h2>
+  <div class="row2"><div><label class="f">Client name(s)</label><input type="text" id="e_client"></div><div><label class="f">Stage</label><select id="e_stage"></select></div></div>
+  <div class="row2"><div><label class="f">Email</label><input type="email" id="e_email"></div><div><label class="f">Phone</label><input type="text" id="e_phone"></div></div>
+  <label class="f">Project</label><input type="text" id="e_project">
+  <label class="f">Site address</label><input type="text" id="e_site">
+  <div class="row2"><div><label class="f">Quote reference</label><input type="text" id="e_qref" placeholder="SD-2026-001"></div><div><label class="f">Fixed fee (£)</label><input type="number" id="e_fee" min="0" step="0.01"></div></div>
+  <div class="money" id="e_money"></div>
+  <div class="row2"><div><label class="f">Next action</label><input type="text" id="e_next" placeholder="e.g. Chase planning officer"></div><div><label class="f">By</label><input type="date" id="e_nextDate"></div></div>
+  <label class="f">Notes</label><textarea id="e_notes"></textarea>
+  <div class="actions" style="position:static;border:0;background:none">
+    <button type="button" class="btn" id="saveP">Save</button>
+    <button type="button" class="btn ghost" id="prevS">◀ Stage</button>
+    <button type="button" class="btn ghost" id="nextS">Stage ▶</button>
+    <button type="button" class="btn ghost" id="closeP">Cancel</button>
+    <button type="button" class="btn ghost" id="delP" style="margin-left:auto;color:#a4462f;border-color:#a4462f">Delete</button>
+  </div>
+</div></div>
+
+<script>
+let LS; try { LS = window.localStorage; LS.getItem("x"); } catch(e) { LS = {getItem(){return null}, setItem(){}}; }
+const $ = id => document.getElementById(id);
+const esc = s => String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const gbp = n => "£" + (Math.round((+n||0)*100)/100).toLocaleString("en-GB",{minimumFractionDigits:(+n||0)%1?2:0,maximumFractionDigits:2});
+const fmtShort = d => d ? new Date(d+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"}) : "";
+const today = () => new Date().toISOString().slice(0,10);
+function getJSON(k, d){ try { return JSON.parse(LS.getItem(k)) ?? d; } catch(e){ return d; } }
+const STAGES = ["Enquiry","Quoted","Appointed","Survey","Concept","Drawings","Submitted","Decision","Complete","Lost"];
+const FIELDS = ["client","email","phone","project","site","stage","qref","fee","next","nextDate","notes"];
+let P = getJSON("sdt-projects", []), editing = null;
+const save = () => LS.setItem("sdt-projects", JSON.stringify(P));
+
+function money(p){
+  const inv = Object.values(getJSON("sdi-all",{})).filter(i=>p.qref && i.qref===p.qref);
+  const paid = inv.filter(i=>i.paid).reduce((a,i)=>a+(+i.total||0),0);
+  const billed = inv.reduce((a,i)=>a+(+i.total||0),0);
+  const fee = +p.fee||0;
+  return {inv, paid, billed, fee, owed: Math.max(0, fee-paid)};
+}
+const isLate = p => p.next && p.nextDate && p.nextDate < today() && !["Complete","Lost"].includes(p.stage);
+
+function render(){
+  const active = P.filter(p=>!["Complete","Lost"].includes(p.stage) && p.stage!=="Enquiry" && p.stage!=="Quoted");
+  const won = P.filter(p=>!["Enquiry","Quoted","Lost"].includes(p.stage));
+  let fees=0, paid=0; won.forEach(p=>{const m=money(p); fees+=m.fee; paid+=m.paid;});
+  const pipeline = P.filter(p=>p.stage==="Quoted").reduce((a,p)=>a+(+p.fee||0),0);
+  const late = P.filter(isLate).length;
+  $("stats").innerHTML = `
+   <div class="stat"><div class="k">Live projects</div><b>${active.length}</b></div>
+   <div class="stat"><div class="k">Quotes out</div><b>${gbp(pipeline)}</b></div>
+   <div class="stat"><div class="k">Fees won</div><b>${gbp(fees)}</b></div>
+   <div class="stat"><div class="k">Paid</div><b>${gbp(paid)}</b></div>
+   <div class="stat ${fees-paid>0?"warn":""}"><div class="k">Still owed</div><b>${gbp(Math.max(0,fees-paid))}</b></div>
+   <div class="stat ${late?"warn":""}"><div class="k">Overdue actions</div><b>${late}</b></div>`;
+  $("board").innerHTML = STAGES.map(s=>{
+    const items = P.filter(p=>p.stage===s).sort((a,b)=>(a.nextDate||"9")<(b.nextDate||"9")?-1:1);
+    return `<div class="col" data-col="${s}"><h2>${s}<span>${items.length}</span></h2>${items.map(card).join("") || (s==="Enquiry"?'<p class="empty-note">Add a project to start.</p>':"")}</div>`;
+  }).join("");
+}
+function card(p){
+  const m = money(p);
+  return `<div class="pc ${p.stage==="Lost"?"lost":p.stage==="Complete"?"done":""}" draggable="true" data-id="${p.id}">
+    <div class="c">${esc(p.client)||"New client"}</div><div class="p">${esc(p.project)}</div>
+    ${m.fee?`<div class="m"><span>Fee <b>${gbp(m.fee)}</b></span>${!["Enquiry","Quoted","Lost"].includes(p.stage)?`<span class="${m.owed?"owe":""}">${m.owed?"Owes "+gbp(m.owed):"Paid in full"}</span>`:""}</div>`:""}
+    ${p.next?`<div class="na ${isLate(p)?"late":""}">${isLate(p)?"Overdue: ":""}${esc(p.next)}${p.nextDate?" · "+fmtShort(p.nextDate):""}</div>`:""}
+  </div>`;
+}
+
+function open(p){
+  editing = p;
+  $("edTitle").textContent = p.client ? p.client : "New project";
+  $("e_stage").innerHTML = STAGES.map(s=>`<option${s===p.stage?" selected":""}>${s}</option>`).join("");
+  FIELDS.forEach(k=>{ if(k!=="stage") $("e_"+k).value = p[k]||""; });
+  drawMoney(); $("delP").textContent="Delete"; delete $("delP").dataset.arm;
+  $("ed").classList.add("on");
+}
+function drawMoney(){
+  const m = money({qref:$("e_qref").value, fee:$("e_fee").value});
+  $("e_money").innerHTML = `<div>Fee<b>${gbp(m.fee)}</b></div><div>Paid<b>${gbp(m.paid)}</b></div><div>Still owed<b>${gbp(m.owed)}</b></div>` +
+    `<p class="inv" style="grid-column:1/-1">${m.inv.length ? "Invoices: " + m.inv.map(i=>`${esc(i.num)} ${gbp(i.total)} ${i.paid?"(paid)":"(unpaid)"}`).join(" · ") : "No invoices with this quote reference yet. Paid amounts come from invoices marked paid in the invoice builder."}</p>`;
+}
+function commit(){
+  FIELDS.forEach(k=>editing[k]=$("e_"+k).value);
+  editing.updated = new Date().toISOString();
+  if(!P.includes(editing)) P.push(editing);
+  save(); $("ed").classList.remove("on"); render();
+}
+function blank(extra){ return {id:"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6), stage:"Enquiry", created:new Date().toISOString(), ...extra}; }
+
+$("newP").onclick = ()=>open(blank({}));
+$("fromQ").onclick = ()=>{
+  const q = getJSON("sdq-summary", null);
+  if(!q){ $("fromQ").textContent="No quote in this browser yet"; setTimeout(()=>$("fromQ").textContent="+ From latest quote",2500); return; }
+  const ex = P.find(p=>p.qref===q.ref);
+  if(ex) return open(ex);
+  open(blank({client:q.client, email:q.email, project:q.project, site:q.site||q.addr, qref:q.ref, fee:+(+q.total).toFixed(2), stage:"Quoted", next:"Follow up on quote", nextDate:new Date(Date.now()+7*864e5).toISOString().slice(0,10)}));
+};
+$("saveP").onclick = commit;
+$("closeP").onclick = ()=>$("ed").classList.remove("on");
+$("prevS").onclick = ()=>{ const i=STAGES.indexOf($("e_stage").value); if(i>0) $("e_stage").value=STAGES[i-1]; };
+$("nextS").onclick = ()=>{ const i=STAGES.indexOf($("e_stage").value); if(i<STAGES.length-1) $("e_stage").value=STAGES[i+1]; };
+$("delP").onclick = ()=>{ const b=$("delP"); if(!b.dataset.arm){ b.dataset.arm=1; b.textContent="Tap again to delete"; return; } P=P.filter(p=>p!==editing); save(); $("ed").classList.remove("on"); render(); };
+["e_qref","e_fee"].forEach(id=>$(id).addEventListener("input", drawMoney));
+$("ed").addEventListener("click", e=>{ if(e.target.id==="ed") $("ed").classList.remove("on"); });
+
+$("board").addEventListener("click", e=>{ const c=e.target.closest(".pc"); if(c) open(P.find(p=>p.id===c.dataset.id)); });
+$("board").addEventListener("dragstart", e=>{ const c=e.target.closest(".pc"); if(c) e.dataTransfer.setData("text/plain", c.dataset.id); });
+$("board").addEventListener("dragover", e=>{ const col=e.target.closest(".col"); if(col){ e.preventDefault(); document.querySelectorAll(".col.over").forEach(x=>x!==col&&x.classList.remove("over")); col.classList.add("over"); } });
+$("board").addEventListener("drop", e=>{ const col=e.target.closest(".col"); document.querySelectorAll(".col.over").forEach(x=>x.classList.remove("over")); if(!col) return; e.preventDefault();
+  const p=P.find(x=>x.id===e.dataTransfer.getData("text/plain")); if(p){ p.stage=col.dataset.col; p.updated=new Date().toISOString(); save(); render(); } });
+
+$("exp").onclick = ()=>{
+  const data = {exported:new Date().toISOString(), projects:P, quotes:{current:getJSON("sdq-current",null), summary:getJSON("sdq-summary",null)}, invoices:getJSON("sdi-all",{}), appointment:getJSON("sda-current",null)};
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:"application/json"}));
+  a.download = `studio-duchas-backup-${today()}.json`; a.click();
+};
+$("imp").onchange = async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  try{ const d=JSON.parse(await f.text());
+    if(Array.isArray(d.projects)){ const ids=new Set(P.map(p=>p.id)); d.projects.forEach(p=>{ const i=P.findIndex(x=>x.id===p.id); if(i<0) P.push(p); else if((p.updated||"")>(P[i].updated||"")) P[i]=p; }); save(); }
+    if(d.invoices) LS.setItem("sdi-all", JSON.stringify({...getJSON("sdi-all",{}), ...d.invoices}));
+    if(d.quotes && d.quotes.summary && !getJSON("sdq-summary",null)) LS.setItem("sdq-summary", JSON.stringify(d.quotes.summary));
+    render(); $("stats").insertAdjacentHTML("afterbegin", `<div class="stat"><div class="k">Backup</div><b style="font-size:16px">Imported</b></div>`);
+  }catch(err){ alertBox("That file isn't a Studio Dúchas backup."); }
+  e.target.value="";
+};
+function alertBox(t){ $("stats").insertAdjacentHTML("afterbegin", `<div class="stat warn"><div class="k">Import</div><b style="font-size:15px">${esc(t)}</b></div>`); }
+
+render();
+</script>
+</body>
+</html>
