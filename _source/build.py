@@ -428,3 +428,6 @@ if os.environ.get("QUOTE_BUILDER", "1") == "1":
     inv = open(os.path.join(HERE, "invoice.html"), encoding="utf-8").read().replace("/*STYLE*/", _style)
     open(os.path.join(OUT, "invoice-builder.html"), "w", encoding="utf-8").write(inv)
     print("built invoice-builder.html")
+    apt = open(os.path.join(HERE, "appointment.html"), encoding="utf-8").read().replace("/*STYLE*/", _style)
+    open(os.path.join(OUT, "appointment-builder.html"), "w", encoding="utf-8").write(apt)
+    print("built appointment-builder.html")
