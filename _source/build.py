@@ -59,14 +59,12 @@ COTTAGE = '''<svg viewBox="0 0 900 780" fill="none" stroke="#2B2A27" stroke-line
 <path d="M330 478 L420 540 M120 700 L170 645 M680 700 L727 532 M595 118 L540 170" stroke="#4F6B6E" stroke-width="1"/></svg>'''
 
 NAV = [("index.html", "Home"), ("about.html", "About Us"), ("services.html", "Services"), ("projects.html", "Projects"), ("contact.html", "Contact"), ("legal.html", "Legal")]
-if os.environ.get("PRICING") == "1":
-    NAV.insert(3, ("pricing.html", "Pricing"))
 LEGAL_PAGES = ("legal.html", "terms.html", "privacy.html", "accessibility.html")
 
 
 def page(fname, title, desc, body):
     navlinks = "".join(
-        f'<a href="{h}"{" aria-current=\"page\"" if (h == fname or (h == "legal.html" and fname in LEGAL_PAGES)) else ""}>{t}</a>' for h, t in NAV)
+        f'<a href="{h}"{" aria-current=\"page\"" if (h == fname or (h == "legal.html" and fname in LEGAL_PAGES) or (h == "services.html" and fname == "pricing.html")) else ""}>{t}</a>' for h, t in NAV)
     menulinks = "".join(f'<a href="{h}">{t}</a>' for h, t in NAV)
     full_title = "Studio Dúchas | Architectural Design, Visuals & Planning Drawings" if fname == "index.html" else f"{title} | Studio Dúchas"
     canon = SITE + "/" + ("" if fname == "index.html" else fname)
@@ -171,14 +169,14 @@ def service(id_, num, title, intro, includes, suited, flip=False):
     return f'''<div class="service{' flip' if flip else ''}" id="{id_}">
   {plate(id_)}
   <div class="stack"><span class="num" style="font-family:var(--serif);color:var(--turf)">{num}</span><h2 style="font-size:clamp(30px,3.4vw,42px)">{title}</h2><p class="lead">{intro}</p>
-  <dl class="spec"><dt>Includes</dt><dd><ul>{lis}</ul></dd><dt>Suited to</dt><dd>{suited}</dd></dl></div>
+  <dl class="spec"><dt>Includes</dt><dd><ul>{lis}</ul></dd><dt>Suited to</dt><dd>{suited}</dd></dl><a class="link" style="justify-self:start" href="pricing.html#{id_}">See pricing</a></div>
 </div>'''
 
 
 services = f'''
 <section class="hero" style="padding-bottom:24px"><div class="wrap stack">
   <span class="eyebrow">Services</span><h1 style="max-width:16ch">Each one can stand alone, or work together</h1>
-  <p class="lead">Every project is different. All of them start with a conversation about your site, your ideas and your budget.</p>
+  <p class="lead">Every project is different. All of them start with a conversation about your site, your ideas and your budget. <a href="pricing.html">See guide prices</a>.</p>
 </div></section>
 <section style="padding-top:24px"><div class="wrap">
 {service("concept","01","Concept Design","Turn an idea into a clear direction. I study your site and how you want to use the space, then develop layout options through sketches and simple 3D models.",["Site visit and brief","Sketch options and massing studies","A preferred layout, ready to develop","A short design summary"],"Extensions, renovations, new homes, and anyone not sure what's possible yet.")}
@@ -187,7 +185,7 @@ services = f'''
 </div></section>
 <section class="band-paper" style="padding-block:56px"><div class="wrap grid-2">
   <p class="lead">Not sure which you need? Start with a free 30-minute intro call, or book a focused 1-hour design consultation for £95.</p>
-  <div class="btn-row"><a class="btn" href="{ACUITY}"{BOOK_ATTR}>Book a free intro call</a><a class="btn ghost" href="{CONSULT}" target="_blank" rel="noopener">Book a 1-hour consultation, £95</a></div>
+  <div class="btn-row"><a class="btn" href="{ACUITY}"{BOOK_ATTR}>Book a free intro call</a><a class="btn ghost" href="{CONSULT}" target="_blank" rel="noopener">Book a 1-hour consultation, £95</a><a class="btn ghost" href="pricing.html">View pricing</a></div>
 </div></section>'''
 
 about = f'''
@@ -297,7 +295,7 @@ def prow(name, note, founding, standard):
 
 pricing = f'''
 <section class="hero" style="padding-bottom:24px"><div class="wrap stack">
-  <span class="eyebrow">Pricing</span><h1 style="max-width:16ch">Clear, fixed fees. No surprises.</h1>
+  <span class="eyebrow"><a href="services.html" style="color:inherit">Services</a> · Pricing</span><h1 style="max-width:16ch">Clear, fixed fees. No surprises.</h1>
   <p class="lead">Every project gets a written, fixed-fee quote before any work starts. Prices below are starting points, so you know what to expect before we talk. Larger or more complex projects are quoted individually.</p>
 </div></section>
 <section style="padding-top:8px;padding-bottom:8px"><div class="wrap">
@@ -357,7 +355,7 @@ PAGES = {
  "index.html": ("Home", "Studio Dúchas: architectural design, concept design, planning drawings and visuals, rooted in heritage and designed for place.", home),
  "services.html": ("Services", "Concept design, planning drawings and architectural visuals from Studio Dúchas.", services),
  "about.html": ("About Us", "Studio Dúchas is a design studio founded on heritage: build forward from where you come from.", about),
- **({"pricing.html": ("Pricing", "Guide prices for concept design, planning drawings and architectural visuals from Studio Dúchas.", pricing)} if os.environ.get("PRICING") == "1" else {}),
+ "pricing.html": ("Pricing", "Guide prices for concept design, planning drawings and architectural visuals from Studio Dúchas.", pricing),
  "projects.html": ("Projects", "Selected work from Studio Dúchas: concept design, planning drawings and architectural visuals.", projects),
  "contact.html": ("Contact", "Tell Studio Dúchas about your project, or book a free 30-minute intro call.", contact),
  "thanks.html": ("Thank you", "Your enquiry has been sent.", thanks),
