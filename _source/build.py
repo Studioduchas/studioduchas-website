@@ -309,15 +309,15 @@ pricing = f'''
   <div class="pgroup" id="concept"><span class="eyebrow">01</span><h2>Concept Design</h2>
     {prow("Concept pack", "Site visit, brief, sketch options, massing studies and a preferred layout with a short design summary.", "450", "650")}
   </div>
-  <div class="pgroup" id="planning"><span class="eyebrow">02</span><h2>Planning Drawings</h2>
-    {prow("Single-storey extension or dormer", "Survey, existing and proposed plans, elevations and sections, site and location plans.", "950", "1,350")}
-    {prow("Two-storey extension", "As above, for larger or two-storey additions.", "1,550", "2,100")}
-    {prow("Certificate of Lawfulness", "Drawings to confirm your project doesn't need full planning permission.", "550", "800")}
-  </div>
-  <div class="pgroup" id="newhomes"><span class="eyebrow">02 · Planning Drawings</span><h2>New Homes</h2>
+  <div class="pgroup" id="planning"><span class="eyebrow">02 · Planning Drawings</span><h2>New Homes</h2>
     {prow("Outline planning", "Site location and layout plans with an indicative design, to establish the principle of a house on the site.", "650", "850")}
     {prow("Full planning: one new or replacement house", "Survey of any existing building, full plans, elevations, sections, site layout and a design statement, for homes up to about 200 m².", "2,450", "3,350")}
     {prow("Reserved matters", "Detailed design drawings after outline permission is granted.", "1,950", "2,750")}
+  </div>
+  <div class="pgroup" id="extensions"><span class="eyebrow">02 · Planning Drawings</span><h2>Extensions and alterations</h2>
+    {prow("Single-storey extension or dormer", "Survey, existing and proposed plans, elevations and sections, site and location plans.", "950", "1,350")}
+    {prow("Two-storey extension", "As above, for larger or two-storey additions.", "1,550", "2,100")}
+    {prow("Certificate of Lawfulness", "Drawings to confirm your project doesn't need full planning permission.", "550", "800")}
   </div>
   <div class="pgroup" id="visuals"><span class="eyebrow">03</span><h2>Architectural Visuals</h2>
     {prow("Concept visual", "A single clear image to test an idea or explain a design.", "175", "250")}
