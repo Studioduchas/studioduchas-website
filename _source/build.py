@@ -57,7 +57,7 @@ COTTAGE = '''<svg viewBox="0 0 900 780" fill="none" stroke="#2B2A27" stroke-line
 <text x="600" y="110">THATCH</text><text x="600" y="136">local, renewable, insulating</text></g>
 <path d="M330 478 L420 540 M120 700 L170 645 M680 700 L727 532 M595 118 L540 170" stroke="#4F6B6E" stroke-width="1"/></svg>'''
 
-NAV = [("index.html", "Home"), ("about.html", "About Us"), ("services.html", "Services"), ("contact.html", "Contact"), ("legal.html", "Legal")]
+NAV = [("index.html", "Home"), ("about.html", "About Us"), ("services.html", "Services"), ("projects.html", "Projects"), ("contact.html", "Contact"), ("legal.html", "Legal")]
 LEGAL_PAGES = ("legal.html", "terms.html", "privacy.html", "accessibility.html")
 
 
@@ -109,7 +109,7 @@ def page(fname, title, desc, body):
       <li><a href="{CONSULT}" target="_blank" rel="noopener">Book a consultation (£95)</a></li>
       <li><a href="{INSTAGRAM}" target="_blank" rel="noopener">Instagram @studio_duchas</a></li></ul></div>
     <div><div class="foot-h">Studio</div><ul class="foot-list">
-      <li><a href="about.html">About Us</a></li><li><a href="services.html">Services</a></li><li><a href="contact.html">Contact</a></li><li><a href="legal.html">Legal</a></li></ul></div>
+      <li><a href="about.html">About Us</a></li><li><a href="services.html">Services</a></li><li><a href="projects.html">Projects</a></li><li><a href="contact.html">Contact</a></li><li><a href="legal.html">Legal</a></li></ul></div>
   </div>
   <div class="foot-bot"><span>© 2026 Studio Dúchas</span><span><a href="terms.html">Terms and Conditions</a> · <a href="privacy.html">Privacy Statement</a> · <a href="accessibility.html">Accessibility</a></span></div>
 </div></footer>
@@ -288,10 +288,32 @@ legalhub = f'''<section class="hero"><div class="wrap legal stack">
 <div class="item"><span class="n">03</span><h2><a href="accessibility.html">Accessibility Statement</a></h2><p>How the site supports everyone, and how to ask for another format.</p></div>
 </div><p class="muted" style="margin-top:28px;font-size:14px">Questions about any of these? Email <a href="mailto:{EMAIL}">{EMAIL}</a>.</p></div></section>'''
 
+def projcard(n, kind, title, text):
+    return f'<div class="card">{plate(kind)}<span class="num">{n:02d} · {kind}</span><h3>{title}</h3><p class="muted">{text}</p><span class="soon">Coming soon</span></div>'
+
+projects = f'''
+<section class="hero" style="padding-bottom:24px"><div class="wrap stack">
+  <span class="eyebrow">Projects</span><h1 style="max-width:18ch">Work in progress, and more on the way</h1>
+  <p class="lead">This page will show a selection of studio work: concept designs, planning drawings and visuals, each with the story of the site and the ideas behind it. New projects are being added soon.</p>
+</div></section>
+<section class="band-paper"><div class="wrap">
+  <div class="cards">
+    {projcard(1, "Concept Design", "Project title", "A short description of the site, the brief and the design idea will go here.")}
+    {projcard(2, "Planning Drawings", "Project title", "A short description of the site, the brief and the design idea will go here.")}
+    {projcard(3, "Architectural Visuals", "Project title", "A short description of the site, the brief and the design idea will go here.")}
+    {projcard(4, "Concept Design", "Project title", "A short description of the site, the brief and the design idea will go here.")}
+    {projcard(5, "Planning Drawings", "Project title", "A short description of the site, the brief and the design idea will go here.")}
+    {projcard(6, "Architectural Visuals", "Project title", "A short description of the site, the brief and the design idea will go here.")}
+  </div>
+  <div class="btn-row" style="margin-top:48px"><a class="btn" href="{INSTAGRAM}" target="_blank" rel="noopener">See recent work on Instagram</a></div>
+</div></section>
+{CTA}'''
+
 PAGES = {
  "index.html": ("Home", "Studio Dúchas: architectural design, concept design, planning drawings and visuals, rooted in heritage and designed for place.", home),
  "services.html": ("Services", "Concept design, planning drawings and architectural visuals from Studio Dúchas.", services),
  "about.html": ("About Us", "Studio Dúchas is a design studio founded on heritage: build forward from where you come from.", about),
+ "projects.html": ("Projects", "Selected work from Studio Dúchas: concept design, planning drawings and architectural visuals.", projects),
  "contact.html": ("Contact", "Tell Studio Dúchas about your project, or book a free 30-minute intro call.", contact),
  "thanks.html": ("Thank you", "Your enquiry has been sent.", thanks),
  "legal.html": ("Legal", "Terms and Conditions, Privacy Statement and Accessibility Statement for studioduchas.com.", legalhub),
