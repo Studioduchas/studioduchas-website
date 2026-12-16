@@ -57,6 +57,9 @@ td.a,th.a{text-align:right;white-space:nowrap;padding-left:16px}
 td .inc{display:block;color:#6b665d;font-size:12.5px;margin-top:2px}
 td.sub{padding-left:16px;color:#4a4740}
 tr.disc td{color:var(--turf)}
+.offer{background:var(--lime);border-left:3px solid var(--turf);padding:12px 16px;margin:14px 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.offer .k{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--turf);font-weight:700}
+.offer td{border-bottom:1px solid var(--line)}
 tr.tot td{border-top:2px solid var(--oak);border-bottom:0;font-weight:700;font-size:16px;padding-top:10px}
 tr.tot td.a{font-family:Fraunces,serif;font-weight:400;font-size:24px}
 .small{font-size:12.5px;color:#6b665d}
@@ -114,6 +117,8 @@ ul.ni{margin:4px 0;padding-left:18px;font-size:13px;color:#4a4740}
   </fieldset>
 
   <fieldset><legend>Payment</legend>
+    <label class="chk"><input type="checkbox" id="offFull"> Offer 5% off for paying in full upfront</label>
+    <label class="chk"><input type="checkbox" id="offCash"> Offer a further 5% off for paying in full in cash</label>
     <div class="row2"><div><label class="f">Upfront %</label><input type="number" id="upfront" min="0" max="100" value="50"></div><div><label class="f">Valid for (days)</label><input type="number" id="valid" min="1" value="30"></div></div>
   </fieldset>
 
@@ -177,7 +182,7 @@ function drawAdhoc(){ $("adhocs").innerHTML = adhoc.map(adhocRow).join(""); }
 function state(){
   const st = {tier, adhoc, sel:{}, stg:{}, q:{}};
   ["client","email","addr","project","site","date","ref","note","hours","miles","upfront","valid"].forEach(k=>st[k]=$(k).value);
-  st.consultCredit = $("consultCredit").checked;
+  st.consultCredit = $("consultCredit").checked; st.offFull = $("offFull").checked; st.offCash = $("offCash").checked;
   document.querySelectorAll("[data-s]").forEach(c=>st.sel[c.dataset.s]=c.checked);
   document.querySelectorAll("[data-st]").forEach(c=>st.stg[c.dataset.st]=c.checked);
   document.querySelectorAll("[data-q]").forEach(c=>st.q[c.dataset.q]=c.value);
@@ -186,7 +191,7 @@ function state(){
 function load(st){
   tier = st.tier||"f"; adhoc = st.adhoc||[];
   ["client","email","addr","project","site","date","ref","note","hours","miles","upfront","valid"].forEach(k=>{ if(st[k]!==undefined) $(k).value=st[k]; });
-  $("consultCredit").checked = !!st.consultCredit;
+  $("consultCredit").checked = !!st.consultCredit; $("offFull").checked = !!st.offFull; $("offCash").checked = !!st.offCash;
   document.querySelectorAll("[data-s]").forEach(c=>c.checked=!!(st.sel||{})[c.dataset.s]);
   document.querySelectorAll("[data-st]").forEach(c=>c.checked=(st.stg||{})[c.dataset.st]!==false);
   document.querySelectorAll("[data-q]").forEach(c=>c.value=(st.q||{})[c.dataset.q]||0);
@@ -258,6 +263,11 @@ function render(){
   <h2>Payment</h2>
   <table><tr><td>On acceptance, before work starts (${up}%)</td><td class="a">${gbp(total*up/100)}</td></tr>
   <tr><td>On completion (${100-up}%)</td><td class="a">${gbp(total*(100-up)/100)}</td></tr></table>
+  ${(st.offFull||st.offCash)?`<div class="offer"><div class="k">Save by paying in full</div>
+  <p class="small" style="color:inherit;margin:4px 0 8px">As a small studio, we'd rather pass savings on to you than lose them to card and transaction fees. If it suits you, you can pay the full fee upfront instead:</p>
+  <table>${st.offFull?`<tr><td>Paid in full upfront by bank transfer (5% off)</td><td class="a">${gbp(total*0.95)}</td></tr>`:""}
+  ${st.offCash?`<tr><td>Paid in full upfront in cash (${st.offFull?"a further 5%, ":""}${st.offFull?"10% off in total":"5% off"})</td><td class="a">${gbp(total*(st.offFull?0.90:0.95))}</td></tr>`:""}</table>
+  <p class="small" style="margin-top:6px">Every payment, cash included, gets a written receipt.</p></div>`:""}
   <p class="small">Invoices are payable within 14 days by bank transfer. Final drawings are released once paid.</p>
   <h2>Not included</h2>
   <ul class="ni">${DATA.notIncluded.map(x=>`<li>${x}</li>`).join("")}</ul>
@@ -285,7 +295,12 @@ I've attached your quote (ref ${st.ref}). In short:
 ${items}
 
 Total fixed fee: ${gbp(total)} (no VAT is charged)
-Payment: ${st.upfront}% on acceptance and ${100-(+st.upfront)}% on completion.
+Payment: ${st.upfront}% on acceptance and ${100-(+st.upfront)}% on completion.${(st.offFull||st.offCash)?`
+
+As a small studio, we'd rather pass savings on to you than lose them to card and transaction fees, so if it suits you to pay the full fee upfront:${st.offFull?`
+  • By bank transfer: 5% off, so ${gbp(total*0.95)}`:""}${st.offCash?`
+  • In cash: ${st.offFull?"a further 5% off, so ":"5% off, so "}${gbp(total*(st.offFull?0.90:0.95))}`:""}
+Every payment, cash included, gets a written receipt.`:""}
 
 The quote is valid until ${until}. If you're happy to go ahead, just reply to this email and I'll send the terms of engagement and the first invoice. If anything isn't clear, or you'd like to change the scope, I'm glad to talk it through.
 
