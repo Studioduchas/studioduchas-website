@@ -293,10 +293,22 @@ legalhub = f'''<section class="hero"><div class="wrap legal stack">
 <div class="item"><span class="n">03</span><h2><a href="accessibility.html">Accessibility Statement</a></h2><p>How the site supports everyone, and how to ask for another format.</p></div>
 </div><p class="muted" style="margin-top:28px;font-size:14px">Questions about any of these? Email <a href="mailto:{EMAIL}">{EMAIL}</a>.</p></div></section>'''
 
-def prow(name, note, founding, standard):
-    return f'<div class="prow"><div><h3>{name}</h3><p class="muted">{note}</p></div><div class="pp"><span class="from">from</span><span class="now">£{founding}</span><span class="was">usually from £{standard}</span></div></div>'
+INLINE_STAGES = os.environ.get("INLINE_STAGES", "1") == "1"
+STAGE_MAP = {"Outline planning": "outline", "Full planning: one new or replacement house": "newhome", "Reserved matters": "rm",
+             "Single-storey extension or dormer": "ext1", "Two-storey extension": "ext2", "Certificate of Lawfulness": "clopud"}
 
-FEE_LINK = '<p><a class="link" href="fee-guide.html">See what\'s included at each stage</a></p>' if os.environ.get("FEE_GUIDE", "1") == "1" else ""
+def stage_details(name):
+    import feeguide
+    pid = STAGE_MAP.get(name)
+    if not (INLINE_STAGES and pid): return ""
+    stages = next(p[3] for p in feeguide.PACKAGES if p[0] == pid)
+    rows = "".join(f'<div class="stg"><span class="sn">Stage {i}</span><div><h4>{n}</h4><ul>{"".join(f"<li>{x}</li>" for x in inc)}</ul></div><div class="pp"><span class="now">£{a:,}</span><span class="was">usually £{b:,}</span></div></div>' for i, (n, a, b, inc) in enumerate(stages, 1))
+    return f'<details class="stages"><summary>See the stage breakdown</summary>{rows}</details>'
+
+def prow(name, note, founding, standard):
+    return f'<div class="prow"><div><h3>{name}</h3><p class="muted">{note}</p></div><div class="pp"><span class="from">from</span><span class="now">£{founding}</span><span class="was">usually from £{standard}</span></div></div>' + stage_details(name)
+
+FEE_LINK = ("" if os.environ.get("INLINE_STAGES", "1") == "1" else '<p><a class="link" href="fee-guide.html">See what\'s included at each stage</a></p>') if os.environ.get("FEE_GUIDE", "1") == "1" else ""
 pricing = f'''
 <section class="hero" style="padding-bottom:24px"><div class="wrap stack">
   <span class="eyebrow"><a href="services.html" style="color:inherit">Services</a> · Pricing</span><h1 style="max-width:16ch">Clear, fixed fees. No surprises.</h1>

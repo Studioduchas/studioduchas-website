@@ -191,3 +191,11 @@ textarea{min-height:150px;resize:vertical}
 .stg.tot{border-top:1.5px solid var(--oak)}
 @media (max-width:620px){.stg{grid-template-columns:1fr;gap:6px}.stg .pp{text-align:left}}
 @media print{.site-head,.site-foot,.band-slate,.btn-row{display:none}.stg{break-inside:avoid}.pgroup{break-inside:auto}}
+details.stages{margin:-8px 0 8px;border-left:2px solid var(--turf);padding-left:16px}
+details.stages summary{cursor:pointer;font-weight:600;font-size:14px;letter-spacing:.04em;color:var(--slate);padding:6px 0;list-style:none}
+details.stages summary::-webkit-details-marker{display:none}
+details.stages summary::before{content:"+ ";color:var(--turf)}
+details.stages[open] summary::before{content:"– "}
+details.stages .stg{padding:14px 0}
+details.stages .stg h4{font-size:17px}
+details.stages .pp .now{font-size:22px}
