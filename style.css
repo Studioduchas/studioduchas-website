@@ -158,3 +158,4 @@ textarea{min-height:150px;resize:vertical}
 .ph img{width:38%;max-width:220px;height:auto}
 .card .ph,.service .ph{aspect-ratio:888/420}
 .card .ph img,.service .ph img{width:30%}
+.legal h2 a{text-decoration-color:var(--turf);text-underline-offset:5px}

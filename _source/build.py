@@ -57,12 +57,13 @@ COTTAGE = '''<svg viewBox="0 0 900 780" fill="none" stroke="#2B2A27" stroke-line
 <text x="600" y="110">THATCH</text><text x="600" y="136">local, renewable, insulating</text></g>
 <path d="M330 478 L420 540 M120 700 L170 645 M680 700 L727 532 M595 118 L540 170" stroke="#4F6B6E" stroke-width="1"/></svg>'''
 
-NAV = [("index.html", "Home"), ("services.html", "Services"), ("about.html", "About"), ("contact.html", "Contact")]
+NAV = [("index.html", "Home"), ("about.html", "About Us"), ("services.html", "Services"), ("contact.html", "Contact"), ("legal.html", "Legal")]
+LEGAL_PAGES = ("legal.html", "terms.html", "privacy.html", "accessibility.html")
 
 
 def page(fname, title, desc, body):
     navlinks = "".join(
-        f'<a href="{h}"{" aria-current=\"page\"" if h == fname else ""}>{t}</a>' for h, t in NAV[1:])
+        f'<a href="{h}"{" aria-current=\"page\"" if (h == fname or (h == "legal.html" and fname in LEGAL_PAGES)) else ""}>{t}</a>' for h, t in NAV)
     menulinks = "".join(f'<a href="{h}">{t}</a>' for h, t in NAV)
     full_title = "Studio Dúchas | Architectural Design, Visuals & Planning Drawings" if fname == "index.html" else f"{title} | Studio Dúchas"
     canon = SITE + "/" + ("" if fname == "index.html" else fname)
@@ -108,9 +109,9 @@ def page(fname, title, desc, body):
       <li><a href="{CONSULT}" target="_blank" rel="noopener">Book a consultation (£95)</a></li>
       <li><a href="{INSTAGRAM}" target="_blank" rel="noopener">Instagram @studio_duchas</a></li></ul></div>
     <div><div class="foot-h">Studio</div><ul class="foot-list">
-      <li><a href="services.html">Services</a></li><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li></ul></div>
+      <li><a href="about.html">About Us</a></li><li><a href="services.html">Services</a></li><li><a href="contact.html">Contact</a></li><li><a href="legal.html">Legal</a></li></ul></div>
   </div>
-  <div class="foot-bot"><span>© 2026 Studio Dúchas</span><span><a href="terms.html">Terms</a> · <a href="privacy.html">Privacy Policy</a> · <a href="accessibility.html">Accessibility</a></span></div>
+  <div class="foot-bot"><span>© 2026 Studio Dúchas</span><span><a href="terms.html">Terms and Conditions</a> · <a href="privacy.html">Privacy Statement</a> · <a href="accessibility.html">Accessibility</a></span></div>
 </div></footer>
 </body>
 </html>
@@ -231,7 +232,7 @@ contact = f'''
     <label for="email">Email<input id="email" type="email" name="email" required autocomplete="email"></label>
     <label for="message">Message<textarea id="message" name="Message" required placeholder="Where is the site, and what would you like to do?"></textarea></label>
     <label class="check" for="news"><input id="news" type="checkbox" name="News and new work" value="Yes"><span>Send me occasional news and new work</span></label>
-    <p class="muted" style="font-size:14px">By sending this form you agree to the <a href="privacy.html">Privacy Policy</a>.</p>
+    <p class="muted" style="font-size:14px">By sending this form you agree to the <a href="privacy.html">Privacy Statement</a>.</p>
     <button class="btn" type="submit" style="justify-self:start">Send enquiry</button>
   </form>
 </div></section>'''
@@ -252,7 +253,7 @@ def legal(eyebrow, title, intro, items, reviewed=None):
 <div style="margin-top:20px">{rows}</div>{rv}</div></section>'''
 
 
-terms = legal("Website terms", "Terms", "These terms cover your use of this website. Design work is always agreed separately, in writing, before it starts.", [
+terms = legal("Legal", "Terms and Conditions", "These terms cover your use of this website. Design work is always agreed separately, in writing, before it starts.", [
  ("About these terms", f"<p>This website is run by Studio Dúchas, a design studio based in Northern Ireland. By using the site you agree to these terms. Questions: <a href=\"mailto:{EMAIL}\">{EMAIL}</a>.</p>"),
  ("Information on this site", "<p>Content on this site is general information about the services offered. It is not professional advice for your project. Services, availability and prices can change, and any work is agreed in writing before it starts.</p>"),
  ("Bookings and enquiries", "<p>Sending an enquiry or booking a consultation does not create a contract for design work. A free intro call carries no obligation. Design consultations cost £95, paid by card when you book. They can be cancelled or moved free of charge up to 24 hours before, with a full refund. Later than that, the fee may be kept.</p>"),
@@ -260,7 +261,7 @@ terms = legal("Website terms", "Terms", "These terms cover your use of this webs
  ("Liability and law", "<p>I take care to keep this site accurate, but I can't guarantee it is always complete or available. Nothing on it limits your rights as a consumer. These terms are governed by the law of Northern Ireland.</p>"),
 ], "Last updated: December 2026")
 
-privacy = legal("Your data", "Privacy Policy", "How Studio Dúchas collects, uses and looks after your personal data.", [
+privacy = legal("Legal", "Privacy Statement", "How Studio Dúchas collects, uses and looks after your personal data.", [
  ("Who I am", f"<p>Studio Dúchas is a design studio based in Northern Ireland, and is responsible for the personal data collected through this website. Contact: <a href=\"mailto:{EMAIL}\">{EMAIL}</a>.</p>"),
  ("What I collect", "<ul><li>Your name, email and message when you use the contact form</li><li>Your name, email, phone (if given) and appointment details when you book a call</li><li>Your email, if you tick the box for news and new work</li></ul>"),
  ("Why I use it", "<p>To reply to your enquiry, arrange and hold consultations, and prepare a quote if you ask for one. That's because you asked me to, or because it's needed to provide a service. News emails are sent only if you opt in, and you can unsubscribe at any time.</p>"),
@@ -270,7 +271,7 @@ privacy = legal("Your data", "Privacy Policy", "How Studio Dúchas collects, use
  ("Cookies", "<p>This website doesn't use cookies, analytics or tracking, and its fonts are hosted on the site itself. The booking pages, run by Cal.com, and the payment page, run by Stripe, may set their own essential cookies.</p>"),
 ], "Last updated: December 2026")
 
-access = legal("Accessibility", "Accessibility", "I want everyone to be able to use this website.", [
+access = legal("Legal", "Accessibility Statement", "I want everyone to be able to use this website.", [
  ("My commitment", "<p>This site is built to work for people who use screen readers, keyboard navigation, magnification or other assistive technology.</p>"),
  ("What I've done", "<ul><li>Text and background colours chosen for clear contrast</li><li>Descriptions (alt text) on images and drawings</li><li>Clear headings and plain language throughout</li><li>Forms that can be completed using a keyboard, and a skip link to the main content</li><li>A layout that works on phones, tablets and desktops, and respects reduced-motion settings</li></ul>"),
  ("Known limits", "<p>Some drawings and visuals may not fully describe their detail in text. If you need a description of any project image, or a drawing in another format, just ask.</p>"),
@@ -278,14 +279,24 @@ access = legal("Accessibility", "Accessibility", "I want everyone to be able to 
  ("Feedback", f"<p>If anything on the site is hard to use, please tell me at <a href=\"mailto:{EMAIL}\">{EMAIL}</a>. I aim to reply within five working days and fix problems where I can.</p>"),
 ], "Last reviewed: December 2026")
 
+legalhub = f'''<section class="hero"><div class="wrap legal stack">
+<span class="eyebrow">Legal</span><h1 style="font-size:clamp(40px,5vw,60px)">Policies and terms</h1>
+<p class="lead">How this website works, how your data is looked after, and how the site is made accessible to everyone.</p>
+<div style="margin-top:20px">
+<div class="item"><span class="n">01</span><h2><a href="terms.html">Terms and Conditions</a></h2><p>Using this website, enquiries, bookings, consultation fees and copyright.</p></div>
+<div class="item"><span class="n">02</span><h2><a href="privacy.html">Privacy Statement</a></h2><p>What personal data is collected, why, who handles it, and your rights.</p></div>
+<div class="item"><span class="n">03</span><h2><a href="accessibility.html">Accessibility Statement</a></h2><p>How the site supports everyone, and how to ask for another format.</p></div>
+</div><p class="muted" style="margin-top:28px;font-size:14px">Questions about any of these? Email <a href="mailto:{EMAIL}">{EMAIL}</a>.</p></div></section>'''
+
 PAGES = {
  "index.html": ("Home", "Studio Dúchas: architectural design, concept design, planning drawings and visuals, rooted in heritage and designed for place.", home),
  "services.html": ("Services", "Concept design, planning drawings and architectural visuals from Studio Dúchas.", services),
- "about.html": ("About", "Studio Dúchas is a design studio founded on heritage: build forward from where you come from.", about),
+ "about.html": ("About Us", "Studio Dúchas is a design studio founded on heritage: build forward from where you come from.", about),
  "contact.html": ("Contact", "Tell Studio Dúchas about your project, or book a free 30-minute intro call.", contact),
  "thanks.html": ("Thank you", "Your enquiry has been sent.", thanks),
- "terms.html": ("Terms", "Website terms for studioduchas.com.", terms),
- "privacy.html": ("Privacy Policy", "How Studio Dúchas handles your personal data.", privacy),
+ "legal.html": ("Legal", "Terms and Conditions, Privacy Statement and Accessibility Statement for studioduchas.com.", legalhub),
+ "terms.html": ("Terms and Conditions", "Website terms for studioduchas.com.", terms),
+ "privacy.html": ("Privacy Statement", "How Studio Dúchas handles your personal data.", privacy),
  "accessibility.html": ("Accessibility", "Accessibility statement for studioduchas.com.", access),
 }
 
