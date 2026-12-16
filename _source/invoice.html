@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Invoice builder | Studio Dúchas</title>
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<style>
+/*STYLE*/
+details.me{border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:#fff;margin-bottom:6px}
+details.me summary{cursor:pointer;font-weight:600;color:var(--slate)}
+.lines .adhoc{grid-template-columns:1fr 92px 28px}
+.saved{font-size:13px;max-height:180px;overflow:auto}
+.saved div{display:flex;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)}
+.saved span{flex:1}
+.stamp{transform:rotate(-8deg);margin:-6px 0;border:4px solid #4F7A5A;color:#4F7A5A;font-family:Karla,sans-serif;font-weight:800;font-size:34px;letter-spacing:.12em;padding:6px 18px;border-radius:6px;opacity:.85;text-align:center;line-height:1.1;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.stamp small{display:block;font-size:12px;letter-spacing:.08em;font-weight:700}
+.sheet{position:relative}
+.due{background:var(--lime);padding:12px 16px;margin:16px 0;display:flex;justify-content:space-between;align-items:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.due b{font-family:Fraunces,serif;font-weight:400;font-size:26px}
+.pay{display:grid;grid-template-columns:1fr 1fr;gap:18px;font-size:13.5px}
+.pay .k{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--turf);font-weight:700;margin-bottom:3px}
+.typeTabs{display:grid;grid-template-columns:repeat(4,1fr)}
+.typeTabs button{font-size:13px;padding:7px 4px}
+@media (max-width:860px){.pay{grid-template-columns:1fr}.stamp{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="app">
+<form class="panel" id="f" onsubmit="return false">
+  <h1>Invoice builder</h1>
+  <p class="sub">Private page. Not linked from the site. Everything is saved only in this browser.</p>
+
+  <details class="me" id="meBox"><summary>Your details (needed once)</summary>
+    <label class="f">Your full name (shown in the small print as the owner)</label><input type="text" id="me_name">
+    <label class="f">Business address</label><input type="text" id="me_addr">
+    <label class="f">Email</label><input type="email" id="me_email" value="hello@studioduchas.com">
+    <label class="f">Account name</label><input type="text" id="me_accname">
+    <div class="row2"><div><label class="f">Sort code</label><input type="text" id="me_sort" placeholder="00-00-00"></div><div><label class="f">Account number</label><input type="text" id="me_acc"></div></div>
+    <label class="chk"><input type="checkbox" id="me_cash" checked> Accept cash</label>
+    <label class="f">Card payment link (optional, e.g. Stripe)</label><input type="text" id="me_card" placeholder="Leave blank to not offer card">
+  </details>
+
+  <fieldset><legend>Start from a quote</legend>
+    <p class="sub" id="qinfo"></p>
+    <button type="button" class="btn ghost small" id="importQ">Import latest quote</button>
+  </fieldset>
+
+  <fieldset><legend>Invoice</legend>
+    <div class="toggle typeTabs" id="types">
+      <button type="button" data-ty="dep">Deposit</button><button type="button" data-ty="bal">Balance</button><button type="button" data-ty="full">Paid in full</button><button type="button" data-ty="custom">Custom</button>
+    </div>
+    <div id="fullOpts" style="display:none;margin-top:6px">
+      <label class="chk"><input type="radio" name="fo" value="0" checked> Standard fee</label>
+      <label class="chk"><input type="radio" name="fo" value="5"> Paid in full upfront (5% off)</label>
+      <label class="chk"><input type="radio" name="fo" value="10"> Paid in full in cash (10% off)</label>
+    </div>
+    <div class="row2"><div><label class="f">Invoice number</label><input type="text" id="num"></div><div><label class="f">Quote reference</label><input type="text" id="qref"></div></div>
+    <div class="row2"><div><label class="f">Invoice date</label><input type="date" id="date"></div><div><label class="f">Payment due (days)</label><input type="number" id="days" value="14" min="0"></div></div>
+    <div id="depRow"><label class="f">Deposit invoice number already paid (for balance invoices)</label><input type="text" id="depnum"></div>
+  </fieldset>
+
+  <fieldset><legend>Client</legend>
+    <label class="f">Client name(s)</label><input type="text" id="client">
+    <label class="f">Email</label><input type="email" id="email">
+    <label class="f">Client address</label><input type="text" id="addr">
+    <label class="f">Project</label><input type="text" id="project">
+  </fieldset>
+
+  <fieldset><legend>Lines</legend>
+    <div class="lines" id="lines"></div>
+    <button type="button" class="btn ghost small" id="addLine">+ Add a line</button>
+    <p class="sub" style="margin-top:6px">Lines fill in from the quote. You can change, remove or add any line. Use a minus amount for a credit.</p>
+  </fieldset>
+
+  <fieldset><legend>Status</legend>
+    <label class="chk"><input type="checkbox" id="paid"> Mark as paid (adds a PAID stamp)</label>
+    <div class="row2"><div><label class="f">Paid on</label><input type="date" id="paidOn"></div><div><label class="f">Paid by</label><select id="paidBy" style="width:100%;padding:7px;font:inherit;border:1px solid var(--stone);border-radius:6px"><option>Bank transfer</option><option>Cash</option><option>Card</option></select></div></div>
+  </fieldset>
+
+  <fieldset><legend>Saved invoices</legend><div class="saved" id="saved"></div></fieldset>
+
+  <div class="actions">
+    <button type="button" class="btn" id="pdfBtn">Save as PDF</button>
+    <button type="button" class="btn ghost" id="emailBtn">Email text</button>
+    <button type="button" class="btn ghost" id="newBtn">New invoice</button>
+    <a class="btn ghost" href="quote-builder.html">Quotes</a>
+  </div>
+</form>
+<div class="view"><div class="sheet" id="sheet"></div></div>
+</div>
+
+<div id="emailBox"><div class="card">
+  <h2 style="font-size:22px;margin-bottom:8px">Email to the client</h2>
+  <p class="sub">Copy this into your email and attach the PDF.</p>
+  <label class="f">Subject</label><input type="text" id="emSubj">
+  <label class="f">Message</label><textarea id="emBody"></textarea>
+  <div class="actions" style="position:static;border:0">
+    <button type="button" class="btn" id="copyEm">Copy message</button>
+    <a class="btn ghost" id="mailto" href="#">Open in email app</a>
+    <button type="button" class="btn ghost" onclick="emailBox.classList.remove('on')">Close</button>
+  </div>
+</div></div>
+
+<script>
+let LS; try { LS = window.localStorage; LS.getItem("x"); } catch(e) { LS = {getItem(){return null}, setItem(){}}; }
+const $ = id => document.getElementById(id);
+const gbp = n => (n<0?"−":"") + "£" + Math.abs(Math.round(n*100)/100).toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc = s => String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmtDate = d => d ? new Date(d+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}) : "";
+const today = () => new Date().toISOString().slice(0,10);
+const ME = ["me_name","me_addr","me_email","me_accname","me_sort","me_acc","me_card"];
+const FIELDS = ["num","qref","date","days","depnum","client","email","addr","project","paidOn","paidBy"];
+let type = "dep", lines = [], quote = null;
+
+function getJSON(k, d){ try { return JSON.parse(LS.getItem(k)) ?? d; } catch(e){ return d; } }
+function nextNum(){ const y=new Date().getFullYear(); const n=+(LS.getItem("sdi-n-"+y)||0)+1; return `INV-${y}-${String(n).padStart(3,"0")}`; }
+function bumpNum(num){ const m=String(num).match(/INV-(\d{4})-(\d+)/); if(m) LS.setItem("sdi-n-"+m[1], Math.max(+m[2], +(LS.getItem("sdi-n-"+m[1])||0))); }
+
+function loadMe(){ const me=getJSON("sdi-me",{}); ME.forEach(k=>{ if(me[k]!==undefined) $(k).value=me[k]; }); $("me_cash").checked = me.me_cash!==false; if(!me.me_name) $("meBox").open=true; }
+function saveMe(){ const me={}; ME.forEach(k=>me[k]=$(k).value); me.me_cash=$("me_cash").checked; LS.setItem("sdi-me", JSON.stringify(me)); }
+
+function state(){ const s={type,lines,quote}; FIELDS.forEach(k=>s[k]=$(k).value); s.paid=$("paid").checked; s.fo=+document.querySelector('input[name=fo]:checked').value; return s; }
+function load(s){ type=s.type||"dep"; lines=s.lines||[]; quote=s.quote||null; FIELDS.forEach(k=>{ if(s[k]!==undefined) $(k).value=s[k]; }); $("paid").checked=!!s.paid; document.querySelector(`input[name=fo][value="${s.fo||0}"]`).checked=true; drawLines(); }
+
+function fresh(){
+  load({type:"dep", lines:[], quote:null, num:nextNum(), qref:"", date:today(), days:14, depnum:"", client:"", email:"", addr:"", project:"", paidOn:today(), paidBy:"Bank transfer", fo:0});
+}
+
+function linesFromQuote(){
+  if(!quote) return;
+  const fo = +document.querySelector('input[name=fo]:checked').value;
+  const T = quote.total, up = quote.upfront||50, proj = quote.project||"your project";
+  if (type==="dep") lines=[{desc:`Deposit: ${up}% of the fixed fee of ${gbp(T)} for ${proj}`, amt:+(T*up/100).toFixed(2)}];
+  else if (type==="bal") lines=[{desc:`Fixed fee for ${proj}`, amt:+T.toFixed(2)},{desc:`Less deposit paid${$("depnum").value?" (invoice "+$("depnum").value+")":""}`, amt:-+(T*up/100).toFixed(2)}];
+  else if (type==="full") { lines = quote.lines.map(l=>({desc:l.name, amt:+(+l.amt).toFixed(2)})).concat((quote.disc||[]).map(d=>({desc:d.name, amt:+(+d.amt).toFixed(2)})));
+    if (fo) lines.push({desc: fo===10 ? "Paid in full upfront in cash (10% off)" : "Paid in full upfront (5% off)", amt:-+(T*fo/100).toFixed(2)}); }
+  drawLines();
+}
+function drawLines(){
+  $("lines").innerHTML = lines.map((l,i)=>`<div class="adhoc"><input type="text" value="${esc(l.desc)}" data-li="${i}" data-k="desc" placeholder="Description"><input type="text" value="${l.amt}" data-li="${i}" data-k="amt" placeholder="£"><button type="button" class="x" data-del="${i}" aria-label="Remove">×</button></div>`).join("");
+}
+
+function render(){
+  saveMe();
+  const s = state(), me = getJSON("sdi-me",{});
+  document.querySelectorAll("#types button").forEach(b=>b.classList.toggle("on", b.dataset.ty===type));
+  $("fullOpts").style.display = type==="full" ? "block" : "none";
+  $("depRow").style.display = type==="bal" ? "block" : "none";
+  $("qinfo").textContent = quote ? `Using quote ${quote.ref} for ${quote.client||"client"}: ${gbp(quote.total)}` : (getJSON("sdq-summary",null) ? "A quote is ready to import." : "No quote found in this browser yet. You can still fill in lines by hand.");
+  const total = lines.reduce((a,l)=>a+(parseFloat(String(l.amt).replace(/[£,]/g,""))||0),0);
+  const due = s.date ? fmtDate(new Date(new Date(s.date+"T12:00").getTime()+(+s.days||0)*864e5).toISOString().slice(0,10)) : "";
+  const cashOnly = type==="full" && s.fo===10;
+  const title = {dep:"Deposit invoice", bal:"Final invoice", full:"Invoice", custom:"Invoice"}[type];
+  const rows = lines.length ? lines.map(l=>{ const v=parseFloat(String(l.amt).replace(/[£,]/g,""))||0; return `<tr class="${v<0?"disc":""}"><td>${esc(l.desc)}</td><td class="a">${gbp(v)}</td></tr>`; }).join("") : `<tr><td class="empty" colspan="2">Import a quote or add lines on the left.</td></tr>`;
+  const bank = me.me_acc ? `<div><div class="k">Bank transfer</div>${esc(me.me_accname)}<br>Sort code ${esc(me.me_sort)}<br>Account ${esc(me.me_acc)}<br>Reference: <b>${esc(s.num)}</b></div>` : `<div><div class="k">Bank transfer</div><span class="empty">Add your bank details under "Your details"</span></div>`;
+  const other = [me.me_cash!==false ? `<div class="k">Cash</div>Cash is welcome. You'll get a written receipt for every payment.` : "", me.me_card ? `<div class="k" style="margin-top:8px">Card</div><a href="${esc(me.me_card)}">Pay by card online</a>` : ""].join("");
+  $("sheet").innerHTML = `
+  <div class="qhead"><img src="img/logo-stacked-lime.svg" alt="Studio Dúchas"><div class="meta"><b>${title}</b>${esc(s.num)}<br>Date ${fmtDate(s.date)}<br>${s.paid?"Paid with thanks":"Due by "+due}${s.qref?"<br>Quote "+esc(s.qref):""}</div></div>
+  <div class="to"><div><div class="k">Billed to</div>${esc(s.client)||'<span class="empty">Client name</span>'}${s.addr?"<br>"+esc(s.addr):""}${s.email?"<br>"+esc(s.email):""}</div>
+  <div><div class="k">Project</div>${esc(s.project)||'<span class="empty">Project</span>'}</div></div>
+  <table><tr><th>Description</th><th class="a">Amount</th></tr>${rows}</table>
+  <div class="due"><span>${s.paid?"Amount paid":cashOnly?"Amount due <b style=\"font-family:Karla;font-size:15px;font-weight:700\">in cash</b>":"Amount due"}${cashOnly&&!s.paid?`<br><span class="small">Includes the 10% cash discount. If paying another way, the 5% pay-in-full price of ${gbp(total/0.9*0.95)} applies.</span>`:""}</span>${s.paid?`<div class="stamp">PAID<small>${fmtDate(s.paidOn)} · ${esc(s.paidBy)}</small></div>`:""}<b>${gbp(total)}</b></div>
+  <p class="small">No VAT is charged.</p>
+  ${s.paid?"":`<h2>How to pay</h2>${cashOnly?`<div class="pay"><div><div class="k">Cash</div>Please pay ${gbp(total)} in cash. You'll get a written receipt.</div></div>`:`<div class="pay">${bank}<div>${other}</div></div>`}
+  <p class="small" style="margin-top:12px">Please pay by ${due}${cashOnly?"":", quoting "+esc(s.num)}. ${type==="dep"?"Work starts once the deposit is received.":type==="bal"?"Final drawings are released once paid.":""}</p>`}
+  <p class="sign">Thank you,<br><span style="font-family:Fraunces,serif;font-size:20px">Studio Dúchas</span><br><span class="small">Architectural design · ${esc(me.me_email||"hello@studioduchas.com")} · studioduchas.com</span></p>
+  <div class="foot"><span>Studio Dúchas is the trading name of ${esc(me.me_name)||"[your name]"}${me.me_addr?", "+esc(me.me_addr):""}.</span><span>${esc(s.num)}</span></div>`;
+  LS.setItem("sdi-current", JSON.stringify(s));
+  return {s, total, due, title, me};
+}
+
+function saveInvoice(){
+  const {s,total} = render(); const all = getJSON("sdi-all",{});
+  all[s.num] = {...s, total, saved:new Date().toISOString()}; LS.setItem("sdi-all", JSON.stringify(all)); bumpNum(s.num); drawSaved();
+}
+function drawSaved(){
+  const all = Object.values(getJSON("sdi-all",{})).sort((a,b)=>a.num<b.num?1:-1);
+  $("saved").innerHTML = all.length ? all.map(x=>`<div><span><b>${esc(x.num)}</b> ${esc(x.client)} · ${gbp(x.total)} · ${x.paid?"Paid":"Unpaid"}</span><button type="button" class="btn ghost small" data-open="${esc(x.num)}">Open</button></div>`).join("") : `<p class="sub">Invoices appear here once you save a PDF.</p>`;
+}
+
+function emailText(){
+  const {s,total,due,title,me} = render(); const cashOnly = type==="full" && s.fo===10;
+  const first = (s.client||"").split(/ and | & |,/)[0].trim().split(" ")[0] || "there";
+  $("emSubj").value = `${title} ${s.num} from Studio Dúchas${s.project?" – "+s.project:""}`;
+  $("emBody").value = s.paid ?
+`Hi ${first},
+
+Thank you for your payment of ${gbp(total)}. I've attached a receipted copy of invoice ${s.num} for your records.
+
+Kind regards,
+Studio Dúchas
+${me.me_email||"hello@studioduchas.com"}` :
+`Hi ${first},
+
+${type==="dep"?"Thank you for going ahead. I'm looking forward to getting started. ":type==="bal"?"Your project work is complete. Thank you for working with Studio Dúchas. ":""}Please find attached ${title.toLowerCase()} ${s.num} for ${gbp(total)}${cashOnly?" in cash":""}, due by ${due}.
+${cashOnly?`
+This includes the 10% discount for paying in full in cash, and you'll get a written receipt.`:me.me_acc?`
+Bank transfer: ${me.me_accname}, sort code ${me.me_sort}, account ${me.me_acc}. Please use ${s.num} as the reference.`:""}${!cashOnly&&me.me_cash!==false?`
+Cash is also welcome, and you'll get a written receipt.`:""}${!cashOnly&&me.me_card?`
+You can also pay by card here: ${me.me_card}`:""}
+
+Any questions, just reply to this email.
+
+Kind regards,
+Studio Dúchas
+${me.me_email||"hello@studioduchas.com"}`;
+  $("mailto").href = `mailto:${encodeURIComponent(s.email)}?subject=${encodeURIComponent($("emSubj").value)}&body=${encodeURIComponent($("emBody").value)}`;
+  emailBox.classList.add("on");
+}
+
+$("f").addEventListener("input", e=>{
+  const i=e.target.dataset.li; if(i!==undefined) lines[i][e.target.dataset.k]=e.target.value;
+  if(e.target.name==="fo" || e.target.id==="depnum") linesFromQuote();
+  render();
+});
+$("f").addEventListener("click", e=>{
+  if(e.target.dataset.ty){ type=e.target.dataset.ty; if(type==="custom"){ if(!lines.length) lines=[{desc:"",amt:""}]; drawLines(); } else linesFromQuote(); render(); }
+  if(e.target.dataset.del!==undefined){ lines.splice(+e.target.dataset.del,1); drawLines(); render(); }
+  if(e.target.dataset.open){ load(getJSON("sdi-all",{})[e.target.dataset.open]); render(); }
+});
+$("importQ").onclick=()=>{ const q=getJSON("sdq-summary",null); if(!q) return render(); quote=q;
+  $("client").value=q.client||""; $("email").value=q.email||""; $("addr").value=q.addr||""; $("project").value=q.project||""; $("qref").value=q.ref||"";
+  if(q.offCash) document.querySelector('input[name=fo][value="10"]').checked=true; else if(q.offFull) document.querySelector('input[name=fo][value="5"]').checked=true;
+  linesFromQuote(); render(); };
+$("addLine").onclick=()=>{ lines.push({desc:"",amt:""}); drawLines(); render(); };
+$("pdfBtn").onclick=()=>{ saveInvoice(); window.print(); };
+$("emailBtn").onclick=emailText;
+$("copyEm").onclick=()=>{ navigator.clipboard.writeText($("emBody").value); $("copyEm").textContent="Copied"; setTimeout(()=>$("copyEm").textContent="Copy message",1500); };
+$("newBtn").onclick=()=>{ const b=$("newBtn"); if(!b.dataset.arm){ b.dataset.arm=1; b.textContent="Tap again to start"; setTimeout(()=>{delete b.dataset.arm; b.textContent="New invoice";},3000); return; } delete b.dataset.arm; b.textContent="New invoice"; const keepQ=quote; fresh(); quote=keepQ; render(); };
+window.addEventListener("beforeprint", ()=>{ document.title = `Studio Duchas ${$("num").value}${$("client").value?" - "+$("client").value:""}`; });
+window.addEventListener("afterprint", ()=>{ document.title = "Invoice builder | Studio Dúchas"; });
+
+loadMe();
+const cur = getJSON("sdi-current", null); if (cur) load(cur); else fresh();
+drawSaved(); render();
+</script>
+</body>
+</html>

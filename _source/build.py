@@ -423,3 +423,8 @@ if os.environ.get("QUOTE_BUILDER", "1") == "1":
     q = open(os.path.join(HERE, "quote.html"), encoding="utf-8").read().replace("/*DATA*/", json.dumps(qdata, ensure_ascii=False))
     open(os.path.join(OUT, "quote-builder.html"), "w", encoding="utf-8").write(q)
     print("built quote-builder.html")
+    import re as _re
+    _style = _re.search(r"<style>(.*?)</style>", open(os.path.join(HERE, "quote.html"), encoding="utf-8").read(), _re.S).group(1)
+    inv = open(os.path.join(HERE, "invoice.html"), encoding="utf-8").read().replace("/*STYLE*/", _style)
+    open(os.path.join(OUT, "invoice-builder.html"), "w", encoding="utf-8").write(inv)
+    print("built invoice-builder.html")

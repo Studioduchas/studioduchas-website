@@ -126,6 +126,7 @@ ul.ni{margin:4px 0;padding-left:18px;font-size:13px;color:#4a4740}
     <button type="button" class="btn" onclick="window.print()">Save as PDF</button>
     <button type="button" class="btn ghost" id="emailBtn">Email text</button>
     <button type="button" class="btn ghost" id="reset">New quote</button>
+    <a class="btn ghost" href="invoice-builder.html">Invoices</a>
   </div>
 </form>
 
@@ -277,6 +278,7 @@ function render(){
   <div class="foot"><span>Studio Dúchas · Northern Ireland</span><span>Quote ${esc(st.ref)}</span></div>`;
 
   LS.setItem("sdq-current", JSON.stringify(st));
+  LS.setItem("sdq-summary", JSON.stringify({ref:st.ref, client:st.client, email:st.email, addr:st.addr, project:st.project, site:st.site, upfront:+st.upfront||50, offFull:st.offFull, offCash:st.offCash, total, lines:lines.map(l=>({name:l.name, amt:l.amt})), disc:calc().disc}));
   return {st,total,until,lines};
 }
 
