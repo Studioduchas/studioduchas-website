@@ -11,6 +11,7 @@ FORM_KEY = os.environ.get("FORM_KEY", "9590b66d-44b4-4c16-988c-ec7a45e43f5b")
 ACUITY = os.environ.get("ACUITY_URL", "contact.html#book")
 ACUITY_EXTERNAL = ACUITY.startswith("http")
 CONSULT = "https://cal.com/studioduchas/design-consultation"
+BOOK_ALL = "https://cal.com/studioduchas"
 BOOK_ATTR = ' target="_blank" rel="noopener"' if ACUITY_EXTERNAL else ""
 
 PLATES = {
@@ -91,8 +92,8 @@ def page(fname, title, desc, body):
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-head"><div class="wrap">
   <a class="brand" href="index.html" aria-label="Studio Dúchas home"><img src="img/logo-stacked-lime-on-slate.svg" alt="Studio Dúchas" width="748" height="405"></a>
-  <nav class="nav" aria-label="Main">{navlinks}<a class="btn" href="{ACUITY}"{BOOK_ATTR}>Book a call</a></nav>
-  <details class="menu"><summary aria-label="Open menu">Menu</summary><div class="menu-panel">{menulinks}<a class="btn" href="{ACUITY}"{BOOK_ATTR}>Book a call</a></div></details>
+  <nav class="nav" aria-label="Main">{navlinks}<a class="btn" href="{BOOK_ALL}" target="_blank" rel="noopener">Book a call</a></nav>
+  <details class="menu"><summary aria-label="Open menu">Menu</summary><div class="menu-panel">{menulinks}<a class="btn" href="{BOOK_ALL}" target="_blank" rel="noopener">Book a call</a></div></details>
 </div></header>
 <main id="main">
 {body}
@@ -232,6 +233,7 @@ contact = f'''
     <div class="two"><label for="first">First name<input id="first" type="text" name="First name" required autocomplete="given-name"></label>
     <label for="last">Last name<input id="last" type="text" name="Last name" required autocomplete="family-name"></label></div>
     <label for="email">Email<input id="email" type="email" name="email" required autocomplete="email"></label>
+    <fieldset class="opts"><legend>What are you interested in? <span>(tick any)</span></legend><div class="opt-grid"><label class="check"><input type="checkbox" name="Interested in: Planning drawings: new home" value="Yes"><span>Planning drawings: new home</span></label><label class="check"><input type="checkbox" name="Interested in: Planning drawings: extension or alteration" value="Yes"><span>Planning drawings: extension or alteration</span></label><label class="check"><input type="checkbox" name="Interested in: Certificate of Lawfulness" value="Yes"><span>Certificate of Lawfulness</span></label><label class="check"><input type="checkbox" name="Interested in: Concept design" value="Yes"><span>Concept design</span></label><label class="check"><input type="checkbox" name="Interested in: Architectural visuals" value="Yes"><span>Architectural visuals</span></label><label class="check"><input type="checkbox" name="Interested in: Design consultation (£95)" value="Yes"><span>Design consultation (£95)</span></label><label class="check"><input type="checkbox" name="Interested in: Not sure yet" value="Yes"><span>Not sure yet</span></label></div></fieldset>
     <label for="message">Message<textarea id="message" name="Message" required placeholder="Where is the site, and what would you like to do?"></textarea></label>
     <label class="check" for="news"><input id="news" type="checkbox" name="News and new work" value="Yes"><span>Send me occasional news and new work</span></label>
     <p class="muted" style="font-size:14px">By sending this form you agree to the <a href="privacy.html">Privacy Statement</a>.</p>
