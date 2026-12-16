@@ -183,3 +183,11 @@ textarea{min-height:150px;resize:vertical}
 @media (max-width:520px){.opt-grid{grid-template-columns:1fr}}
 .opt-grid .check{font-size:15px}
 .check input{flex:none}
+/* fee guide */
+.stg{display:grid;grid-template-columns:80px 1fr auto;gap:20px;border-top:1px solid var(--line);padding:20px 0;align-items:start}
+.stg .sn{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--turf);padding-top:4px}
+.stg h4{font-family:var(--serif);font-weight:400;font-size:20px;margin:0 0 6px}
+.stg ul{margin:0;padding-left:18px;color:var(--muted);font-size:15px;display:grid;gap:3px}
+.stg.tot{border-top:1.5px solid var(--oak)}
+@media (max-width:620px){.stg{grid-template-columns:1fr;gap:6px}.stg .pp{text-align:left}}
+@media print{.site-head,.site-foot,.band-slate,.btn-row{display:none}.stg{break-inside:avoid}.pgroup{break-inside:auto}}
