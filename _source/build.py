@@ -398,3 +398,28 @@ open(os.path.join(OUT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\nSite
 urls = "".join(f"<url><loc>{SITE}/{'' if f=='index.html' else f}</loc></url>" for f in PAGES if f not in ("thanks.html", "fee-guide.html"))
 open(os.path.join(OUT, "sitemap.xml"), "w").write(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
 print("built", len(PAGES) + 1, "pages")
+
+# Private quote builder (not linked, noindex, not in sitemap). Built by default; QUOTE_BUILDER=0 hides it.
+if os.environ.get("QUOTE_BUILDER", "1") == "1":
+    import json, feeguide
+    PK = {p[0]: p for p in feeguide.PACKAGES}
+    def pkg(pid, name):
+        return {"id": pid, "name": name, "stages": [{"name": n, "f": a, "s": b, "inc": inc} for n, a, b, inc in PK[pid][3]]}
+    qdata = {"rate": 60,
+     "tierNote": {"f": "Founding client prices apply.", "s": ""},
+     "notIncluded": ["Council planning fees, paid directly to the council (about £347 for a householder application, £307 for a Certificate of Lawfulness)",
+                     "Structural engineering and calculations", "Topographical, drainage, tree, bat or other specialist surveys",
+                     "Building Regulations drawings and building control fees", "Travel beyond 15 miles of Derry, unless listed above"],
+     "groups": [
+      {"name": "Consultation and concept", "items": [
+        {"id": "consult", "name": "Design consultation (1 hour)", "f": 95, "s": 95, "inc": "Video or on-site session with options sketched together"},
+        {"id": "concept", "name": "Concept pack", "f": 450, "s": 650, "inc": "Site visit, brief, hand-sketched options and a preferred layout with a short design summary"}]},
+      {"name": "Planning drawings: new homes", "items": [pkg("outline", "Outline planning"), pkg("newhome", "Full planning: one new or replacement house"), pkg("rm", "Reserved matters")]},
+      {"name": "Planning drawings: extensions", "items": [pkg("ext1", "Single-storey extension or dormer"), pkg("ext2", "Two-storey extension"), pkg("clopud", "Certificate of Lawfulness")]},
+      {"name": "Architectural visuals (enter how many)", "items": [
+        {"id": "vconcept", "name": "Concept visual", "f": 175, "s": 250, "qty": 1, "inc": "A single clear image to test an idea or explain a design"},
+        {"id": "vphoto", "name": "Photoreal still", "f": 325, "s": 450, "qty": 1, "inc": "One high-quality interior or exterior image"},
+        {"id": "vset", "name": "Set of three photoreal stills", "f": 800, "s": 1100, "qty": 1, "inc": "Three views of the same project"}]}]}
+    q = open(os.path.join(HERE, "quote.html"), encoding="utf-8").read().replace("/*DATA*/", json.dumps(qdata, ensure_ascii=False))
+    open(os.path.join(OUT, "quote-builder.html"), "w", encoding="utf-8").write(q)
+    print("built quote-builder.html")

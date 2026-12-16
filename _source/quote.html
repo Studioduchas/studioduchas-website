@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Quote builder | Studio Dúchas</title>
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:Fraunces;src:url(fonts/fraunces.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:Karla;src:url(fonts/karla.woff2) format("woff2");font-weight:200 800}
+:root{--slate:#4F6B6E;--lime:#F2EEE6;--oak:#2B2A27;--turf:#8A6E4B;--stone:#B9B4AA;--line:#d9d3c7}
+*{box-sizing:border-box}
+body{margin:0;font-family:Karla,system-ui,sans-serif;color:var(--oak);background:#e9e4da;font-size:15px;line-height:1.45}
+h1,h2,h3{font-family:Fraunces,serif;font-weight:400;margin:0}
+.app{display:grid;grid-template-columns:minmax(340px,440px) 1fr;min-height:100vh}
+.panel{background:var(--lime);border-right:1px solid var(--line);padding:20px 20px 80px;overflow:auto;max-height:100vh;position:sticky;top:0}
+.panel h1{font-size:26px;margin-bottom:4px}
+.panel .sub{color:#6b665d;font-size:13px;margin:0 0 14px}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:14px 0}
+legend{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--turf);font-weight:700;padding:0 0 8px}
+label.f{display:block;font-size:12px;color:#6b665d;margin:8px 0 3px}
+input[type=text],input[type=email],input[type=date],input[type=number],textarea{width:100%;font:inherit;padding:7px 9px;border:1px solid var(--stone);border-radius:6px;background:#fff}
+textarea{min-height:70px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chk{display:flex;gap:8px;align-items:flex-start;padding:5px 0;cursor:pointer}
+.chk input{margin-top:3px;flex:none;accent-color:var(--slate)}
+.chk .p{margin-left:auto;white-space:nowrap;color:var(--slate);font-weight:600}
+.stages{margin:0 0 6px 24px;padding-left:10px;border-left:2px solid var(--line);display:none}
+.pkg.on .stages{display:block}
+.stages .chk{font-size:13px;padding:2px 0}
+.qty{width:58px!important;padding:3px 6px!important;margin-left:auto}
+.toggle{display:flex;border:1px solid var(--slate);border-radius:999px;overflow:hidden;margin-top:4px}
+.toggle button{flex:1;border:0;background:transparent;font:inherit;padding:7px;cursor:pointer;color:var(--slate)}
+.toggle button.on{background:var(--slate);color:var(--lime)}
+.adhoc{display:grid;grid-template-columns:1fr 92px 28px;gap:6px;margin-bottom:6px}
+.adhoc select{font:inherit;border:1px solid var(--stone);border-radius:6px}
+.x{border:0;background:none;font-size:18px;color:var(--turf);cursor:pointer}
+.btn{display:inline-block;border:1px solid var(--slate);background:var(--slate);color:var(--lime);font:inherit;font-weight:600;padding:9px 16px;border-radius:999px;cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--slate)}
+.btn.small{padding:5px 12px;font-size:13px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;position:sticky;bottom:0;background:var(--lime);padding:12px 0;border-top:1px solid var(--line);margin-top:10px}
+.view{padding:28px;overflow:auto}
+.sheet{background:#fff;max-width:794px;margin:0 auto;padding:56px 60px;box-shadow:0 2px 18px rgba(0,0,0,.08);min-height:1123px}
+.qhead{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--slate);padding-bottom:18px}
+.qhead img{width:120px;background:var(--slate);padding:12px 14px;border-radius:4px}
+.qhead .meta{text-align:right;font-size:13px;color:#6b665d}
+.qhead .meta b{display:block;font-family:Fraunces,serif;font-weight:400;font-size:28px;color:var(--oak);margin-bottom:6px}
+.to{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:22px 0;font-size:14px}
+.to .k{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--turf);font-weight:700;margin-bottom:3px}
+.note{white-space:pre-wrap;font-size:14.5px;margin:0 0 18px}
+.sheet h2{font-size:20px;margin:22px 0 8px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--turf);border-bottom:1px solid var(--line);padding:6px 0}
+td{padding:8px 0;border-bottom:1px solid #eee;vertical-align:top}
+td.a,th.a{text-align:right;white-space:nowrap;padding-left:16px}
+td .inc{display:block;color:#6b665d;font-size:12.5px;margin-top:2px}
+td.sub{padding-left:16px;color:#4a4740}
+tr.disc td{color:var(--turf)}
+tr.tot td{border-top:2px solid var(--oak);border-bottom:0;font-weight:700;font-size:16px;padding-top:10px}
+tr.tot td.a{font-family:Fraunces,serif;font-weight:400;font-size:24px}
+.small{font-size:12.5px;color:#6b665d}
+ul.ni{margin:4px 0;padding-left:18px;font-size:13px;color:#4a4740}
+.sign{margin-top:28px;font-size:14px}
+.foot{margin-top:34px;border-top:1px solid var(--line);padding-top:10px;font-size:11.5px;color:#6b665d;display:flex;justify-content:space-between}
+.empty{color:#999;font-style:italic}
+#emailBox{display:none;position:fixed;inset:0;background:rgba(43,42,39,.45);align-items:center;justify-content:center;padding:20px;z-index:9}
+#emailBox.on{display:flex}
+#emailBox .card{background:var(--lime);border-radius:10px;max-width:640px;width:100%;padding:20px}
+#emailBox textarea{min-height:300px;font-size:14px}
+@media (max-width:860px){.app{grid-template-columns:1fr}.panel{max-height:none;position:static}.view{padding:10px}.sheet{padding:26px 20px;min-height:0}.to{grid-template-columns:1fr}}
+@media print{
+ @page{size:A4;margin:14mm}
+ body{background:#fff}.panel,#emailBox{display:none!important}.app{display:block}.view{padding:0}
+ .sheet{box-shadow:none;padding:0;max-width:none;min-height:0}
+ .qhead img{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ tr{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<form class="panel" id="f" onsubmit="return false">
+  <h1>Quote builder</h1>
+  <p class="sub">Private page. Not linked from the site. Your work is saved in this browser as you go.</p>
+
+  <fieldset><legend>Client</legend>
+    <label class="f">Client name(s)</label><input type="text" id="client" placeholder="e.g. Sarah and Tom Kelly">
+    <label class="f">Email</label><input type="email" id="email">
+    <label class="f">Client address</label><input type="text" id="addr">
+    <label class="f">Project</label><input type="text" id="project" placeholder="e.g. Single-storey rear kitchen extension">
+    <label class="f">Site address (if different)</label><input type="text" id="site">
+    <div class="row2"><div><label class="f">Quote date</label><input type="date" id="date"></div><div><label class="f">Reference</label><input type="text" id="ref"></div></div>
+    <label class="f">Personal note to the client</label><textarea id="note" placeholder="e.g. It was lovely to meet you on site on Tuesday. As we discussed, the aim is to open the kitchen up to the garden…"></textarea>
+  </fieldset>
+
+  <fieldset><legend>Prices</legend>
+    <div class="toggle" id="tier"><button type="button" data-t="f" class="on">Founding prices</button><button type="button" data-t="s">Standard prices</button></div>
+  </fieldset>
+
+  <fieldset id="svc"><legend>Services</legend></fieldset>
+
+  <fieldset><legend>Extras</legend>
+    <label class="chk">Extra hours at £<span id="rate"></span>/hr <input class="qty" type="number" min="0" step="0.5" id="hours" value="0"></label>
+    <label class="chk">Travel miles beyond 15 miles of Derry (45p/mile, return trips) <input class="qty" type="number" min="0" id="miles" value="0"></label>
+    <label class="chk"><input type="checkbox" id="consultCredit"> Deduct £95 consultation already paid</label>
+  </fieldset>
+
+  <fieldset><legend>Ad-hoc charges and discounts</legend>
+    <div id="adhocs"></div>
+    <button type="button" class="btn ghost small" id="addCharge">+ Add a charge</button>
+    <button type="button" class="btn ghost small" id="addDisc">+ Add a discount</button>
+    <p class="sub" style="margin-top:8px">For a discount, enter an amount in £ or a percentage like 10%.</p>
+  </fieldset>
+
+  <fieldset><legend>Payment</legend>
+    <div class="row2"><div><label class="f">Upfront %</label><input type="number" id="upfront" min="0" max="100" value="50"></div><div><label class="f">Valid for (days)</label><input type="number" id="valid" min="1" value="30"></div></div>
+  </fieldset>
+
+  <div class="actions">
+    <button type="button" class="btn" onclick="window.print()">Save as PDF</button>
+    <button type="button" class="btn ghost" id="emailBtn">Email text</button>
+    <button type="button" class="btn ghost" id="reset">New quote</button>
+  </div>
+</form>
+
+<div class="view"><div class="sheet" id="sheet"></div></div>
+</div>
+
+<div id="emailBox"><div class="card">
+  <h2 style="font-size:22px;margin-bottom:8px">Email to the client</h2>
+  <p class="sub">Copy this into your email and attach the PDF.</p>
+  <label class="f">Subject</label><input type="text" id="emSubj">
+  <label class="f">Message</label><textarea id="emBody"></textarea>
+  <div class="actions" style="position:static;border:0">
+    <button type="button" class="btn" id="copyEm">Copy message</button>
+    <a class="btn ghost" id="mailto" href="#">Open in email app</a>
+    <button type="button" class="btn ghost" onclick="emailBox.classList.remove('on')">Close</button>
+  </div>
+</div></div>
+
+<script>
+const DATA = /*DATA*/;
+let LS; try { LS = window.localStorage; LS.getItem("x"); } catch(e) { LS = {getItem(){return null}, setItem(){}}; }
+const $ = id => document.getElementById(id);
+const gbp = n => "£" + (Math.round(n*100)/100).toLocaleString("en-GB",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+const esc = s => String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let tier = "f", adhoc = [];
+
+// Build service checkboxes
+let html = "";
+for (const g of DATA.groups) {
+  html += `<p class="sub" style="margin:10px 0 2px;font-weight:700;color:var(--oak)">${g.name}</p>`;
+  for (const s of g.items) {
+    if (s.stages) {
+      html += `<div class="pkg" id="pk-${s.id}"><label class="chk"><input type="checkbox" data-s="${s.id}"> ${s.name}<span class="p" data-pp="${s.id}"></span></label><div class="stages">` +
+        s.stages.map((st,i)=>`<label class="chk"><input type="checkbox" checked data-st="${s.id}:${i}"> ${st.name}<span class="p" data-sp="${s.id}:${i}"></span></label>`).join("") + `</div></div>`;
+    } else if (s.qty) {
+      html += `<label class="chk">${s.name}<span class="p" data-pp="${s.id}" style="margin-left:auto;margin-right:8px"></span><input class="qty" type="number" min="0" value="0" data-q="${s.id}"></label>`;
+    } else {
+      html += `<label class="chk"><input type="checkbox" data-s="${s.id}"> ${s.name}<span class="p" data-pp="${s.id}"></span></label>`;
+    }
+  }
+}
+$("svc").insertAdjacentHTML("beforeend", html);
+$("rate").textContent = DATA.rate;
+const ALL = {}; DATA.groups.forEach(g=>g.items.forEach(s=>ALL[s.id]=s));
+const price = o => tier==="f" ? o.f : o.s;
+
+function adhocRow(a, i){
+  return `<div class="adhoc"><input type="text" placeholder="${a.kind==='d'?'Discount, e.g. Returning client':'Charge, e.g. Extra site visit'}" value="${esc(a.desc)}" data-ad="${i}" data-k="desc">
+  <input type="text" placeholder="${a.kind==='d'?'£ or %':'£'}" value="${esc(a.amt)}" data-ad="${i}" data-k="amt">
+  <button type="button" class="x" data-del="${i}" aria-label="Remove">×</button></div>`;
+}
+function drawAdhoc(){ $("adhocs").innerHTML = adhoc.map(adhocRow).join(""); }
+
+function state(){
+  const st = {tier, adhoc, sel:{}, stg:{}, q:{}};
+  ["client","email","addr","project","site","date","ref","note","hours","miles","upfront","valid"].forEach(k=>st[k]=$(k).value);
+  st.consultCredit = $("consultCredit").checked;
+  document.querySelectorAll("[data-s]").forEach(c=>st.sel[c.dataset.s]=c.checked);
+  document.querySelectorAll("[data-st]").forEach(c=>st.stg[c.dataset.st]=c.checked);
+  document.querySelectorAll("[data-q]").forEach(c=>st.q[c.dataset.q]=c.value);
+  return st;
+}
+function load(st){
+  tier = st.tier||"f"; adhoc = st.adhoc||[];
+  ["client","email","addr","project","site","date","ref","note","hours","miles","upfront","valid"].forEach(k=>{ if(st[k]!==undefined) $(k).value=st[k]; });
+  $("consultCredit").checked = !!st.consultCredit;
+  document.querySelectorAll("[data-s]").forEach(c=>c.checked=!!(st.sel||{})[c.dataset.s]);
+  document.querySelectorAll("[data-st]").forEach(c=>c.checked=(st.stg||{})[c.dataset.st]!==false);
+  document.querySelectorAll("[data-q]").forEach(c=>c.value=(st.q||{})[c.dataset.q]||0);
+  drawAdhoc();
+}
+function nextRef(){ const y=new Date().getFullYear(); const n=+(LS.getItem("sdq-n-"+y)||0)+1; return `SD-${y}-${String(n).padStart(3,"0")}`; }
+function fresh(){
+  load({tier:"f", adhoc:[], date:new Date().toISOString().slice(0,10), ref:nextRef(), hours:0, miles:0, upfront:50, valid:30});
+  ["client","email","addr","project","site","note"].forEach(k=>$(k).value="");
+}
+
+function calc(){
+  const st = state(), lines = [];
+  for (const [id,on] of Object.entries(st.sel)) {
+    if (!on) continue; const s = ALL[id];
+    if (s.stages) {
+      const stages = s.stages.map((x,i)=>({...x,i})).filter(x=>st.stg[`${id}:${x.i}`]!==false);
+      if (!stages.length) continue;
+      const full = stages.length===s.stages.length;
+      lines.push({name: s.name + (full?"":" (selected stages)"), amt: stages.reduce((a,x)=>a+price(x),0), stages});
+    } else lines.push({name:s.name, amt:price(s), inc:s.inc});
+  }
+  for (const [id,q] of Object.entries(st.q)) { const n=+q||0; if(n>0){ const s=ALL[id]; lines.push({name:(n>1?n+" × ":"")+s.name, amt:n*price(s), inc:s.inc}); } }
+  const h=+st.hours||0; if(h>0) lines.push({name:`Additional design time (${h} hr at £${DATA.rate}/hr)`, amt:h*DATA.rate});
+  const m=+st.miles||0; if(m>0) lines.push({name:`Travel beyond 15 miles of Derry (${m} miles at 45p)`, amt:m*0.45});
+  adhoc.filter(a=>a.kind==="c" && a.desc && parseFloat(a.amt)).forEach(a=>lines.push({name:a.desc, amt:parseFloat(String(a.amt).replace(/[£,]/g,""))}));
+  const sub = lines.reduce((a,l)=>a+l.amt,0);
+  const disc = [];
+  adhoc.filter(a=>a.kind==="d" && String(a.amt).trim()).forEach(a=>{
+    const raw=String(a.amt).replace(/[£,\s]/g,""); let v;
+    if (raw.endsWith("%")) v = sub*parseFloat(raw)/100; else v=parseFloat(raw);
+    if (v) disc.push({name:(a.desc||"Discount")+(raw.endsWith("%")?` (${raw})`:""), amt:-Math.abs(v)});
+  });
+  if (st.consultCredit) disc.push({name:"Design consultation already paid", amt:-95});
+  const total = Math.max(0, sub + disc.reduce((a,d)=>a+d.amt,0));
+  return {st, lines, disc, sub, total};
+}
+
+function fmtDate(d){ return d ? new Date(d+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}) : ""; }
+
+function render(){
+  // side prices
+  document.querySelectorAll("[data-pp]").forEach(e=>{const s=ALL[e.dataset.pp]; e.textContent=gbp(s.stages? s.stages.reduce((a,x)=>a+price(x),0) : price(s));});
+  document.querySelectorAll("[data-sp]").forEach(e=>{const [id,i]=e.dataset.sp.split(":"); e.textContent=gbp(price(ALL[id].stages[i]));});
+  document.querySelectorAll(".pkg").forEach(p=>p.classList.toggle("on", p.querySelector("[data-s]").checked));
+  document.querySelectorAll("#tier button").forEach(b=>b.classList.toggle("on", b.dataset.t===tier));
+
+  const {st, lines, disc, sub, total} = calc();
+  const up = Math.min(100,Math.max(0,+st.upfront||0));
+  const until = st.date ? fmtDate(new Date(new Date(st.date+"T12:00").getTime()+ (+st.valid||30)*864e5).toISOString().slice(0,10)) : "";
+  let rows = lines.map(l=>{
+    let r = `<tr><td><b>${esc(l.name)}</b>${l.inc?`<span class="inc">${esc(l.inc)}</span>`:""}</td><td class="a">${gbp(l.amt)}</td></tr>`;
+    if (l.stages) r += l.stages.map(x=>`<tr><td class="sub">${esc(x.name)}<span class="inc">${x.inc.map(esc).join(" · ")}</span></td><td class="a small">${gbp(price(x))}</td></tr>`).join("");
+    return r;
+  }).join("");
+  if (!lines.length) rows = `<tr><td class="empty" colspan="2">Tick services on the left to build the quote.</td></tr>`;
+  if (disc.length) rows += `<tr><td>Subtotal</td><td class="a">${gbp(sub)}</td></tr>` + disc.map(d=>`<tr class="disc"><td>${esc(d.name)}</td><td class="a">−${gbp(-d.amt)}</td></tr>`).join("");
+  rows += `<tr class="tot"><td>Total fixed fee</td><td class="a">${gbp(total)}</td></tr>`;
+
+  $("sheet").innerHTML = `
+  <div class="qhead"><img src="img/logo-stacked-lime.svg" alt="Studio Dúchas"><div class="meta"><b>Fee quote</b>Ref ${esc(st.ref)}<br>${fmtDate(st.date)}<br>Valid until ${until}</div></div>
+  <div class="to"><div><div class="k">Prepared for</div>${esc(st.client)||'<span class="empty">Client name</span>'}${st.addr?"<br>"+esc(st.addr):""}${st.email?"<br>"+esc(st.email):""}</div>
+  <div><div class="k">Project</div>${esc(st.project)||'<span class="empty">Project</span>'}${st.site?"<br>"+esc(st.site):""}</div></div>
+  ${st.client?`<p class="note">Dear ${esc(st.client)},</p>`:""}
+  ${st.note?`<p class="note">${esc(st.note)}</p>`:`<p class="note">Thank you for asking Studio Dúchas to help with your project. This quote sets out what's included and what it will cost.</p>`}
+  <h2>Your quote</h2>
+  <table><tr><th>Item</th><th class="a">Fee</th></tr>${rows}</table>
+  <p class="small">No VAT is charged. The fee is fixed for the work described. Any extra work is agreed with you in writing first, at £${DATA.rate} an hour. ${DATA.tierNote[tier]}</p>
+  <h2>Payment</h2>
+  <table><tr><td>On acceptance, before work starts (${up}%)</td><td class="a">${gbp(total*up/100)}</td></tr>
+  <tr><td>On completion (${100-up}%)</td><td class="a">${gbp(total*(100-up)/100)}</td></tr></table>
+  <p class="small">Invoices are payable within 14 days by bank transfer. Final drawings are released once paid.</p>
+  <h2>Not included</h2>
+  <ul class="ni">${DATA.notIncluded.map(x=>`<li>${x}</li>`).join("")}</ul>
+  <h2>Next steps</h2>
+  <p class="small" style="font-size:14px;color:inherit">To go ahead, just reply to confirm and I'll send the terms of engagement and the first invoice. This quote is valid until ${until}.</p>
+  <p class="sign">Kind regards,<br><span style="font-family:Fraunces,serif;font-size:20px">Studio Dúchas</span><br><span class="small">Architectural design · hello@studioduchas.com · studioduchas.com</span></p>
+  <div class="foot"><span>Studio Dúchas · Northern Ireland</span><span>Quote ${esc(st.ref)}</span></div>`;
+
+  LS.setItem("sdq-current", JSON.stringify(st));
+  return {st,total,until,lines};
+}
+
+function emailText(){
+  const {st,total,until,lines} = render();
+  const first = (st.client||"").split(/ and | & |,/)[0].trim().split(" ")[0] || "";
+  const items = lines.map(l=>`  • ${l.name}: ${gbp(l.amt)}`).concat(calc().disc.map(d=>`  • ${d.name}: −${gbp(-d.amt)}`)).join("\n");
+  $("emSubj").value = `Your quote from Studio Dúchas${st.project?" – "+st.project:""} (${st.ref})`;
+  $("emBody").value =
+`Hi ${first||"there"},
+
+${st.note || "Thank you for getting in touch about your project. It was great to hear what you have in mind."}
+
+I've attached your quote (ref ${st.ref}). In short:
+
+${items}
+
+Total fixed fee: ${gbp(total)} (no VAT is charged)
+Payment: ${st.upfront}% on acceptance and ${100-(+st.upfront)}% on completion.
+
+The quote is valid until ${until}. If you're happy to go ahead, just reply to this email and I'll send the terms of engagement and the first invoice. If anything isn't clear, or you'd like to change the scope, I'm glad to talk it through.
+
+Kind regards,
+Studio Dúchas
+hello@studioduchas.com
+studioduchas.com`;
+  $("mailto").href = `mailto:${encodeURIComponent(st.email)}?subject=${encodeURIComponent($("emSubj").value)}&body=${encodeURIComponent($("emBody").value)}`;
+  emailBox.classList.add("on");
+}
+
+// events
+$("f").addEventListener("input", e=>{
+  const a=e.target.dataset.ad; if(a!==undefined){ adhoc[a][e.target.dataset.k]=e.target.value; }
+  render();
+});
+$("f").addEventListener("click", e=>{
+  if (e.target.dataset.t){ tier=e.target.dataset.t; render(); }
+  if (e.target.dataset.del!==undefined){ adhoc.splice(+e.target.dataset.del,1); drawAdhoc(); render(); }
+});
+$("addCharge").onclick=()=>{adhoc.push({kind:"c",desc:"",amt:""}); drawAdhoc(); render();};
+$("addDisc").onclick=()=>{adhoc.push({kind:"d",desc:"",amt:""}); drawAdhoc(); render();};
+$("emailBtn").onclick=emailText;
+$("copyEm").onclick=()=>{navigator.clipboard.writeText($("emBody").value); $("copyEm").textContent="Copied";setTimeout(()=>$("copyEm").textContent="Copy message",1500);};
+$("reset").onclick=()=>{ if(!confirmNew()) return; const y=new Date().getFullYear(); const r=$("ref").value.match(/SD-\d{4}-(\d+)/); if(r) LS.setItem("sdq-n-"+y, Math.max(+r[1], +(LS.getItem("sdq-n-"+y)||0))); fresh(); render(); };
+function confirmNew(){ $("reset").textContent = $("reset").dataset.arm ? "New quote" : "Tap again to clear"; if($("reset").dataset.arm){ delete $("reset").dataset.arm; return true;} $("reset").dataset.arm=1; setTimeout(()=>{delete $("reset").dataset.arm;$("reset").textContent="New quote";},3000); return false; }
+window.addEventListener("beforeprint", ()=>{ document.title = `Studio Duchas quote ${$("ref").value}${$("client").value?" - "+$("client").value:""}`; });
+window.addEventListener("afterprint", ()=>{ document.title = "Quote builder | Studio Dúchas"; });
+
+const saved = LS.getItem("sdq-current");
+if (saved) { try{ load(JSON.parse(saved)); }catch(e){ fresh(); } } else fresh();
+render();
+</script>
+</body>
+</html>
