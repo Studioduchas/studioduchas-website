@@ -42,9 +42,9 @@ details.me summary{cursor:pointer;font-weight:600;color:var(--slate)}
     <label class="f">Card payment link (optional, e.g. Stripe)</label><input type="text" id="me_card" placeholder="Leave blank to not offer card">
   </details>
 
-  <fieldset><legend>Start from a quote</legend>
-    <p class="sub" id="qinfo"></p>
-    <button type="button" class="btn ghost small" id="importQ">Import latest quote</button>
+  <fieldset><legend>Choose the job</legend>
+    <div id="jobPick"></div>
+    <p class="sub" id="qinfo" style="margin:8px 0 0"></p>
   </fieldset>
 
   <fieldset><legend>Invoice</legend>
@@ -107,6 +107,7 @@ details.me summary{cursor:pointer;font-weight:600;color:var(--slate)}
 </div></div>
 
 <script>
+/*JOBPICK*/
 let LS; try { LS = window.localStorage; LS.getItem("x"); } catch(e) { LS = {getItem(){return null}, setItem(){}}; }
 const $ = id => document.getElementById(id);
 const gbp = n => (n<0?"−":"") + "£" + Math.abs(Math.round(n*100)/100).toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -155,7 +156,7 @@ function render(){
   document.querySelectorAll("#types button").forEach(b=>b.classList.toggle("on", b.dataset.ty===type));
   $("fullOpts").style.display = type==="full" ? "block" : "none";
   $("depRow").style.display = type==="bal" ? "block" : "none";
-  $("qinfo").textContent = quote ? `Using quote ${quote.ref} for ${quote.client||"client"}: ${gbp(quote.total)}` : (getJSON("sdq-summary",null) ? "A quote is ready to import." : "No quote found in this browser yet. You can still fill in lines by hand.");
+  $("qinfo").textContent = quote ? `Fee from quote ${quote.ref}: ${gbp(quote.total)}` : "No job chosen. You can still fill in lines by hand.";
   const total = lines.reduce((a,l)=>a+(parseFloat(String(l.amt).replace(/[£,]/g,""))||0),0);
   const due = s.date ? fmtDate(new Date(new Date(s.date+"T12:00").getTime()+(+s.days||0)*864e5).toISOString().slice(0,10)) : "";
   const cashOnly = type==="full" && s.fo===10;
@@ -228,10 +229,10 @@ $("f").addEventListener("click", e=>{
   if(e.target.dataset.del!==undefined){ lines.splice(+e.target.dataset.del,1); drawLines(); render(); }
   if(e.target.dataset.open){ load(getJSON("sdi-all",{})[e.target.dataset.open]); render(); }
 });
-$("importQ").onclick=()=>{ const q=getJSON("sdq-summary",null); if(!q) return render(); quote=q;
+function usePick(q){ quote=q;
   $("client").value=q.client||""; $("email").value=q.email||""; $("addr").value=q.addr||""; $("project").value=q.project||""; $("qref").value=q.ref||"";
   if(q.offCash) document.querySelector('input[name=fo][value="10"]').checked=true; else if(q.offFull) document.querySelector('input[name=fo][value="5"]').checked=true;
-  linesFromQuote(); render(); };
+  linesFromQuote(); render(); }
 $("addLine").onclick=()=>{ lines.push({desc:"",amt:""}); drawLines(); render(); };
 $("pdfBtn").onclick=()=>{ saveInvoice(); window.print(); };
 $("emailBtn").onclick=emailText;
@@ -242,6 +243,7 @@ window.addEventListener("afterprint", ()=>{ document.title = "Invoice builder | 
 
 loadMe();
 const cur = getJSON("sdi-current", null); if (cur) load(cur); else fresh();
+JP.mount($("jobPick"), {current: ()=>$("qref").value, onPick: usePick});
 drawSaved(); render();
 </script>
 </body>

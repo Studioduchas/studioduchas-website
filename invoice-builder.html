@@ -127,9 +127,9 @@ details.me summary{cursor:pointer;font-weight:600;color:var(--slate)}
     <label class="f">Card payment link (optional, e.g. Stripe)</label><input type="text" id="me_card" placeholder="Leave blank to not offer card">
   </details>
 
-  <fieldset><legend>Start from a quote</legend>
-    <p class="sub" id="qinfo"></p>
-    <button type="button" class="btn ghost small" id="importQ">Import latest quote</button>
+  <fieldset><legend>Choose the job</legend>
+    <div id="jobPick"></div>
+    <p class="sub" id="qinfo" style="margin:8px 0 0"></p>
   </fieldset>
 
   <fieldset><legend>Invoice</legend>
@@ -192,6 +192,66 @@ details.me summary{cursor:pointer;font-weight:600;color:var(--slate)}
 </div></div>
 
 <script>
+/* Shared job picker: choose a tracker project, then one of its quote versions. */
+const JP = (() => {
+  const gj = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch(e) { return d; } };
+  const e = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const fd = d => d ? new Date(d+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}) : "";
+  function sumOf(q){
+    if (q.sum) return q.sum;
+    const s = gj("sdq-summary", null);
+    return s && s.ref === q.ref ? s : null;
+  }
+  function jobs(){
+    const P = gj("sdt-projects", []), Q = Object.values(gj("sdq-all", {})), used = new Set(), out = [];
+    P.filter(p => p.stage !== "Lost").forEach(p => {
+      const qs = Q.filter(q => q.pid === p.id || (p.qref && q.ref === p.qref));
+      qs.forEach(q => used.add(q.ref));
+      out.push({key: "p:"+p.id, p, label: `${p.client||"No name"}${p.project?" · "+p.project:""} (${p.stage||"Enquiry"})`, qs});
+    });
+    Q.filter(q => !used.has(q.ref)).forEach(q => out.push({key: "q:"+q.ref, p: null, label: `${q.client||"No name"}${q.project?" · "+q.project:""} (quote not on tracker)`, qs: [q]}));
+    out.forEach(j => j.qs.sort((a,b) => (b.ref > a.ref ? 1 : -1)));
+    return out;
+  }
+  const best = qs => qs.find(q => q.issued) || qs[0] || null;
+  function mount(box, opts){
+    box.innerHTML = `<label class="f">Project</label><select id="jpJob" style="width:100%;font:inherit;padding:7px 9px;border:1px solid var(--stone);border-radius:6px;background:#fff"></select>
+      <div id="jpVerWrap" style="display:none;margin-top:8px"><label class="f">Quote version</label><select id="jpVer" style="width:100%;font:inherit;padding:7px 9px;border:1px solid var(--stone);border-radius:6px;background:#fff"></select></div>
+      <p class="sub" id="jpInfo" style="margin:8px 0 0"></p>`;
+    const J = jobs(), sj = box.querySelector("#jpJob"), sv = box.querySelector("#jpVer"), wrap = box.querySelector("#jpVerWrap"), info = box.querySelector("#jpInfo");
+    sj.innerHTML = `<option value="">Choose a project…</option>` + J.map(j => `<option value="${e(j.key)}">${e(j.label)}</option>`).join("");
+    const cur = opts.current && opts.current();
+    if (cur) { const j = J.find(j => j.qs.some(q => q.ref === cur)); if (j) sj.value = j.key; }
+    function drawVers(pickRef){
+      const j = J.find(j => j.key === sj.value);
+      if (!j) { wrap.style.display = "none"; info.innerHTML = J.length ? "" : "No projects or saved quotes in this browser yet. Make a quote first."; return null; }
+      sv.innerHTML = j.qs.map(q => `<option value="${e(q.ref)}">${e(q.ref)} · ${q.issued ? "Issued "+fd(q.issued) : "Draft"}</option>`).join("");
+      wrap.style.display = j.qs.length > 1 ? "" : "none";
+      const q = j.qs.find(q => q.ref === pickRef) || best(j.qs);
+      if (q) sv.value = q.ref;
+      return j;
+    }
+    function status(){
+      const j = J.find(j => j.key === sj.value), q = j && j.qs.find(q => q.ref === sv.value);
+      if (!j) return;
+      if (!q) { info.innerHTML = `This project has no quote yet. <a href="projects-tracker.html">Open the tracker</a> and tap Create quote.`; return; }
+      const s = sumOf(q);
+      if (!s) { info.innerHTML = `Quote ${e(q.ref)} was saved before this picker existed. Open it once in the <a href="quote-builder.html">quote builder</a>, then come back.`; return; }
+      info.innerHTML = q.issued ? `Using quote <b>${e(q.ref)}</b>, issued ${fd(q.issued)}.` :
+        `<span style="color:#8a3b12"><b>${e(q.ref)} is a draft and hasn't been issued yet.</b> The fee may still change. Issue it in the quote builder first if you can.</span>`;
+    }
+    function pick(){
+      const j = J.find(j => j.key === sj.value), q = j && j.qs.find(q => q.ref === sv.value), s = q && sumOf(q);
+      status();
+      if (s) opts.onPick({...s, email: s.email || (j.p && j.p.email) || "", site: s.site || (j.p && j.p.site) || "", project: s.project || (j.p && j.p.project) || "", issued: q.issued || "", pid: j.p ? j.p.id : null});
+    }
+    sj.onchange = () => { drawVers(); pick(); };
+    sv.onchange = pick;
+    drawVers(cur); status();
+  }
+  return {mount, jobs};
+})();
+
 let LS; try { LS = window.localStorage; LS.getItem("x"); } catch(e) { LS = {getItem(){return null}, setItem(){}}; }
 const $ = id => document.getElementById(id);
 const gbp = n => (n<0?"−":"") + "£" + Math.abs(Math.round(n*100)/100).toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -240,7 +300,7 @@ function render(){
   document.querySelectorAll("#types button").forEach(b=>b.classList.toggle("on", b.dataset.ty===type));
   $("fullOpts").style.display = type==="full" ? "block" : "none";
   $("depRow").style.display = type==="bal" ? "block" : "none";
-  $("qinfo").textContent = quote ? `Using quote ${quote.ref} for ${quote.client||"client"}: ${gbp(quote.total)}` : (getJSON("sdq-summary",null) ? "A quote is ready to import." : "No quote found in this browser yet. You can still fill in lines by hand.");
+  $("qinfo").textContent = quote ? `Fee from quote ${quote.ref}: ${gbp(quote.total)}` : "No job chosen. You can still fill in lines by hand.";
   const total = lines.reduce((a,l)=>a+(parseFloat(String(l.amt).replace(/[£,]/g,""))||0),0);
   const due = s.date ? fmtDate(new Date(new Date(s.date+"T12:00").getTime()+(+s.days||0)*864e5).toISOString().slice(0,10)) : "";
   const cashOnly = type==="full" && s.fo===10;
@@ -313,10 +373,10 @@ $("f").addEventListener("click", e=>{
   if(e.target.dataset.del!==undefined){ lines.splice(+e.target.dataset.del,1); drawLines(); render(); }
   if(e.target.dataset.open){ load(getJSON("sdi-all",{})[e.target.dataset.open]); render(); }
 });
-$("importQ").onclick=()=>{ const q=getJSON("sdq-summary",null); if(!q) return render(); quote=q;
+function usePick(q){ quote=q;
   $("client").value=q.client||""; $("email").value=q.email||""; $("addr").value=q.addr||""; $("project").value=q.project||""; $("qref").value=q.ref||"";
   if(q.offCash) document.querySelector('input[name=fo][value="10"]').checked=true; else if(q.offFull) document.querySelector('input[name=fo][value="5"]').checked=true;
-  linesFromQuote(); render(); };
+  linesFromQuote(); render(); }
 $("addLine").onclick=()=>{ lines.push({desc:"",amt:""}); drawLines(); render(); };
 $("pdfBtn").onclick=()=>{ saveInvoice(); window.print(); };
 $("emailBtn").onclick=emailText;
@@ -327,6 +387,7 @@ window.addEventListener("afterprint", ()=>{ document.title = "Invoice builder | 
 
 loadMe();
 const cur = getJSON("sdi-current", null); if (cur) load(cur); else fresh();
+JP.mount($("jobPick"), {current: ()=>$("qref").value, onPick: usePick});
 drawSaved(); render();
 </script>
 </body>
