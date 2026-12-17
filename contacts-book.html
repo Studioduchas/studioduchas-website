@@ -170,7 +170,7 @@ body{background:var(--lime)}
 <div class="modal" id="mail"><div class="card">
   <h2 style="font-size:22px;margin-bottom:4px">Email</h2>
   <p class="sub" id="mailWho"></p>
-  <label class="f">Template</label><select id="tpl"></select>
+  <div class="row2"><div><label class="f">Template</label><select id="tpl"></select></div><div><label class="f">Sign off as</label><input type="text" id="mFirst" placeholder="Your first name"></div></div>
   <label class="f">Subject</label><input type="text" id="mSubj">
   <label class="f">Message</label><textarea id="mBody" style="min-height:260px"></textarea>
   <div id="mWarn"></div>
@@ -186,7 +186,8 @@ body{background:var(--lime)}
 let LS; try { LS = window.localStorage; LS.getItem("x"); } catch(e) { LS = {getItem(){return null}, setItem(){}}; }
 const $ = id => document.getElementById(id);
 const esc = s => String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const FN = () => { try { return ((JSON.parse(localStorage.getItem("sdi-me"))||{}).me_name||"").trim().split(/\s+/)[0]||""; } catch(e){ return ""; } };
+const FN = () => { try { const m = JSON.parse(localStorage.getItem("sdi-me"))||{}; return (m.me_first||(m.me_name||"").trim().split(/\s+/)[0]||"").trim(); } catch(e){ return ""; } };
+const setFN = v => { try { const m = JSON.parse(localStorage.getItem("sdi-me"))||{}; m.me_first = v.trim(); localStorage.setItem("sdi-me", JSON.stringify(m)); } catch(e){} };
 const SIGNOFF = () => (FN()?FN()+"\n":"") + "Studio Dúchas";
 const SIGNHTML = () => (FN()?`<span style="font-family:Fraunces,serif;font-size:20px">${esc(FN())}</span><br><b style="font-size:14px">Studio Dúchas</b>`:`<span style="font-family:Fraunces,serif;font-size:20px">Studio Dúchas</span>`);
 const today = () => { const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
@@ -255,7 +256,7 @@ Many of my clients need a good {trade} once their drawings are done, and I'd lik
 
 You can see our services and prices at studioduchas.com. I'd be happy to call in or have a quick chat whenever suits you.
 
-${SIGN()}`],
+{sign}`],
   permission: ["Ask permission to recommend them", "Can I recommend you to my clients?",
 `{hi}
 
@@ -263,7 +264,7 @@ I'd like to add you to the list of recommended contacts I give to Studio Dúchas
 
 Could you reply to say whether you're happy for me to do that, and confirm the best phone number and email to give out? You can ask me to remove you at any time.
 
-${SIGN()}`],
+{sign}`],
   thanks: ["Thank you for a referral", "Thank you for the recommendation",
 `{hi}
 
@@ -271,7 +272,7 @@ Thank you for recommending Studio Dúchas. It really means a lot to a small stud
 
 If I can ever return the favour, just let me know.
 
-${SIGN()}`],
+{sign}`],
   news: ["News or new service", "News from Studio Dúchas",
 `{hi}
 
@@ -279,20 +280,20 @@ A quick update from Studio Dúchas: [your news here].
 
 As always, you can see our services and prices at studioduchas.com, and I'm happy to talk through any project.
 
-${SIGN()}`],
+{sign}`],
   season: ["Season's greetings", "Season's greetings from Studio Dúchas",
 `{hi}
 
 Wishing you a very happy Christmas and all the best for the new year. Thank you for your support this year, and I look forward to working together again.
 
-${SIGN()}`],
+{sign}`],
   client: ["Client check-in", "Checking in on your project",
 `{hi}
 
 I hope all's well. I just wanted to check in and see how the project is going, and whether there's anything you need from me.
 
-${SIGN()}`],
-  blank: ["Blank", "", `{hi}\n\n\n\n${SIGN()}`]
+{sign}`],
+  blank: ["Blank", "", `{hi}\n\n\n\n{sign}`]
 };
 let mailList = [];
 function startMail(list){
@@ -306,14 +307,14 @@ function startMail(list){
   if(noEmail) w.push(`${noEmail} have no email address and won't receive it.`);
   if(mailList.some(c=>!isClient(c) && c.check==="Not yet")) w.push(`Some haven't been checked against your do-not-accept list yet.`);
   $("mWarn").innerHTML = w.length ? `<div class="warnbox">${w.map(esc).join("<br>")}</div>` : "";
-  fillTpl(); $("mail").classList.add("on");
+  $("mFirst").value = FN(); fillTpl(); $("mail").classList.add("on");
 }
 function fillTpl(){
   const t = TPL[$("tpl").value], one = mailList.length===1 ? mailList[0] : null;
   const first = one && one.name ? one.name.trim().split(/\s+/)[0] : "";
   const trade = one && !isClient(one) ? one.type.toLowerCase().replace(/^other.*/,"local business") : "builder, engineer or designer";
   $("mSubj").value = t[1];
-  $("mBody").value = t[2].replace("{hi}", first ? `Hi ${first},` : "Hello,").replace("{trade}", trade);
+  $("mBody").value = t[2].replace("{hi}", first ? `Hi ${first},` : "Hello,").replace("{trade}", trade).replace("{sign}", SIGN());
   link();
 }
 function link(){
@@ -322,7 +323,8 @@ function link(){
   $("mGo").href = em.length===1 ? `mailto:${encodeURIComponent(em[0])}?${q}` : `mailto:hello@studioduchas.com?bcc=${em.map(encodeURIComponent).join(",")}&${q}`;
 }
 $("tpl").innerHTML = Object.entries(TPL).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("");
-$("tpl").onchange = fillTpl; $("mSubj").oninput = link; $("mBody").oninput = link;
+$("tpl").onchange = fillTpl;
+$("mFirst").oninput = ()=>{ setFN($("mFirst").value); fillTpl(); }; $("mSubj").oninput = link; $("mBody").oninput = link;
 $("mGo").addEventListener("click", ()=>{ const d=today(); mailList.forEach(c=>{ c.last=d; if($("tpl").value==="permission" && c.consent==="Not asked") c.consent="Asked"; }); save(); setTimeout(()=>{ $("mail").classList.remove("on"); render(); }, 300); });
 $("mCopy").onclick = async ()=>{ try{ await navigator.clipboard.writeText($("mBody").value); $("mCopy").textContent="Copied"; }catch(e){ $("mBody").select(); } setTimeout(()=>$("mCopy").textContent="Copy message",1500); };
 $("mClose").onclick = ()=>$("mail").classList.remove("on");

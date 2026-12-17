@@ -96,6 +96,7 @@ details.me summary{cursor:pointer;font-weight:600;color:var(--slate)}
 <div id="emailBox"><div class="card">
   <h2 style="font-size:22px;margin-bottom:8px">Email to the client</h2>
   <p class="sub">Copy this into your email and attach the PDF.</p>
+  <label class="f">Sign off as</label><input type="text" id="emFirst" placeholder="Your first name" oninput="setFN(this.value); emailText()">
   <label class="f">Subject</label><input type="text" id="emSubj">
   <label class="f">Message</label><textarea id="emBody"></textarea>
   <div class="actions" style="position:static;border:0">
@@ -110,7 +111,8 @@ let LS; try { LS = window.localStorage; LS.getItem("x"); } catch(e) { LS = {getI
 const $ = id => document.getElementById(id);
 const gbp = n => (n<0?"−":"") + "£" + Math.abs(Math.round(n*100)/100).toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2});
 const esc = s => String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const FN = () => { try { return ((JSON.parse(localStorage.getItem("sdi-me"))||{}).me_name||"").trim().split(/\s+/)[0]||""; } catch(e){ return ""; } };
+const FN = () => { try { const m = JSON.parse(localStorage.getItem("sdi-me"))||{}; return (m.me_first||(m.me_name||"").trim().split(/\s+/)[0]||"").trim(); } catch(e){ return ""; } };
+const setFN = v => { try { const m = JSON.parse(localStorage.getItem("sdi-me"))||{}; m.me_first = v.trim(); localStorage.setItem("sdi-me", JSON.stringify(m)); } catch(e){} };
 const SIGNOFF = () => (FN()?FN()+"\n":"") + "Studio Dúchas";
 const SIGNHTML = () => (FN()?`<span style="font-family:Fraunces,serif;font-size:20px">${esc(FN())}</span><br><b style="font-size:14px">Studio Dúchas</b>`:`<span style="font-family:Fraunces,serif;font-size:20px">Studio Dúchas</span>`);
 const fmtDate = d => d ? new Date(d+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}) : "";
@@ -124,7 +126,7 @@ function nextNum(){ const y=new Date().getFullYear(); const n=+(LS.getItem("sdi-
 function bumpNum(num){ const m=String(num).match(/INV-(\d{4})-(\d+)/); if(m) LS.setItem("sdi-n-"+m[1], Math.max(+m[2], +(LS.getItem("sdi-n-"+m[1])||0))); }
 
 function loadMe(){ const me=getJSON("sdi-me",{}); ME.forEach(k=>{ if(me[k]!==undefined) $(k).value=me[k]; }); $("me_cash").checked = me.me_cash!==false; if(!me.me_name) $("meBox").open=true; }
-function saveMe(){ const me={}; ME.forEach(k=>me[k]=$(k).value); me.me_cash=$("me_cash").checked; LS.setItem("sdi-me", JSON.stringify(me)); }
+function saveMe(){ const me=getJSON("sdi-me",{}); ME.forEach(k=>me[k]=$(k).value); me.me_cash=$("me_cash").checked; LS.setItem("sdi-me", JSON.stringify(me)); }
 
 function state(){ const s={type,lines,quote}; FIELDS.forEach(k=>s[k]=$(k).value); s.paid=$("paid").checked; s.fo=+document.querySelector('input[name=fo]:checked').value; return s; }
 function load(s){ type=s.type||"dep"; lines=s.lines||[]; quote=s.quote||null; FIELDS.forEach(k=>{ if(s[k]!==undefined) $(k).value=s[k]; }); $("paid").checked=!!s.paid; document.querySelector(`input[name=fo][value="${s.fo||0}"]`).checked=true; drawLines(); }
@@ -186,6 +188,7 @@ function drawSaved(){
 }
 
 function emailText(){
+  if(document.activeElement!==$("emFirst")) $("emFirst").value = FN();
   const {s,total,due,title,me} = render(); const cashOnly = type==="full" && s.fo===10;
   const first = (s.client||"").split(/ and | & |,/)[0].trim().split(" ")[0] || "there";
   $("emSubj").value = `${title} ${s.num} from Studio Dúchas${s.project?" – "+s.project:""}`;
