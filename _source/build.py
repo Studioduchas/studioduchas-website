@@ -9,6 +9,9 @@ EMAIL = "hello@studioduchas.com"
 INSTAGRAM = "https://www.instagram.com/studio_duchas/"
 # Booking link (Cal.com).
 FORM_KEY = os.environ.get("FORM_KEY", "9590b66d-44b4-4c16-988c-ec7a45e43f5b")
+# Supabase (publishable key is safe to publish; row level security protects the data)
+SB_URL = os.environ.get("SB_URL", "https://deyspkczldgpvnomkhqa.supabase.co")
+SB_KEY = os.environ.get("SB_KEY", "sb_publishable_4fKjT--a7NJph1o8OGBT_Q_Q2t_86lW")
 ACUITY = os.environ.get("ACUITY_URL", "contact.html#book")
 ACUITY_EXTERNAL = ACUITY.startswith("http")
 CONSULT = "https://cal.com/studioduchas/design-consultation"
@@ -240,7 +243,20 @@ contact = f'''
     <p class="muted" style="font-size:14px">By sending this form you agree to the <a href="privacy.html">Privacy Statement</a>.</p>
     <button class="btn" type="submit" style="justify-self:start">Send enquiry</button>
   </form>
-</div></section>'''
+</div></section>
+<script>
+document.querySelector("form.form").addEventListener("submit", function(e){{
+  try {{
+    var f = e.target, el = f.elements;
+    if (el.botcheck && el.botcheck.checked) return;
+    var ints = [].slice.call(f.querySelectorAll(".opts input:checked")).map(function(i){{ return i.name.replace("Interested in: ", ""); }});
+    fetch("{SB_URL}/rest/v1/enquiries", {{ method: "POST", keepalive: true,
+      headers: {{ "apikey": "{SB_KEY}", "Content-Type": "application/json", "Prefer": "return=minimal" }},
+      body: JSON.stringify({{ first_name: el["First name"].value.slice(0,100), last_name: el["Last name"].value.slice(0,100), email: el.email.value.slice(0,200),
+        interests: ints, message: el.Message.value.slice(0,5000), wants_news: el["News and new work"].checked }}) }}).catch(function(){{}});
+  }} catch(x) {{}}
+}});
+</script>'''
 
 thanks = f'''
 <section class="hero"><div class="wrap stack" style="max-width:720px">
@@ -270,7 +286,7 @@ privacy = legal("Legal", "Privacy Statement", "How Studio Dúchas collects, uses
  ("Who I am", f"<p>Studio Dúchas is a design studio based in Northern Ireland, and is responsible for the personal data collected through this website. Contact: <a href=\"mailto:{EMAIL}\">{EMAIL}</a>.</p>"),
  ("What I collect", "<ul><li>Your name, email and message when you use the contact form</li><li>Your name, email, phone (if given) and appointment details when you book a call</li><li>Your email, if you tick the box for news and new work</li></ul>"),
  ("Why I use it", "<p>To reply to your enquiry, arrange and hold consultations, and prepare a quote if you ask for one. That's because you asked me to, or because it's needed to provide a service. News emails are sent only if you opt in, and you can unsubscribe at any time.</p>"),
- ("Who else handles it", "<p>Your data passes through the services that run this site: GitHub Pages (hosting), Web3Forms (delivering contact form messages by email), Cal.com (bookings), Stripe (consultation payments) and Google Workspace (email). Some of these may store data outside the UK under approved safeguards. I never sell your data or share it for marketing.</p>"),
+ ("Who else handles it", "<p>Your data passes through the services that run this site: GitHub Pages (hosting), Web3Forms (delivering contact form messages by email), Supabase (storing enquiries securely, in London), Cal.com (bookings), Stripe (consultation payments) and Google Workspace (email). Some of these may store data outside the UK under approved safeguards. I never sell your data or share it for marketing.</p>"),
  ("How long I keep it", "<p>Enquiries that don't become projects are deleted after 12 months. Project records are kept for 6 years, for tax and insurance reasons. Mailing list details are kept until you unsubscribe.</p>"),
  ("Your rights", "<p>You can ask to see, correct or delete your data, or object to how it's used. Email me and I'll reply within one month. If you're unhappy with how I've handled your data, you can complain to the Information Commissioner's Office at <a href=\"https://ico.org.uk\" target=\"_blank\" rel=\"noopener\">ico.org.uk</a>.</p>"),
  ("Cookies", "<p>This website doesn't use cookies, analytics or tracking, and its fonts are hosted on the site itself. The booking pages, run by Cal.com, and the payment page, run by Stripe, may set their own essential cookies.</p>"),
@@ -454,3 +470,14 @@ if os.environ.get("QUOTE_BUILDER", "1") == "1":
     cb = open(os.path.join(HERE, "contacts.html"), encoding="utf-8").read().replace("/*STYLE*/", _style)
     open(os.path.join(OUT, "contacts-book.html"), "w", encoding="utf-8").write(cb)
     print("built contacts-book.html")
+    if SB_URL and SB_KEY:
+        _cl = open(os.path.join(HERE, "cloud.js"), encoding="utf-8").read().replace("__SB_URL__", SB_URL).replace("__SB_KEY__", SB_KEY)
+        open(os.path.join(OUT, "cloud.js"), "w", encoding="utf-8").write(_cl)
+        _sh.copy(os.path.join(HERE, "supabase.js"), os.path.join(OUT, "supabase.js"))
+        _tag = '<meta name="robots" content="noindex, nofollow">'
+        for _f in ["quote-builder.html","invoice-builder.html","appointment-builder.html","projects-tracker.html","site-visit.html","planning-checklist.html","handover-pack.html","expenses-log.html","contacts-book.html"]:
+            _pth = os.path.join(OUT, _f); _h = open(_pth, encoding="utf-8").read()
+            assert _tag in _h, _f
+            _h = _h.replace(_tag, _tag + '\n<script src="supabase.js"></script>\n<script src="cloud.js"></script>', 1)
+            open(_pth, "w", encoding="utf-8").write(_h)
+        print("added sign-in and cloud saving to the private tools")

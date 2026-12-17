@@ -52,6 +52,19 @@
     <button class="btn" type="submit" style="justify-self:start">Send enquiry</button>
   </form>
 </div></section>
+<script>
+document.querySelector("form.form").addEventListener("submit", function(e){
+  try {
+    var f = e.target, el = f.elements;
+    if (el.botcheck && el.botcheck.checked) return;
+    var ints = [].slice.call(f.querySelectorAll(".opts input:checked")).map(function(i){ return i.name.replace("Interested in: ", ""); });
+    fetch("https://deyspkczldgpvnomkhqa.supabase.co/rest/v1/enquiries", { method: "POST", keepalive: true,
+      headers: { "apikey": "sb_publishable_4fKjT--a7NJph1o8OGBT_Q_Q2t_86lW", "Content-Type": "application/json", "Prefer": "return=minimal" },
+      body: JSON.stringify({ first_name: el["First name"].value.slice(0,100), last_name: el["Last name"].value.slice(0,100), email: el.email.value.slice(0,200),
+        interests: ints, message: el.Message.value.slice(0,5000), wants_news: el["News and new work"].checked }) }).catch(function(){});
+  } catch(x) {}
+});
+</script>
 </main>
 <footer class="site-foot"><div class="wrap">
   <div class="foot-top">

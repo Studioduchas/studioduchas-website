@@ -47,7 +47,7 @@ body{background:var(--lime)}
 </head>
 <body>
 <div class="top">
-  <div><h1>Projects</h1><p class="sub" style="margin:0">Private page. Saved only in this browser. Export a backup to move it to another device.</p></div>
+  <div><h1>Projects</h1><p class="sub" style="margin:0">Private page. Saved on this device and in your studio cloud.</p></div>
   <div class="btns">
     <button type="button" class="btn small" id="newP">+ New project</button>
     <button type="button" class="btn ghost small" id="fromQ">+ From latest quote</button>
@@ -197,6 +197,17 @@ $("imp").onchange = async e=>{
 function alertBox(t){ $("stats").insertAdjacentHTML("afterbegin", `<div class="stat warn"><div class="k">Import</div><b style="font-size:15px">${esc(t)}</b></div>`); }
 
 render();
+/* New website enquiries arrive as cards in Enquiry (when signed in to the cloud) */
+if (window.sdCloud) sdCloud.ready.then(async c=>{
+  const {data, error} = await c.from("enquiries").select("*").eq("status","new").order("created_at");
+  if (error || !data || !data.length) return;
+  data.forEach(q=>{ if (P.some(p=>p.enq===q.id)) return;
+    P.push(blank({enq:q.id, client:[q.first_name,q.last_name].filter(Boolean).join(" "), email:q.email, project:(q.interests||[]).join(", ")||"Website enquiry",
+      notes:(q.message||"")+(q.wants_news?"\n\nWould like news and new work.":""), next:"Reply to website enquiry", nextDate:q.created_at.slice(0,10), created:q.created_at, updated:new Date().toISOString()})); });
+  save(); render();
+  await c.from("enquiries").update({status:"tracked"}).in("id", data.map(q=>q.id));
+  $("stats").insertAdjacentHTML("afterbegin", `<div class="stat"><div class="k">Website</div><b style="font-size:16px">${data.length} new enquir${data.length>1?"ies":"y"}</b></div>`);
+});
 </script>
 </body>
 </html>
