@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Planning checklist | Studio Dúchas</title>
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<style>
+
+@font-face{font-family:Fraunces;src:url(fonts/fraunces.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:Karla;src:url(fonts/karla.woff2) format("woff2");font-weight:200 800}
+:root{--slate:#4F6B6E;--lime:#F2EEE6;--oak:#2B2A27;--turf:#8A6E4B;--stone:#B9B4AA;--line:#d9d3c7}
+*{box-sizing:border-box}
+body{margin:0;font-family:Karla,system-ui,sans-serif;color:var(--oak);background:#e9e4da;font-size:15px;line-height:1.45}
+h1,h2,h3{font-family:Fraunces,serif;font-weight:400;margin:0}
+.app{display:grid;grid-template-columns:minmax(340px,440px) 1fr;min-height:100vh}
+.panel{background:var(--lime);border-right:1px solid var(--line);padding:20px 20px 80px;overflow:auto;max-height:100vh;position:sticky;top:0}
+.panel h1{font-size:26px;margin-bottom:4px}
+.panel .sub{color:#6b665d;font-size:13px;margin:0 0 14px}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:14px 0}
+legend{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--turf);font-weight:700;padding:0 0 8px}
+label.f{display:block;font-size:12px;color:#6b665d;margin:8px 0 3px}
+input[type=text],input[type=email],input[type=date],input[type=number],textarea{width:100%;font:inherit;padding:7px 9px;border:1px solid var(--stone);border-radius:6px;background:#fff}
+textarea{min-height:70px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chk{display:flex;gap:8px;align-items:flex-start;padding:5px 0;cursor:pointer}
+.chk input{margin-top:3px;flex:none;accent-color:var(--slate)}
+.chk .p{margin-left:auto;white-space:nowrap;color:var(--slate);font-weight:600}
+.stages{margin:0 0 6px 24px;padding-left:10px;border-left:2px solid var(--line);display:none}
+.pkg.on .stages{display:block}
+.stages .chk{font-size:13px;padding:2px 0}
+.qty{width:58px!important;padding:3px 6px!important;margin-left:auto}
+.toggle{display:flex;border:1px solid var(--slate);border-radius:999px;overflow:hidden;margin-top:4px}
+.toggle button{flex:1;border:0;background:transparent;font:inherit;padding:7px;cursor:pointer;color:var(--slate)}
+.toggle button.on{background:var(--slate);color:var(--lime)}
+.adhoc{display:grid;grid-template-columns:1fr 92px 28px;gap:6px;margin-bottom:6px}
+.adhoc select{font:inherit;border:1px solid var(--stone);border-radius:6px}
+.x{border:0;background:none;font-size:18px;color:var(--turf);cursor:pointer}
+.btn{display:inline-block;border:1px solid var(--slate);background:var(--slate);color:var(--lime);font:inherit;font-weight:600;padding:9px 16px;border-radius:999px;cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--slate)}
+.btn.small{padding:5px 12px;font-size:13px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;position:sticky;bottom:0;background:var(--lime);padding:12px 0;border-top:1px solid var(--line);margin-top:10px}
+.view{padding:28px;overflow:auto}
+.sheet{background:#fff;max-width:794px;margin:0 auto;padding:56px 60px;box-shadow:0 2px 18px rgba(0,0,0,.08);min-height:1123px}
+.qhead{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--slate);padding-bottom:18px}
+.qhead img{width:120px;background:var(--slate);padding:12px 14px;border-radius:4px}
+.qhead .meta{text-align:right;font-size:13px;color:#6b665d}
+.qhead .meta b{display:block;font-family:Fraunces,serif;font-weight:400;font-size:28px;color:var(--oak);margin-bottom:6px}
+.to{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:22px 0;font-size:14px}
+.to .k{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--turf);font-weight:700;margin-bottom:3px}
+.note{white-space:pre-wrap;font-size:14.5px;margin:0 0 18px}
+.sheet h2{font-size:20px;margin:22px 0 8px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--turf);border-bottom:1px solid var(--line);padding:6px 0}
+td{padding:8px 0;border-bottom:1px solid #eee;vertical-align:top}
+td.a,th.a{text-align:right;white-space:nowrap;padding-left:16px}
+td .inc{display:block;color:#6b665d;font-size:12.5px;margin-top:2px}
+td.sub{padding-left:16px;color:#4a4740}
+tr.disc td{color:var(--turf)}
+.offer{background:var(--lime);border-left:3px solid var(--turf);padding:12px 16px;margin:14px 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.offer .k{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--turf);font-weight:700}
+.offer td{border-bottom:1px solid var(--line)}
+tr.tot td{border-top:2px solid var(--oak);border-bottom:0;font-weight:700;font-size:16px;padding-top:10px}
+tr.tot td.a{font-family:Fraunces,serif;font-weight:400;font-size:24px}
+.small{font-size:12.5px;color:#6b665d}
+.btn.small{color:var(--lime)}.btn.ghost.small{color:var(--slate)}
+ul.ni{margin:4px 0;padding-left:18px;font-size:13px;color:#4a4740}
+.sign{margin-top:28px;font-size:14px}
+.foot{margin-top:34px;border-top:1px solid var(--line);padding-top:10px;font-size:11.5px;color:#6b665d;display:flex;justify-content:space-between}
+.empty{color:#999;font-style:italic}
+#emailBox{display:none;position:fixed;inset:0;background:rgba(43,42,39,.45);align-items:center;justify-content:center;padding:20px;z-index:9}
+#emailBox.on{display:flex}
+#emailBox .card{background:var(--lime);border-radius:10px;max-width:640px;width:100%;padding:20px}
+#emailBox textarea{min-height:300px;font-size:14px}
+@media (max-width:860px){.app{grid-template-columns:1fr}.panel{max-height:none;position:static}.view{padding:10px}.sheet{padding:26px 20px;min-height:0}.to{grid-template-columns:1fr}}
+@media print{
+ @page{size:A4;margin:14mm}
+ body{background:#fff}.panel,#emailBox{display:none!important}.app{display:block}.view{padding:0}
+ .sheet{box-shadow:none;padding:0;max-width:none;min-height:0}
+ .qhead img{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ tr{break-inside:avoid}
+}
+
+body{background:var(--lime)}
+.wrapf{max-width:760px;margin:0 auto;padding:16px 14px 110px}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.hd h1{font-size:28px}
+.card2{background:#fff;border:1px solid var(--line);border-radius:10px;margin:12px 0;padding:14px}
+.card2 h2{font-size:20px;margin-bottom:6px}
+select.s{width:100%;font:inherit;padding:8px;border:1px solid var(--stone);border-radius:6px;background:#fff}
+.grp{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--turf);font-weight:700;margin:14px 0 4px}
+.it{display:grid;grid-template-columns:24px 1fr;gap:4px 10px;padding:8px 0;border-bottom:1px solid #f0ece4;font-size:14.5px}
+.it input[type=checkbox]{width:20px;height:20px;accent-color:var(--slate);margin-top:1px}
+.it .h{font-size:12.5px;color:#6b665d}
+.it input[type=text]{grid-column:2;font-size:13.5px;padding:5px 8px}
+.it.done>span{color:#6b665d;text-decoration:line-through}
+.prog{height:8px;background:#e9e4da;border-radius:99px;overflow:hidden;margin:8px 0 2px}
+.prog div{height:100%;background:var(--slate)}
+.dates{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dl{font-size:14px;margin:4px 0;display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #f0ece4}
+.dl b{white-space:nowrap}
+.dl.late b{color:#a4462f}
+.dl.soon b{color:var(--turf)}
+.cond{display:grid;grid-template-columns:24px 1fr 28px;gap:6px;align-items:center;margin-bottom:6px}
+.cond input[type=checkbox]{width:20px;height:20px;accent-color:var(--slate)}
+.note2{font-size:12.5px;color:#6b665d;background:#f6f3ee;padding:8px 10px;border-radius:6px;margin-top:8px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center;flex-wrap:wrap;z-index:5}
+.saved div{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.saved span{flex:1}
+@media print{
+ @page{size:A4;margin:14mm}
+ body{background:#fff}.bar,.noprint,select.s,#pick{display:none!important}
+ .wrapf{max-width:none;padding:0}.card2{border:0;padding:0;margin:0 0 10px;break-inside:auto}
+ .it{padding:4px 0;font-size:12px}.it input[type=text]{border:0;padding:0;font-size:11.5px}
+ .printhead{display:flex!important}
+ ::placeholder{color:transparent}
+}
+.printhead{display:none;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--slate);padding-bottom:10px;margin-bottom:10px}
+.printhead img{width:110px;background:var(--slate);padding:10px 12px;border-radius:4px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+</style>
+</head>
+<body>
+<div class="wrapf">
+  <div class="printhead"><img src="img/logo-stacked-lime.svg" alt="Studio Dúchas"><div style="text-align:right"><b style="font-family:Fraunces,serif;font-weight:400;font-size:24px">Planning application</b><br><span class="small" id="phSub"></span></div></div>
+  <div class="hd noprint"><h1>Planning checklist</h1><span class="status" id="status" style="font-size:12.5px;color:#6b665d"></span></div>
+  <p class="sub noprint">Private page. Saved in this browser. Requirements change, so check the council's own guidance before each submission.</p>
+
+  <div class="card2"><h2>Job</h2>
+    <div class="noprint"><label class="f">Pick a project from your tracker (optional)</label><select class="s" id="pick"></select></div>
+    <div class="row2"><div><label class="f">Client</label><input type="text" data-k="client"></div><div><label class="f">Site address</label><input type="text" data-k="site"></div></div>
+    <label class="f">Proposal (as it will be described on the application)</label><input type="text" data-k="desc" placeholder="e.g. Single-storey rear extension to dwelling">
+    <div class="row2 noprint">
+      <div><label class="f">Where</label><select class="s" data-k="sys" id="sys"><option value="ni">Northern Ireland</option><option value="roi">Donegal (Republic of Ireland)</option></select></div>
+      <div><label class="f">Application type</label><select class="s" data-k="type" id="type"></select></div>
+    </div>
+    <div class="row2"><div class="noprint"><label class="f">Council</label><select class="s" data-k="council" id="council"></select></div><div><label class="f">Council reference (once given)</label><input type="text" data-k="ref"></div></div>
+    <div class="prog"><div id="progBar"></div></div><p class="sub" id="progTxt"></p>
+  </div>
+
+  <div class="card2"><h2>Checklist</h2><div id="list"></div></div>
+
+  <div class="card2"><h2>Dates and deadlines</h2>
+    <div class="dates" id="dateIn"></div>
+    <div id="dateOut" style="margin-top:8px"></div>
+    <p class="note2">Deadlines are worked out from the dates you enter, using the usual rules. Always check the decision notice and council letters for the exact dates.</p>
+  </div>
+
+  <div class="card2"><h2>Decision and conditions</h2>
+    <div class="row2"><div><label class="f">Decision</label><select class="s" data-k="outcome"><option value="">Waiting</option><option>Approved</option><option>Approved with conditions</option><option>Refused</option><option>Withdrawn</option><option>Further information requested</option></select></div><div><label class="f">Decision date</label><input type="date" data-k="d_decision"></div></div>
+    <p class="grp">Conditions to discharge</p>
+    <div id="conds"></div>
+    <button type="button" class="btn ghost small noprint" id="addCond">+ Add condition</button>
+  </div>
+
+  <div class="card2 noprint"><h2>Saved jobs</h2><div class="saved" id="saved"></div></div>
+</div>
+<div class="bar">
+  <button type="button" class="btn small" onclick="window.print()">Save as PDF</button>
+  <button type="button" class="btn ghost small" id="newBtn">New job</button>
+  <a class="btn ghost small" href="projects-tracker.html">Projects</a>
+  <a class="btn ghost small" href="site-visit.html">Site visit</a>
+</div>
+
+<script>
+let LS; try { LS = window.localStorage; LS.getItem("x"); } catch(e) { LS = {getItem(){return null}, setItem(){}}; }
+const $ = id => document.getElementById(id);
+const esc = s => String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt = d => d ? d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"}) : "";
+const D = s => s ? new Date(s+"T12:00") : null;
+const addDays = (d,n) => new Date(d.getTime()+n*864e5);
+const addMonths = (d,n) => { const x=new Date(d); x.setMonth(x.getMonth()+n); return x; };
+function getJSON(k, d){ try { return JSON.parse(LS.getItem(k)) ?? d; } catch(e){ return d; } }
+
+const COUNCILS = {
+ ni:["Derry City and Strabane","Causeway Coast and Glens","Mid Ulster","Fermanagh and Omagh","Belfast","Antrim and Newtownabbey","Ards and North Down","Armagh City, Banbridge and Craigavon","Lisburn and Castlereagh","Mid and East Antrim","Newry, Mourne and Down"],
+ roi:["Donegal County Council"]
+};
+const TYPES = {
+ ni:[["hh","Householder (extension or alteration)"],["full","Full permission (new or replacement house)"],["outline","Outline permission"],["rm","Reserved matters"],["clud","Certificate of Lawfulness (proposed)"]],
+ roi:[["ext","Permission: extension or alteration"],["house","Permission: new house"],["outline","Outline permission"],["consq","Permission consequent on outline"],["ret","Retention permission"]]
+};
+// [group, text, hint, applies-to-types (omit = all)]
+const ITEMS = {
+ ni:[
+  ["Before you submit","Check planning history and constraints","Previous applications, conservation area, listed building, AONB, flood maps, protected trees"],
+  ["Before you submit","Confirm who owns the land","Every owner must be notified if your client isn't the sole owner"],
+  ["Before you submit","Check permitted development rules","You may not need permission at all; if so, consider a Certificate of Lawfulness",["hh"]],
+  ["Before you submit","Pre-application discussion (optional)","Useful for new houses in the countryside",["full","outline"]],
+  ["Drawings","Site location plan with the site outlined in red","Usually 1:1250 or 1:2500, with any other land the client owns in blue"],
+  ["Drawings","Block or site layout plan","Usually 1:500, showing boundaries, access, parking and the proposal",["hh","full","rm","clud"]],
+  ["Drawings","Existing floor plans and elevations","Usually 1:50 or 1:100",["hh","clud"]],
+  ["Drawings","Proposed floor plans and elevations","Usually 1:50 or 1:100, materials noted",["hh","full","rm","clud"]],
+  ["Drawings","Sections","Where levels or roof changes matter",["hh","full","rm"]],
+  ["Drawings","Indicative layout and access","Showing the principle of the house on the site",["outline"]],
+  ["Drawings","Levels, landscaping and boundary treatment","Often asked for on new houses",["full","rm"]],
+  ["Forms and certificates","Application form completed on the NI Planning Portal","Correct application type and an accurate description"],
+  ["Forms and certificates","Ownership certificate (A, B, C or D)","Certificate A if the client owns all the land; otherwise notify the other owners first",["hh","full","outline","rm"]],
+  ["Forms and certificates","Neighbouring addresses listed for notification","The council notifies neighbours from the addresses you give",["hh","full","outline","rm"]],
+  ["Forms and certificates","Agent authority from the client","Written permission to act for them"],
+  ["Supporting documents","Biodiversity checklist","Most councils ask for it; may lead to a bat or habitat survey",["hh","full","outline","rm"]],
+  ["Supporting documents","Design and access statement","Where the council asks for one, often in a conservation area",["full","rm"]],
+  ["Supporting documents","Evidence for the certificate","Measurements and photos showing the work meets permitted development limits",["clud"]],
+  ["Supporting documents","Drainage, septic tank or sight-line details","For rural sites with no mains drainage or a new access",["full","outline","rm"]],
+  ["Supporting documents","Reserved matters checked against the outline conditions","Each condition answered",["rm"]],
+  ["Fees","Planning fee paid","Check the current fee on the NI Planning Portal fee calculator"],
+  ["After submission","Acknowledgement and reference received",""],
+  ["After submission","Application validated","Answer any validation requests quickly"],
+  ["After submission","Client updated with the reference and timescale",""],
+ ],
+ roi:[
+  ["Before you submit","Check the County Development Plan and planning history","Zoning, landscape and scenic areas, rural housing policy, protected structures"],
+  ["Before you submit","Confirm who owns the land","A letter of consent is needed from any other owner"],
+  ["Before you submit","Check exempted development rules","Some extensions don't need permission",["ext"]],
+  ["Before you submit","Local need (rural housing) evidence","Donegal's rural housing policy may ask for proof of local ties",["house","outline"]],
+  ["Before you submit","Pre-planning meeting (optional)","Recommended for one-off rural houses",["house","outline"]],
+  ["Notices","Newspaper notice published","In an approved newspaper; apply within 2 weeks of the notice"],
+  ["Notices","Site notice erected","On or before the day you apply, visible from the road, kept up for 5 weeks"],
+  ["Drawings","Site location map with the site outlined in red","Ordnance Survey; 1:1000 in towns, 1:2500 elsewhere; other land owned in blue"],
+  ["Drawings","Site layout plan","Usually 1:500, boundaries, access, sight lines, drainage, site notice position"],
+  ["Drawings","Existing floor plans and elevations","Usually 1:100 or 1:200",["ext","ret"]],
+  ["Drawings","Proposed floor plans, elevations and sections","Usually 1:100 or 1:200, materials noted",["ext","house","consq","ret"]],
+  ["Drawings","Indicative layout","Showing the principle of the house on the site",["outline"]],
+  ["Forms and certificates","Application form completed (online or on paper)","Check whether Donegal's online planning portal suits the application"],
+  ["Forms and certificates","Copy of the newspaper notice and site notice",""],
+  ["Forms and certificates","Letter of consent from the landowner","If your client is not the owner"],
+  ["Forms and certificates","Agent authority from the client",""],
+  ["Supporting documents","Site characterisation form for the septic tank or treatment system","Needed where there is no public sewer",["house","outline","consq"]],
+  ["Supporting documents","Sight-line and access details","For a new or altered entrance onto a road",["house","outline","consq"]],
+  ["Supporting documents","Details answering the outline conditions","Each condition answered",["consq"]],
+  ["Supporting documents","Evidence of when the work was done","Photos and dates",["ret"]],
+  ["Fees","Planning fee paid in euro","Check the current fee with the council"],
+  ["After submission","Acknowledgement and reference received",""],
+  ["After submission","Application validated","Invalid applications must be re-advertised"],
+  ["After submission","Site notice still up for the 5 weeks",""],
+  ["After submission","Client updated with the reference and timescale",""],
+ ]
+};
+
+let J = null;
+function blank(){ return {id:"j"+Date.now().toString(36), sys:"ni", type:"hh", council:"Derry City and Strabane", ticks:{}, notes:{}, conds:[]}; }
+const items = () => ITEMS[J.sys].map((it,i)=>({i, g:it[0], t:it[1], h:it[2], only:it[3]})).filter(x=>!x.only || x.only.includes(J.type));
+
+function drawSel(){
+  $("type").innerHTML = TYPES[J.sys].map(([v,t])=>`<option value="${v}"${v===J.type?" selected":""}>${t}</option>`).join("");
+  if(!TYPES[J.sys].some(t=>t[0]===J.type)){ J.type=TYPES[J.sys][0][0]; $("type").value=J.type; }
+  $("council").innerHTML = COUNCILS[J.sys].map(c=>`<option${c===J.council?" selected":""}>${c}</option>`).join("");
+  if(!COUNCILS[J.sys].includes(J.council)){ J.council=COUNCILS[J.sys][0]; }
+}
+function drawList(){
+  let g="", h="";
+  for (const x of items()){
+    if (x.g!==g){ g=x.g; h+=`<p class="grp">${g}</p>`; }
+    const k=J.sys+x.i, on=!!J.ticks[k];
+    h+=`<label class="it ${on?"done":""}"><input type="checkbox" data-t="${k}" ${on?"checked":""}><span>${x.t}${x.h?`<br><span class="h">${x.h}</span>`:""}</span>${on||J.notes[k]?`<input type="text" placeholder="Note (optional)" data-n="${k}" value="${esc(J.notes[k])}">`:""}</label>`;
+  }
+  $("list").innerHTML = h;
+  const all=items(), done=all.filter(x=>J.ticks[J.sys+x.i]).length;
+  $("progBar").style.width = (all.length?done/all.length*100:0)+"%";
+  $("progTxt").textContent = `${done} of ${all.length} done`;
+}
+function drawDates(){
+  const f = J.sys==="ni" ? [["d_submitted","Submitted"],["d_valid","Validated"]] : [["d_paper","Newspaper notice"],["d_sitenotice","Site notice up"],["d_submitted","Submitted (received by council)"],["d_valid","Validated"]];
+  $("dateIn").innerHTML = f.map(([k,t])=>`<div><label class="f">${t}</label><input type="date" data-k="${k}" value="${J[k]||""}"></div>`).join("");
+  const today=new Date(); today.setHours(12,0,0,0);
+  const row=(t,d,why)=>{ if(!d) return ""; const days=Math.round((d-today)/864e5); return `<div class="dl ${days<0?"late":days<=7?"soon":""}"><span>${t}${why?`<br><span class="small">${why}</span>`:""}</span><b>${fmt(d)}${days<0?" (passed)":days===0?" (today)":` (${days} days)`}</b></div>`; };
+  let h="";
+  const sub=D(J.d_submitted), dec=D(J.d_decision);
+  if (J.sys==="roi"){
+    const p=D(J.d_paper);
+    if(p){ const lim=addDays(p,14); if(sub && sub<=lim) h+=`<div class="dl"><span>Applied within 2 weeks of the newspaper notice</span><b>Done</b></div>`; else h+=row(sub?"Too late: re-advertise. Deadline was":"Apply no later than", lim, "Within 2 weeks of the newspaper notice"); }
+    if(sub){ h+=row("Site notice can come down after", addDays(sub,35), "Kept up for 5 weeks from the date the council receives it");
+             h+=row("Public comments close", addDays(sub,35), "5 weeks from receipt");
+             h+=row("Decision due", addDays(sub,56), "8 weeks from receipt, unless further information is requested"); }
+    if(dec) h+=row("Appeal deadline", addDays(dec,28), "4 weeks from the date of the decision, to the national appeals board");
+  } else {
+    if(sub){ h+=row("Chase the planning officer", addDays(sub,56), "About 8 weeks after submission if there's no decision"); }
+    if(dec && /Refused|conditions/.test(J.outcome||"")) h+=row("Appeal deadline", addMonths(dec,4), "4 months from the decision, to the Planning Appeals Commission");
+    if(dec && /Approved/.test(J.outcome||"")) h+=row("Permission expires if work hasn't started", addMonths(dec,60), "Usually 5 years; check the decision notice");
+  }
+  if (J.sys==="roi" && dec && /Approved/.test(J.outcome||"")) h+=row("Permission expires if work isn't finished", addMonths(dec,60), "Usually 5 years; check the grant of permission");
+  $("dateOut").innerHTML = h || '<p class="sub">Enter a date above to see the deadlines.</p>';
+}
+function drawConds(){
+  $("conds").innerHTML = J.conds.length ? J.conds.map((c,i)=>`<div class="cond"><input type="checkbox" data-cd="${i}" ${c.done?"checked":""}><input type="text" value="${esc(c.t)}" data-ct="${i}" placeholder="e.g. Condition 3: sample of roof slate to be approved"><button type="button" class="x noprint" data-cx="${i}" aria-label="Remove">×</button></div>`).join("") : '<p class="sub">None yet.</p>';
+}
+function fillFields(){ document.querySelectorAll("[data-k]").forEach(e=>{ if(e.id!=="sys"&&e.id!=="type"&&e.id!=="council") e.value=J[e.dataset.k]||""; }); $("sys").value=J.sys; drawSel(); $("type").value=J.type; $("council").value=J.council; }
+function all(){ fillFields(); drawList(); drawDates(); drawConds(); drawSaved(); $("phSub").innerHTML=phText(); }
+function save(){ const jobs=getJSON("sdp-jobs",{}); J.updated=new Date().toISOString(); jobs[J.id]=J; LS.setItem("sdp-jobs",JSON.stringify(jobs)); LS.setItem("sdp-current",J.id); $("status").textContent="Saved"; drawSaved(); $("phSub").innerHTML=phText(); }
+function phText(){ const t=(TYPES[J.sys].find(x=>x[0]===J.type)||[])[1]; return [[J.client,J.site].filter(Boolean).map(esc).join(" · "), [t,J.council,J.ref?"Ref "+esc(J.ref):""].filter(Boolean).join(" · ")].filter(Boolean).join("<br>"); }
+function drawSaved(){
+  const jobs=Object.values(getJSON("sdp-jobs",{})).sort((a,b)=>(b.updated||"").localeCompare(a.updated||""));
+  $("saved").innerHTML = jobs.length ? jobs.map(j=>`<div><span><b>${esc(j.client||"No name")}</b> ${esc(j.site||"")} · ${j.sys==="ni"?"NI":"Donegal"}${j.outcome?" · "+esc(j.outcome):""}</span>${j.id===J.id?'<span class="small">Open</span>':`<button type="button" class="btn ghost small" data-open="${j.id}">Open</button>`}</div>`).join("") : '<p class="sub">Nothing saved yet.</p>';
+}
+function drawPick(){
+  const P=getJSON("sdt-projects",[]).filter(p=>!["Complete","Lost"].includes(p.stage));
+  $("pick").innerHTML = `<option value="">Choose…</option>` + P.map(p=>`<option value="${p.id}">${esc(p.client)} – ${esc(p.project)}</option>`).join("");
+}
+
+document.addEventListener("input", e=>{
+  const t=e.target;
+  if (t.dataset.k){ J[t.dataset.k]=t.value; if(t.id==="sys"){ drawSel(); drawList(); drawDates(); } if(t.id==="type") drawList(); $("phSub").innerHTML=phText(); if(t.dataset.k.startsWith("d_")||t.dataset.k==="outcome") drawDates(); }
+  else if (t.dataset.t){ J.ticks[t.dataset.t]=t.checked; drawList(); }
+  else if (t.dataset.n){ J.notes[t.dataset.n]=t.value; }
+  else if (t.dataset.cd!==undefined){ J.conds[t.dataset.cd].done=t.checked; }
+  else if (t.dataset.ct!==undefined){ J.conds[t.dataset.ct].t=t.value; }
+  else return;
+  save();
+});
+document.addEventListener("click", e=>{
+  const t=e.target;
+  if (t.dataset.cx!==undefined){ J.conds.splice(+t.dataset.cx,1); drawConds(); save(); }
+  if (t.dataset.open){ J=getJSON("sdp-jobs",{})[t.dataset.open]; all(); LS.setItem("sdp-current",J.id); window.scrollTo(0,0); }
+});
+$("addCond").onclick=()=>{ J.conds.push({t:"",done:false}); drawConds(); save(); };
+$("pick").onchange=()=>{ const p=getJSON("sdt-projects",[]).find(x=>x.id===$("pick").value); if(!p) return; J.client=p.client||""; J.site=p.site||""; J.desc=J.desc||p.project||""; J.projectId=p.id; all(); save(); };
+$("newBtn").onclick=()=>{ const b=$("newBtn"); if(!b.dataset.arm){ b.dataset.arm=1; b.textContent="Tap again to start"; setTimeout(()=>{delete b.dataset.arm;b.textContent="New job";},3000); return; } delete b.dataset.arm; b.textContent="New job"; J=blank(); all(); save(); window.scrollTo(0,0); };
+window.addEventListener("beforeprint", ()=>{ document.title=`Studio Duchas planning checklist${J.client?" - "+J.client:""}`; });
+window.addEventListener("afterprint", ()=>{ document.title="Planning checklist | Studio Dúchas"; });
+
+const cur=LS.getItem("sdp-current"); J = (cur && getJSON("sdp-jobs",{})[cur]) || blank();
+drawPick(); all();
+</script>
+</body>
+</html>

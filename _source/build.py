@@ -438,3 +438,6 @@ if os.environ.get("QUOTE_BUILDER", "1") == "1":
     open(os.path.join(OUT, "site-visit.html"), "w", encoding="utf-8").write(sv)
     import shutil as _sh; _sh.copy(os.path.join(HERE, "sw.js"), os.path.join(OUT, "sw.js"))
     print("built site-visit.html")
+    pl = open(os.path.join(HERE, "planning.html"), encoding="utf-8").read().replace("/*STYLE*/", _style)
+    open(os.path.join(OUT, "planning-checklist.html"), "w", encoding="utf-8").write(pl)
+    print("built planning-checklist.html")
