@@ -441,3 +441,6 @@ if os.environ.get("QUOTE_BUILDER", "1") == "1":
     pl = open(os.path.join(HERE, "planning.html"), encoding="utf-8").read().replace("/*STYLE*/", _style)
     open(os.path.join(OUT, "planning-checklist.html"), "w", encoding="utf-8").write(pl)
     print("built planning-checklist.html")
+    ho = open(os.path.join(HERE, "handover.html"), encoding="utf-8").read().replace("/*STYLE*/", _style)
+    open(os.path.join(OUT, "handover-pack.html"), "w", encoding="utf-8").write(ho)
+    print("built handover-pack.html")

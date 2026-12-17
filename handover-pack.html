@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Handover pack | Studio Dúchas</title>
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<style>
+
+@font-face{font-family:Fraunces;src:url(fonts/fraunces.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:Karla;src:url(fonts/karla.woff2) format("woff2");font-weight:200 800}
+:root{--slate:#4F6B6E;--lime:#F2EEE6;--oak:#2B2A27;--turf:#8A6E4B;--stone:#B9B4AA;--line:#d9d3c7}
+*{box-sizing:border-box}
+body{margin:0;font-family:Karla,system-ui,sans-serif;color:var(--oak);background:#e9e4da;font-size:15px;line-height:1.45}
+h1,h2,h3{font-family:Fraunces,serif;font-weight:400;margin:0}
+.app{display:grid;grid-template-columns:minmax(340px,440px) 1fr;min-height:100vh}
+.panel{background:var(--lime);border-right:1px solid var(--line);padding:20px 20px 80px;overflow:auto;max-height:100vh;position:sticky;top:0}
+.panel h1{font-size:26px;margin-bottom:4px}
+.panel .sub{color:#6b665d;font-size:13px;margin:0 0 14px}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:14px 0}
+legend{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--turf);font-weight:700;padding:0 0 8px}
+label.f{display:block;font-size:12px;color:#6b665d;margin:8px 0 3px}
+input[type=text],input[type=email],input[type=date],input[type=number],textarea{width:100%;font:inherit;padding:7px 9px;border:1px solid var(--stone);border-radius:6px;background:#fff}
+textarea{min-height:70px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chk{display:flex;gap:8px;align-items:flex-start;padding:5px 0;cursor:pointer}
+.chk input{margin-top:3px;flex:none;accent-color:var(--slate)}
+.chk .p{margin-left:auto;white-space:nowrap;color:var(--slate);font-weight:600}
+.stages{margin:0 0 6px 24px;padding-left:10px;border-left:2px solid var(--line);display:none}
+.pkg.on .stages{display:block}
+.stages .chk{font-size:13px;padding:2px 0}
+.qty{width:58px!important;padding:3px 6px!important;margin-left:auto}
+.toggle{display:flex;border:1px solid var(--slate);border-radius:999px;overflow:hidden;margin-top:4px}
+.toggle button{flex:1;border:0;background:transparent;font:inherit;padding:7px;cursor:pointer;color:var(--slate)}
+.toggle button.on{background:var(--slate);color:var(--lime)}
+.adhoc{display:grid;grid-template-columns:1fr 92px 28px;gap:6px;margin-bottom:6px}
+.adhoc select{font:inherit;border:1px solid var(--stone);border-radius:6px}
+.x{border:0;background:none;font-size:18px;color:var(--turf);cursor:pointer}
+.btn{display:inline-block;border:1px solid var(--slate);background:var(--slate);color:var(--lime);font:inherit;font-weight:600;padding:9px 16px;border-radius:999px;cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--slate)}
+.btn.small{padding:5px 12px;font-size:13px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;position:sticky;bottom:0;background:var(--lime);padding:12px 0;border-top:1px solid var(--line);margin-top:10px}
+.view{padding:28px;overflow:auto}
+.sheet{background:#fff;max-width:794px;margin:0 auto;padding:56px 60px;box-shadow:0 2px 18px rgba(0,0,0,.08);min-height:1123px}
+.qhead{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--slate);padding-bottom:18px}
+.qhead img{width:120px;background:var(--slate);padding:12px 14px;border-radius:4px}
+.qhead .meta{text-align:right;font-size:13px;color:#6b665d}
+.qhead .meta b{display:block;font-family:Fraunces,serif;font-weight:400;font-size:28px;color:var(--oak);margin-bottom:6px}
+.to{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:22px 0;font-size:14px}
+.to .k{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--turf);font-weight:700;margin-bottom:3px}
+.note{white-space:pre-wrap;font-size:14.5px;margin:0 0 18px}
+.sheet h2{font-size:20px;margin:22px 0 8px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--turf);border-bottom:1px solid var(--line);padding:6px 0}
+td{padding:8px 0;border-bottom:1px solid #eee;vertical-align:top}
+td.a,th.a{text-align:right;white-space:nowrap;padding-left:16px}
+td .inc{display:block;color:#6b665d;font-size:12.5px;margin-top:2px}
+td.sub{padding-left:16px;color:#4a4740}
+tr.disc td{color:var(--turf)}
+.offer{background:var(--lime);border-left:3px solid var(--turf);padding:12px 16px;margin:14px 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.offer .k{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--turf);font-weight:700}
+.offer td{border-bottom:1px solid var(--line)}
+tr.tot td{border-top:2px solid var(--oak);border-bottom:0;font-weight:700;font-size:16px;padding-top:10px}
+tr.tot td.a{font-family:Fraunces,serif;font-weight:400;font-size:24px}
+.small{font-size:12.5px;color:#6b665d}
+.btn.small{color:var(--lime)}.btn.ghost.small{color:var(--slate)}
+ul.ni{margin:4px 0;padding-left:18px;font-size:13px;color:#4a4740}
+.sign{margin-top:28px;font-size:14px}
+.foot{margin-top:34px;border-top:1px solid var(--line);padding-top:10px;font-size:11.5px;color:#6b665d;display:flex;justify-content:space-between}
+.empty{color:#999;font-style:italic}
+#emailBox{display:none;position:fixed;inset:0;background:rgba(43,42,39,.45);align-items:center;justify-content:center;padding:20px;z-index:9}
+#emailBox.on{display:flex}
+#emailBox .card{background:var(--lime);border-radius:10px;max-width:640px;width:100%;padding:20px}
+#emailBox textarea{min-height:300px;font-size:14px}
+@media (max-width:860px){.app{grid-template-columns:1fr}.panel{max-height:none;position:static}.view{padding:10px}.sheet{padding:26px 20px;min-height:0}.to{grid-template-columns:1fr}}
+@media print{
+ @page{size:A4;margin:14mm}
+ body{background:#fff}.panel,#emailBox{display:none!important}.app{display:block}.view{padding:0}
+ .sheet{box-shadow:none;padding:0;max-width:none;min-height:0}
+ .qhead img{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ tr{break-inside:avoid}
+}
+
+.dr{display:grid;grid-template-columns:70px 1fr 60px 40px 24px;gap:4px;margin-bottom:5px}
+.dr input{min-width:0;padding:6px;font-size:13.5px}
+.cd{display:grid;grid-template-columns:1fr 24px;gap:4px;margin-bottom:6px}
+.cd label{grid-column:1/-1;font-size:12.5px;display:flex;gap:6px;align-items:center;color:#4a4740}
+.pb{break-before:page;page-break-before:always}
+.guide h3{font-family:Karla,sans-serif;font-weight:700;font-size:14px;margin:14px 0 3px}
+.guide p{font-size:13.5px;margin:0 0 6px}
+.flag{display:inline-block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:#a4462f;border:1px solid #a4462f;border-radius:3px;padding:0 5px;margin-left:6px;vertical-align:1px}
+.box{border:1px solid var(--line);padding:14px 16px;margin:14px 0;font-size:13.5px}
+.box .tick{display:inline-block;width:14px;height:14px;border:1.5px solid var(--oak);vertical-align:-2px;margin-right:8px}
+.sig{display:grid;grid-template-columns:1fr 1fr;gap:20px 28px;margin-top:14px;font-size:13px}
+.sig .line{border-bottom:1px solid var(--oak);height:30px;margin-bottom:4px}
+.sum td:first-child{width:40%;color:#6b665d}
+@media print{.sig,.to{grid-template-columns:1fr 1fr!important}.sheet td{padding:5px 0}.note{margin-bottom:8px}.sheet h2{margin:14px 0 6px}.to{margin:14px 0}}
+</style>
+</head>
+<body>
+<div class="app">
+<form class="panel" id="f" onsubmit="return false">
+  <h1>Handover pack</h1>
+  <p class="sub">Private page. Not linked from the site. Saved only in this browser.</p>
+
+  <fieldset><legend>Start from a planning job</legend>
+    <select id="pick" style="width:100%;font:inherit;padding:7px;border:1px solid var(--stone);border-radius:6px"></select>
+    <p class="sub" style="margin-top:6px">Fills in the client, site, council, reference, decision and conditions.</p>
+  </fieldset>
+
+  <fieldset><legend>Project</legend>
+    <label class="f">Client name(s)</label><input type="text" data-k="client">
+    <label class="f">Client email</label><input type="email" data-k="email">
+    <label class="f">Site address</label><input type="text" data-k="site">
+    <label class="f">Project</label><input type="text" data-k="desc">
+    <div class="row2"><div><label class="f">Where</label><select data-k="sys" style="width:100%;font:inherit;padding:7px;border:1px solid var(--stone);border-radius:6px"><option value="ni">Northern Ireland</option><option value="roi">Donegal</option></select></div><div><label class="f">Date of this pack</label><input type="date" data-k="date"></div></div>
+    <div class="row2"><div><label class="f">Council</label><input type="text" data-k="council"></div><div><label class="f">Planning reference</label><input type="text" data-k="ref"></div></div>
+    <div class="row2"><div><label class="f">Decision</label><input type="text" data-k="outcome" placeholder="Approved with conditions"></div><div><label class="f">Decision date</label><input type="date" data-k="d_decision"></div></div>
+    <label class="f">Personal note to the client</label><textarea data-k="note" placeholder="e.g. It's been a pleasure working with you both. I hope the build goes smoothly, and I'd love to see the kitchen once it's finished."></textarea>
+  </fieldset>
+
+  <fieldset><legend>Drawing register</legend>
+    <div class="dr" style="font-size:11px;color:#6b665d"><span>No.</span><span>Title</span><span>Scale</span><span>Rev</span><span></span></div>
+    <div id="drs"></div>
+    <button type="button" class="btn ghost small" id="addDr">+ Add drawing</button>
+    <p class="sub" style="margin-top:6px">Attach these drawing PDFs to the same email.</p>
+  </fieldset>
+
+  <fieldset><legend>Planning conditions</legend>
+    <div id="cds"></div>
+    <button type="button" class="btn ghost small" id="addCd">+ Add condition</button>
+  </fieldset>
+
+  <fieldset><legend>Feedback page</legend>
+    <label class="f">Review link (e.g. your Google review link)</label><input type="text" data-k="review" placeholder="Leave blank to ask by email instead">
+  </fieldset>
+
+  <div class="actions">
+    <button type="button" class="btn" onclick="window.print()">Save as PDF</button>
+    <button type="button" class="btn ghost" id="emailBtn">Email text</button>
+    <button type="button" class="btn ghost" id="newBtn">New pack</button>
+    <a class="btn ghost" href="projects-tracker.html">Projects</a>
+  </div>
+</form>
+<div class="view"><div class="sheet" id="sheet"></div></div>
+</div>
+
+<div id="emailBox"><div class="card">
+  <h2 style="font-size:22px;margin-bottom:8px">Email to the client</h2>
+  <p class="sub">Copy this into your email and attach the pack and the drawing PDFs.</p>
+  <label class="f">Subject</label><input type="text" id="emSubj">
+  <label class="f">Message</label><textarea id="emBody"></textarea>
+  <div class="actions" style="position:static;border:0">
+    <button type="button" class="btn" id="copyEm">Copy message</button>
+    <a class="btn ghost" id="mailto" href="#">Open in email app</a>
+    <button type="button" class="btn ghost" onclick="emailBox.classList.remove('on')">Close</button>
+  </div>
+</div></div>
+
+<script>
+let LS; try { LS = window.localStorage; LS.getItem("x"); } catch(e) { LS = {getItem(){return null}, setItem(){}}; }
+const $ = id => document.getElementById(id);
+const esc = s => String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmtDate = d => d ? new Date(d+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}) : "";
+function getJSON(k, d){ try { return JSON.parse(LS.getItem(k)) ?? d; } catch(e){ return d; } }
+const DEFAULT_DRS = [["01","Site location plan","1:1250"],["02","Block plan","1:500"],["03","Existing plans and elevations","1:100"],["04","Proposed floor plans","1:50"],["05","Proposed elevations","1:100"]];
+function blank(){ return {sys:"ni", date:new Date().toISOString().slice(0,10), drs:DEFAULT_DRS.map(([n,t,s])=>({n,t,s,r:"A"})), cds:[]}; }
+let H = getJSON("sdh-current", null) || blank();
+
+const GUIDE = {
+ ni: [
+  ["Deal with any conditions first", "Some conditions must be approved by the council before any work starts, such as samples of materials. Starting without them can make the permission invalid. These are marked \"before work starts\" in the conditions list."],
+  ["Building Control is a separate approval", "Planning permission covers how the extension looks and its effect on neighbours. Building Regulations cover structure, fire safety, insulation and drainage. Before work starts you need Building Control approval from the council, normally a Full Plans application with construction drawings and an engineer's calculations. This isn't part of the planning drawings."],
+  ["A structural engineer", "Most extensions need an engineer to design beams, foundations and any walls being removed. Their calculations go with the Building Control application."],
+  ["Choosing a builder", "Get at least three written quotes based on the same drawings. Check they have public liability insurance and references from recent similar jobs. Agree a written contract with a price, a programme and stage payments. Avoid paying large sums upfront."],
+  ["Health and safety (CDM)", "Under the Construction (Design and Management) Regulations (Northern Ireland) 2016, a homeowner's legal duties pass to the builder. Where more than one contractor is involved, a principal contractor and principal designer must be appointed. Ask your builder to confirm how they will manage this."],
+  ["Tell your insurer and lender", "Let your home insurer know before work starts. Some mortgage lenders also want to be told about building work."],
+  ["Keep your paperwork", "Keep the decision notice, approved drawings and Building Control completion certificate somewhere safe. A buyer's solicitor will ask for them when you sell."],
+  ["How long the permission lasts", "Work usually has to start within five years of the decision date. Check the decision notice for the exact condition."]
+ ],
+ roi: [
+  ["Deal with any conditions first", "Some conditions must be agreed with the council before work starts. Starting without them can put you in breach of the permission. These are marked \"before work starts\" in the conditions list."],
+  ["Development contributions", "If a condition asks for a financial contribution, it usually has to be paid before work starts. The amount is set out in the conditions."],
+  ["Building Control: Commencement Notice", "A Commencement Notice must normally be lodged with the Building Control Authority through the online BCMS system between 14 and 28 days before work starts. New houses need further statutory documents and certificates, so check what applies to your project before you begin."],
+  ["A structural engineer", "Most projects need an engineer to design beams, foundations and any walls being removed."],
+  ["Choosing a builder", "Get at least three written quotes based on the same drawings. Check their insurance, references and tax clearance. Agree a written contract with a price, a programme and stage payments. Avoid paying large sums upfront."],
+  ["Health and safety", "Where more than one contractor is involved, health and safety law requires project supervisors to be appointed for the design and construction stages. Ask your builder how they will manage this."],
+  ["Tell your insurer and lender", "Let your home insurer know before work starts. Some mortgage lenders also want to be told about building work."],
+  ["Keep your paperwork", "Keep the grant of permission, the approved drawings and Building Control documents somewhere safe. A buyer's solicitor will ask for them when you sell."],
+  ["How long the permission lasts", "A permission normally lasts five years from the date of the grant. Check the grant for the exact wording."]
+ ]
+};
+
+function fill(){
+  document.querySelectorAll("[data-k]").forEach(e=>e.value=H[e.dataset.k]||(e.dataset.k==="sys"?"ni":""));
+  drawDrs(); drawCds();
+}
+function drawDrs(){ $("drs").innerHTML = H.drs.map((d,i)=>`<div class="dr"><input value="${esc(d.n)}" data-d="${i}" data-f="n"><input value="${esc(d.t)}" data-d="${i}" data-f="t"><input value="${esc(d.s)}" data-d="${i}" data-f="s"><input value="${esc(d.r)}" data-d="${i}" data-f="r"><button type="button" class="x" data-ddel="${i}" aria-label="Remove">×</button></div>`).join(""); }
+function drawCds(){ $("cds").innerHTML = H.cds.length ? H.cds.map((c,i)=>`<div class="cd"><input type="text" value="${esc(c.t)}" data-c="${i}" placeholder="Condition wording or summary"><button type="button" class="x" data-cdel="${i}" aria-label="Remove">×</button><label><input type="checkbox" data-cb="${i}" ${c.before?"checked":""}> Must be dealt with before work starts</label></div>`).join("") : '<p class="sub">No conditions added.</p>'; }
+
+function drawPick(){
+  const jobs = Object.values(getJSON("sdp-jobs",{})).sort((a,b)=>(b.updated||"").localeCompare(a.updated||""));
+  $("pick").innerHTML = `<option value="">Choose a planning job…</option>` + jobs.map(j=>`<option value="${j.id}">${esc(j.client||"No name")} – ${esc(j.site||"")}</option>`).join("");
+}
+
+function render(){
+  const s = H;
+  const expiry = s.d_decision ? fmtDate(new Date(new Date(s.d_decision+"T12:00").setFullYear(new Date(s.d_decision+"T12:00").getFullYear()+5)).toISOString().slice(0,10)) : "";
+  const drs = s.drs.filter(d=>d.t);
+  const cds = s.cds.filter(c=>c.t);
+  const me = getJSON("sdi-me",{});
+  $("sheet").innerHTML = `
+  <div class="qhead"><img src="img/logo-stacked-lime.svg" alt="Studio Dúchas"><div class="meta"><b>Project handover</b>${fmtDate(s.date)}${s.ref?"<br>Planning ref "+esc(s.ref):""}</div></div>
+  <div class="to"><div><div class="k">Prepared for</div>${esc(s.client)||'<span class="empty">Client name</span>'}</div><div><div class="k">Project</div>${esc(s.desc)||'<span class="empty">Project</span>'}${s.site?"<br>"+esc(s.site):""}</div></div>
+  ${s.client?`<p class="note">Dear ${esc(s.client)},</p>`:""}
+  <p class="note">${s.note?esc(s.note):"Thank you for choosing Studio Dúchas. This pack brings together everything from the design and planning stage, and explains what comes next."}</p>
+  <h2>Summary</h2>
+  <table class="sum">
+    ${s.council?`<tr><td>Council</td><td>${esc(s.council)}</td></tr>`:""}
+    ${s.ref?`<tr><td>Planning reference</td><td>${esc(s.ref)}</td></tr>`:""}
+    ${s.outcome?`<tr><td>Decision</td><td>${esc(s.outcome)}</td></tr>`:""}
+    ${s.d_decision?`<tr><td>Decision date</td><td>${fmtDate(s.d_decision)}</td></tr><tr><td>Permission usually lasts until</td><td>${expiry} (check the decision notice)</td></tr>`:""}
+    ${cds.length?`<tr><td>Conditions</td><td>${cds.length}, of which ${cds.filter(c=>c.before).length} must be dealt with before work starts</td></tr>`:""}
+  </table>
+  ${drs.length?`<h2>Drawing register</h2><p class="small">These drawings are attached as separate PDFs. Always build from the latest revision.</p>
+  <table><tr><th>No.</th><th>Title</th><th class="a">Scale</th><th class="a">Rev</th></tr>${drs.map(d=>`<tr><td>${esc(d.n)}</td><td>${esc(d.t)}</td><td class="a">${esc(d.s)}</td><td class="a">${esc(d.r)}</td></tr>`).join("")}</table>`:""}
+  ${cds.length?`<h2>Planning conditions</h2><p class="small">A summary only. The decision notice is the official wording.</p>
+  <table>${cds.map((c,i)=>`<tr><td style="width:28px">${i+1}</td><td>${esc(c.t)}${c.before?'<span class="flag">Before work starts</span>':""}</td></tr>`).join("")}</table>`:""}
+
+  <div class="pb"></div>
+  <h2>What happens next</h2>
+  <div class="guide">${GUIDE[s.sys||"ni"].map(([h,p])=>`<h3>${h}</h3><p>${p}</p>`).join("")}</div>
+  <p class="small">This is general guidance, not legal advice. Every project is different, so ask if you're unsure about anything.</p>
+
+  <div class="pb"></div>
+  <h2>Thank you</h2>
+  <p class="note">If you've enjoyed working with Studio Dúchas, a short review would mean a great deal to a small studio.${s.review?` You can leave one here: <a href="${esc(s.review)}">${esc(s.review)}</a>`:" Just reply to my email with a few lines."}</p>
+  <p class="note">I'd also love to photograph the finished project. Please tick what you're happy with and return this page, or reply to my email.</p>
+  <div class="box">
+    <p style="margin:4px 0"><span class="tick"></span>You may photograph the finished project, at a time that suits us.</p>
+    <p style="margin:8px 0"><span class="tick"></span>You may use the photos and drawings on the Studio Dúchas website and social media.</p>
+    <p style="margin:8px 0"><span class="tick"></span>You may use our first names and a short quote from us.</p>
+    <p style="margin:8px 0 4px" class="small">Your address, house number and surname are never shown. You can withdraw this permission for future use at any time.</p>
+    <div class="sig"><div><div class="line"></div>Name(s)</div><div><div class="line"></div>Date</div></div>
+  </div>
+  <p class="sign">With thanks,<br><span style="font-family:Fraunces,serif;font-size:20px">Studio Dúchas</span><br><span class="small">Architectural design · ${esc(me.me_email||"hello@studioduchas.com")} · studioduchas.com</span></p>
+  <div class="foot"><span>Studio Dúchas · project handover</span><span>${esc(s.ref||"")}</span></div>`;
+  LS.setItem("sdh-current", JSON.stringify(H));
+}
+
+function emailText(){
+  render();
+  const first = (H.client||"").split(/ and | & |,/)[0].trim().split(" ")[0] || "there";
+  $("emSubj").value = `Your project handover pack from Studio Dúchas${H.desc?" – "+H.desc:""}`;
+  $("emBody").value =
+`Hi ${first},
+
+${H.outcome && /Approved/.test(H.outcome)?"Congratulations again on your planning approval. ":""}I've attached your handover pack, along with the approved drawings as separate PDFs.
+
+The pack includes the drawing register, a summary of the planning conditions (${H.cds.filter(c=>c.before&&c.t).length} need to be dealt with before work starts), and a short guide to what happens next, including Building Control and choosing a builder.
+
+If you have a moment, I'd really appreciate a short review${H.review?` here: ${H.review}`:", even just a few lines in reply to this email"}. There's also a page in the pack asking whether I can photograph the finished project. There's no pressure at all.
+
+Thank you for choosing Studio Dúchas. Good luck with the build, and do get in touch if anything comes up.
+
+Kind regards,
+Studio Dúchas`;
+  $("mailto").href = `mailto:${encodeURIComponent(H.email||"")}?subject=${encodeURIComponent($("emSubj").value)}&body=${encodeURIComponent($("emBody").value)}`;
+  emailBox.classList.add("on");
+}
+
+$("f").addEventListener("input", e=>{
+  const t=e.target;
+  if (t.dataset.k) H[t.dataset.k]=t.value;
+  else if (t.dataset.d!==undefined) H.drs[t.dataset.d][t.dataset.f]=t.value;
+  else if (t.dataset.c!==undefined) H.cds[t.dataset.c].t=t.value;
+  else if (t.dataset.cb!==undefined) H.cds[t.dataset.cb].before=t.checked;
+  render();
+});
+$("f").addEventListener("click", e=>{
+  const t=e.target;
+  if (t.dataset.ddel!==undefined){ H.drs.splice(+t.dataset.ddel,1); drawDrs(); render(); }
+  if (t.dataset.cdel!==undefined){ H.cds.splice(+t.dataset.cdel,1); drawCds(); render(); }
+});
+$("pick").onchange = ()=>{
+  const j = getJSON("sdp-jobs",{})[$("pick").value]; if(!j) return;
+  const p = getJSON("sdt-projects",[]).find(x=>x.id===j.projectId) || {};
+  Object.assign(H, {client:j.client||"", site:j.site||"", desc:j.desc||p.project||"", sys:j.sys||"ni", council:j.council||"", ref:j.ref||"", outcome:j.outcome||"", d_decision:j.d_decision||"", email:p.email||H.email||""});
+  if ((j.conds||[]).length) H.cds = j.conds.filter(c=>c.t).map(c=>({t:c.t, before:/before|prior to|commence/i.test(c.t)}));
+  fill(); render();
+};
+$("addDr").onclick=()=>{ H.drs.push({n:String(H.drs.length+1).padStart(2,"0"),t:"",s:"",r:"A"}); drawDrs(); render(); };
+$("addCd").onclick=()=>{ H.cds.push({t:"",before:false}); drawCds(); render(); };
+$("emailBtn").onclick=emailText;
+$("copyEm").onclick=()=>{ navigator.clipboard.writeText($("emBody").value); $("copyEm").textContent="Copied"; setTimeout(()=>$("copyEm").textContent="Copy message",1500); };
+$("newBtn").onclick=()=>{ const b=$("newBtn"); if(!b.dataset.arm){ b.dataset.arm=1; b.textContent="Tap again to start"; setTimeout(()=>{delete b.dataset.arm;b.textContent="New pack";},3000); return; } delete b.dataset.arm; b.textContent="New pack"; H=blank(); fill(); render(); };
+window.addEventListener("beforeprint", ()=>{ document.title=`Studio Duchas handover${H.client?" - "+H.client:""}`; });
+window.addEventListener("afterprint", ()=>{ document.title="Handover pack | Studio Dúchas"; });
+
+drawPick(); fill(); render();
+</script>
+</body>
+</html>
