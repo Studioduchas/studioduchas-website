@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#4F6B6E">
+<title>Mileage and expenses | Studio Dúchas</title>
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<style>
+/*STYLE*/
+body{background:var(--lime)}
+.wrapf{max-width:760px;margin:0 auto;padding:16px 14px 110px}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.hd h1{font-size:28px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--slate);border-radius:999px;overflow:hidden;margin:12px 0}
+.tabs button{border:0;background:#fff;font:inherit;font-size:14px;padding:9px 4px;color:var(--slate);cursor:pointer}
+.tabs button.on{background:var(--slate);color:var(--lime)}
+.card2{background:#fff;border:1px solid var(--line);border-radius:10px;margin:12px 0;padding:14px}
+.card2 h2{font-size:20px;margin-bottom:6px}
+select.s{width:100%;font:inherit;padding:8px;border:1px solid var(--stone);border-radius:6px;background:#fff}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.li{display:grid;grid-template-columns:1fr auto 26px;gap:2px 10px;padding:9px 0;border-bottom:1px solid #f0ece4;font-size:14px;align-items:start}
+.li .d{font-size:12.5px;color:#6b665d}
+.li b{white-space:nowrap}
+.li img{width:44px;height:44px;object-fit:cover;border-radius:4px;cursor:pointer}
+.tsum{display:flex;justify-content:space-between;font-weight:700;padding:10px 0 2px;font-size:15px}
+.big{font-family:Fraunces,serif;font-size:34px}
+.months .m{display:grid;grid-template-columns:1fr 150px;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid #f0ece4;font-size:14px}
+.chk2{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:8px}
+.chk2 input{width:20px;height:20px;accent-color:var(--slate)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center;flex-wrap:wrap;z-index:5}
+.pane{display:none}.pane.on{display:block}
+#viewer{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:9;align-items:center;justify-content:center;padding:20px}
+#viewer.on{display:flex}#viewer img{max-width:100%;max-height:100%}
+@media print{
+ @page{size:A4;margin:14mm}
+ body{background:#fff}.bar,.tabs,.noprint{display:none!important}
+ .pane{display:block!important}.card2{border:0;padding:0;margin:0 0 10px}.li{font-size:12px;padding:4px 0}.li img{display:none}
+ .printhead{display:flex!important}.x{display:none}
+}
+.printhead{display:none;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--slate);padding-bottom:10px;margin-bottom:10px}
+.printhead img{width:110px;background:var(--slate);padding:10px 12px;border-radius:4px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+</style>
+</head>
+<body>
+<div class="wrapf">
+  <div class="printhead"><img src="img/logo-stacked-lime.svg" alt="Studio Dúchas"><div style="text-align:right"><b style="font-family:Fraunces,serif;font-weight:400;font-size:24px">Mileage and expenses</b><br><span class="small" id="phSub"></span></div></div>
+  <div class="hd noprint"><h1>Mileage and expenses</h1>
+    <select class="s" id="ty" style="width:auto"></select></div>
+  <p class="sub noprint">Private page. Saved on this device. Totals follow the UK tax year, 6 April to 5 April.</p>
+  <div class="tabs noprint" id="tabs"><button data-p="trips" class="on">Trips</button><button data-p="exp">Expenses</button><button data-p="home">Home office</button><button data-p="sum">Summary</button></div>
+
+  <div class="pane on" id="p_trips">
+    <div class="card2 noprint"><h2>Log a trip</h2>
+      <div class="row2"><div><label class="f">Date</label><input type="date" id="t_date"></div><div><label class="f">Project (optional)</label><select class="s" id="t_proj"></select></div></div>
+      <div class="row2"><div><label class="f">From</label><input type="text" id="t_from" placeholder="Home"></div><div><label class="f">To</label><input type="text" id="t_to" placeholder="Site address or supplier"></div></div>
+      <label class="f">Purpose</label><input type="text" id="t_purpose" placeholder="e.g. Site visit and measured survey">
+      <div class="row2"><div><label class="f">Miles one way</label><input type="number" id="t_miles" min="0" step="0.1" inputmode="decimal"></div><div><label class="chk2" style="margin-top:28px"><input type="checkbox" id="t_return" checked> Return trip</label></div></div>
+      <label class="chk2"><input type="checkbox" id="t_bill"> Rechargeable to the client (beyond 15 miles of Derry)</label>
+      <p class="sub" style="margin-top:6px">Don't log ordinary trips to your day job. Only business journeys for the studio count.</p>
+      <button type="button" class="btn small" id="t_add" style="margin-top:8px">Add trip</button>
+    </div>
+    <div class="card2"><h2>Trips this tax year</h2><div id="t_list"></div><div id="t_tot"></div></div>
+  </div>
+
+  <div class="pane" id="p_exp">
+    <div class="card2 noprint"><h2>Add an expense</h2>
+      <div class="row2"><div><label class="f">Date</label><input type="date" id="e_date"></div><div><label class="f">Amount (£)</label><input type="number" id="e_amt" min="0" step="0.01" inputmode="decimal"></div></div>
+      <label class="f">Supplier</label><input type="text" id="e_sup" placeholder="e.g. Autodesk, Staples, Hiscox">
+      <div class="row2"><div><label class="f">Category</label><select class="s" id="e_cat"></select></div><div><label class="f">Project (optional)</label><select class="s" id="e_proj"></select></div></div>
+      <label class="f">Note</label><input type="text" id="e_note">
+      <label class="btn ghost small" style="cursor:pointer;margin-top:10px">📷 Photo of receipt<input type="file" id="e_photo" accept="image/*" capture="environment" hidden></label>
+      <span class="sub" id="e_photoTxt"></span><br>
+      <button type="button" class="btn small" id="e_add" style="margin-top:10px">Add expense</button>
+    </div>
+    <div class="card2"><h2>Expenses this tax year</h2><div id="e_list"></div><div id="e_tot"></div></div>
+  </div>
+
+  <div class="pane" id="p_home">
+    <div class="card2"><h2>Working from home</h2>
+      <p class="sub">HMRC's flat rate, based on hours worked at home on the business each month.</p>
+      <div class="months" id="months"></div><div id="h_tot"></div>
+    </div>
+  </div>
+
+  <div class="pane" id="p_sum">
+    <div class="card2"><h2>Summary</h2><div id="sum"></div>
+      <p class="note2 small" style="margin-top:10px">Allowable expenses reduce your taxable profit. Keep receipts and this log for at least five years after the tax return's 31 January deadline. This is a record-keeping aid, not tax advice.</p>
+    </div>
+  </div>
+</div>
+<div class="bar">
+  <button type="button" class="btn small" id="csvBtn">Export spreadsheet</button>
+  <button type="button" class="btn ghost small" onclick="window.print()">Save as PDF</button>
+  <a class="btn ghost small" href="projects-tracker.html">Projects</a>
+</div>
+<div id="viewer" onclick="this.classList.remove('on')"><img id="viewImg" alt="Receipt"></div>
+
+<script>
+let LS; try { LS = window.localStorage; LS.getItem("x"); } catch(e) { LS = {getItem(){return null}, setItem(){}}; }
+const $ = id => document.getElementById(id);
+const esc = s => String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const gbp = n => "£" + (+n||0).toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtD = d => d ? new Date(d+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}) : "";
+const today = () => new Date().toISOString().slice(0,10);
+function getJSON(k, d){ try { return JSON.parse(LS.getItem(k)) ?? d; } catch(e){ return d; } }
+const CATS = ["Software and subscriptions","Computer equipment and IT","Phone and internet (business share)","Printing, postage and stationery","Insurance","Professional fees (accountant, legal, memberships)","Advertising and marketing","Training, books and CPD","Travel (parking, train, tolls)","Survey and drawing equipment","Website and domain","Bank charges","Other"];
+const HOME = [["",0,"Under 25 hours"],["10",10,"25 to 50 hours: £10"],["18",18,"51 to 100 hours: £18"],["26",26,"Over 100 hours: £26"]];
+
+// tax years
+const tyOf = d => { const x=new Date(d+"T12:00"); const y=x.getFullYear(); const start=new Date(y,3,6,0,0); return x>=start ? y : y-1; };
+const tyLabel = y => `${y}–${String((y+1)%100).padStart(2,"0")}`;
+let TY = tyOf(today());
+
+// IndexedDB
+const dbp = new Promise((res,rej)=>{ const r=indexedDB.open("sd-expenses",1); r.onupgradeneeded=()=>r.result.createObjectStore("items",{keyPath:"id"}); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); });
+const tx = async (mode, fn) => { const db=await dbp; return new Promise((res,rej)=>{ const t=db.transaction("items",mode); const req=fn(t.objectStore("items")); t.oncomplete=()=>res(req&&req.result); t.onerror=()=>rej(t.error); }); };
+const put = v => tx("readwrite", s=>s.put(v));
+const del = id => tx("readwrite", s=>s.delete(id));
+const getAll = () => tx("readonly", s=>s.getAll());
+let ITEMS = [], photo = "";
+
+function projOpts(){ const P=getJSON("sdt-projects",[]); return `<option value="">None</option>` + P.map(p=>`<option value="${esc(p.client+" – "+p.project)}">${esc(p.client)} – ${esc(p.project)}</option>`).join(""); }
+
+function mileage(trips){
+  // chronological across the tax year: first 10,000 miles at 45p, then 25p
+  let cum=0; return trips.sort((a,b)=>a.date.localeCompare(b.date)).map(t=>{ const m=+t.miles||0; const at45=Math.max(0,Math.min(m,10000-cum)); const at25=m-at45; cum+=m; return {...t, claim: at45*0.45 + at25*0.25}; });
+}
+function yearItems(){ return ITEMS.filter(i=>i.date && tyOf(i.date)===TY); }
+
+function render(){
+  const ys = new Set([tyOf(today()), ...ITEMS.filter(i=>i.date).map(i=>tyOf(i.date))]);
+  $("ty").innerHTML = [...ys].sort((a,b)=>b-a).map(y=>`<option value="${y}"${y===TY?" selected":""}>Tax year ${tyLabel(y)}</option>`).join("");
+  $("phSub").textContent = `Tax year ${tyLabel(TY)} (6 April ${TY} to 5 April ${TY+1})`;
+  const yi = yearItems();
+  const trips = mileage(yi.filter(i=>i.type==="trip"));
+  const exps = yi.filter(i=>i.type==="exp").sort((a,b)=>a.date.localeCompare(b.date));
+  const home = ITEMS.find(i=>i.type==="home" && i.ty===TY) || {id:"home-"+TY, type:"home", ty:TY, months:{}};
+  const miles = trips.reduce((a,t)=>a+(+t.miles||0),0), mclaim = trips.reduce((a,t)=>a+t.claim,0);
+  const rebill = trips.filter(t=>t.bill).reduce((a,t)=>a+(+t.miles||0),0);
+  $("t_list").innerHTML = trips.length ? trips.slice().reverse().map(t=>`<div class="li"><span>${esc(t.purpose||"Trip")}<br><span class="d">${fmtD(t.date)} · ${esc(t.from)} to ${esc(t.to)}${t.ret?" and back":""}${t.proj?" · "+esc(t.proj):""}${t.bill?" · rechargeable":""}</span></span><b>${(+t.miles).toFixed(1)} mi<br><span class="d">${gbp(t.claim)}</span></b><button type="button" class="x" data-del="${t.id}" aria-label="Delete">×</button></div>`).join("") : '<p class="sub">No trips logged yet.</p>';
+  $("t_tot").innerHTML = `<div class="tsum"><span>${miles.toFixed(1)} business miles</span><span>${gbp(mclaim)}</span></div>${miles>10000?'<p class="sub">Over 10,000 miles: later miles are at 25p.</p>':""}${rebill?`<p class="sub">${rebill.toFixed(1)} miles marked rechargeable to clients.</p>`:""}`;
+  $("e_list").innerHTML = exps.length ? exps.slice().reverse().map(e=>`<div class="li"><span>${e.photo?`<img src="${e.photo}" data-view="${e.id}" alt="Receipt" style="float:left;margin-right:10px">`:""}${esc(e.sup||"Expense")}<br><span class="d">${fmtD(e.date)} · ${esc(e.cat)}${e.proj?" · "+esc(e.proj):""}${e.note?" · "+esc(e.note):""}${e.photo?"":" · no receipt"}</span></span><b>${gbp(e.amt)}</b><button type="button" class="x" data-del="${e.id}" aria-label="Delete">×</button></div>`).join("") : '<p class="sub">No expenses yet.</p>';
+  const etot = exps.reduce((a,e)=>a+(+e.amt||0),0);
+  $("e_tot").innerHTML = `<div class="tsum"><span>Total</span><span>${gbp(etot)}</span></div>`;
+  const months = Array.from({length:12},(_,i)=>{ const d=new Date(TY,3+i,1); return {k:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`, label:d.toLocaleDateString("en-GB",{month:"long",year:"numeric"})}; });
+  $("months").innerHTML = months.map(m=>`<div class="m"><span>${m.label}</span><select class="s" data-month="${m.k}">${HOME.map(([v,,t])=>`<option value="${v}"${(home.months[m.k]||"")===v?" selected":""}>${t}</option>`).join("")}</select></div>`).join("");
+  const htot = Object.values(home.months).reduce((a,v)=>a+(+v||0),0);
+  $("h_tot").innerHTML = `<div class="tsum"><span>Total</span><span>${gbp(htot)}</span></div>`;
+  const byCat = CATS.map(c=>[c, exps.filter(e=>e.cat===c).reduce((a,e)=>a+(+e.amt||0),0)]).filter(x=>x[1]);
+  const grand = mclaim + etot + htot;
+  $("sum").innerHTML = `<p class="sub">Tax year ${tyLabel(TY)}</p><div class="big">${gbp(grand)}</div><p class="sub">Total allowable costs logged</p>
+   <table style="margin-top:10px"><tr><th>Item</th><th class="a">Amount</th></tr>
+   <tr><td>Car mileage: ${miles.toFixed(1)} miles at HMRC flat rate</td><td class="a">${gbp(mclaim)}</td></tr>
+   ${byCat.map(([c,v])=>`<tr><td>${c}</td><td class="a">${gbp(v)}</td></tr>`).join("")}
+   <tr><td>Working from home (flat rate)</td><td class="a">${gbp(htot)}</td></tr>
+   <tr class="tot"><td>Total</td><td class="a">${gbp(grand)}</td></tr></table>
+   ${exps.filter(e=>!e.photo).length?`<p class="sub" style="margin-top:8px">${exps.filter(e=>!e.photo).length} expense(s) have no receipt photo.</p>`:""}`;
+}
+
+async function load(){ ITEMS = await getAll(); render(); }
+function resetTrip(){ $("t_date").value=today(); ["t_to","t_purpose","t_miles"].forEach(k=>$(k).value=""); $("t_bill").checked=false; }
+function resetExp(){ $("e_date").value=today(); ["e_amt","e_sup","e_note"].forEach(k=>$(k).value=""); photo=""; $("e_photoTxt").textContent=""; }
+
+$("t_add").onclick = async ()=>{
+  const one=parseFloat($("t_miles").value); if(!$("t_date").value || !one) { $("t_miles").focus(); return; }
+  const ret=$("t_return").checked;
+  await put({id:"t"+Date.now().toString(36), type:"trip", date:$("t_date").value, from:$("t_from").value||"Home", to:$("t_to").value, purpose:$("t_purpose").value, proj:$("t_proj").value, ret, miles:+(ret?one*2:one).toFixed(1), bill:$("t_bill").checked});
+  LS.setItem("sde-from", $("t_from").value); resetTrip(); load();
+};
+$("e_add").onclick = async ()=>{
+  const amt=parseFloat($("e_amt").value); if(!$("e_date").value || !amt){ $("e_amt").focus(); return; }
+  await put({id:"e"+Date.now().toString(36), type:"exp", date:$("e_date").value, amt:+amt.toFixed(2), sup:$("e_sup").value, cat:$("e_cat").value, proj:$("e_proj").value, note:$("e_note").value, photo});
+  resetExp(); load();
+};
+$("e_photo").onchange = async e=>{
+  const f=e.target.files[0]; e.target.value=""; if(!f) return;
+  const img = await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=URL.createObjectURL(f); });
+  const s=Math.min(1,1600/Math.max(img.width,img.height)); const c=document.createElement("canvas"); c.width=Math.round(img.width*s); c.height=Math.round(img.height*s);
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height); photo=c.toDataURL("image/jpeg",0.75); $("e_photoTxt").textContent=" Receipt added";
+};
+document.addEventListener("click", async e=>{
+  const t=e.target;
+  if (t.dataset.p){ document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b===t)); document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("on",p.id==="p_"+t.dataset.p)); }
+  if (t.dataset.del){ if(!t.dataset.arm){ t.dataset.arm=1; t.textContent="?"; setTimeout(()=>{ delete t.dataset.arm; t.textContent="×"; },2500); return; } await del(t.dataset.del); load(); }
+  if (t.dataset.view){ $("viewImg").src = ITEMS.find(i=>i.id===t.dataset.view).photo; $("viewer").classList.add("on"); }
+});
+document.addEventListener("change", async e=>{
+  if (e.target.id==="ty"){ TY=+e.target.value; render(); }
+  if (e.target.dataset.month){ const home = ITEMS.find(i=>i.type==="home" && i.ty===TY) || {id:"home-"+TY, type:"home", ty:TY, months:{}}; home.months[e.target.dataset.month]=e.target.value; await put(home); load(); }
+});
+$("csvBtn").onclick = ()=>{
+  const yi=yearItems(); const trips=mileage(yi.filter(i=>i.type==="trip")); const exps=yi.filter(i=>i.type==="exp");
+  const q = v => `"${String(v??"").replace(/"/g,'""')}"`;
+  const rows=[["Type","Date","Description","Category","Project","Miles","Amount (£)","Receipt"]];
+  trips.forEach(t=>rows.push(["Mileage",t.date,`${t.purpose} (${t.from} to ${t.to}${t.ret?" and back":""})`,"Car mileage (HMRC flat rate)",t.proj,t.miles,t.claim.toFixed(2),""]));
+  exps.forEach(x=>rows.push(["Expense",x.date,`${x.sup}${x.note?" – "+x.note:""}`,x.cat,x.proj,"",(+x.amt).toFixed(2),x.photo?"Yes":"No"]));
+  const home=ITEMS.find(i=>i.type==="home"&&i.ty===TY); if(home) Object.entries(home.months).filter(([,v])=>+v).forEach(([m,v])=>rows.push(["Home office",m+"-01","Working from home flat rate","Use of home","", "",(+v).toFixed(2),""]));
+  const csv = rows.map(r=>r.map(q).join(",")).join("\r\n");
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"})); a.download=`studio-duchas-expenses-${tyLabel(TY)}.csv`; a.click();
+};
+window.addEventListener("beforeprint", ()=>{ document.title=`Studio Duchas expenses ${tyLabel(TY)}`; });
+window.addEventListener("afterprint", ()=>{ document.title="Mileage and expenses | Studio Dúchas"; });
+
+$("e_cat").innerHTML = CATS.map(c=>`<option>${c}</option>`).join("");
+$("t_proj").innerHTML = $("e_proj").innerHTML = projOpts();
+$("t_from").value = LS.getItem("sde-from") || "Home";
+resetTrip(); resetExp(); load();
+</script>
+</body>
+</html>
