@@ -82,12 +82,22 @@ ul.ni{margin:4px 0;padding-left:18px;font-size:13px;color:#4a4740}
  .qhead img{-webkit-print-color-adjust:exact;print-color-adjust:exact}
  tr{break-inside:avoid}
 }
+.qsaved{font-size:13px;max-height:240px;overflow:auto}
+.qsaved div{display:flex;gap:6px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
+.qsaved span{flex:1;min-width:0}
+.qsaved .st{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;padding:1px 5px;border-radius:3px;background:#eee;color:#4a4740;margin-left:4px}
+.qsaved .st.is{background:#dbe8df;color:#2f5a3b}
+.qsaved .cur{background:#fff}
+#issued{font-size:13px;margin:0 0 8px}
+.locked-note{background:#dbe8df;color:#2f5a3b;border-radius:6px;padding:8px 10px;font-size:13px;margin:0 0 10px}
+#f.locked fieldset:not(.keep){opacity:.6}
 </style>
 </head>
 <body>
 <div class="app">
 <form class="panel" id="f" onsubmit="return false">
   <h1>Quote builder</h1>
+  <div id="lockNote"></div>
   <p class="sub">Private page. Not linked from the site. Saved on this device and in your studio cloud as you go.</p>
 
   <fieldset><legend>Client</legend>
@@ -126,8 +136,15 @@ ul.ni{margin:4px 0;padding-left:18px;font-size:13px;color:#4a4740}
     <div class="row2"><div><label class="f">Upfront %</label><input type="number" id="upfront" min="0" max="100" value="50"></div><div><label class="f">Valid for (days)</label><input type="number" id="valid" min="1" value="30"></div></div>
   </fieldset>
 
+  <fieldset class="keep"><legend>Saved quotes</legend>
+    <p class="sub" style="margin-top:0">Drafts are saved as you work and can be edited any time. Once issued, a quote is locked; use Copy to make a revised version.</p>
+    <div class="qsaved" id="qsaved"></div>
+  </fieldset>
+
   <div class="actions">
-    <button type="button" class="btn" onclick="window.print()">Save as PDF</button>
+    <p id="issued"></p>
+    <button type="button" class="btn" id="issueBtn">Issue quote</button>
+    <button type="button" class="btn ghost" onclick="window.print()">Save as PDF</button>
     <button type="button" class="btn ghost" id="emailBtn">Email text</button>
     <button type="button" class="btn ghost" id="reset">New quote</button>
     <a class="btn ghost" href="invoice-builder.html">Invoices</a>
@@ -191,9 +208,9 @@ function adhocRow(a, i){
 }
 function drawAdhoc(){ $("adhocs").innerHTML = adhoc.map(adhocRow).join(""); }
 
-let pid = null, fromMsg = "";
+let pid = null, fromMsg = "", issued = "";
 function state(){
-  const st = {tier, adhoc, sel:{}, stg:{}, q:{}, pid, fromMsg};
+  const st = {tier, adhoc, sel:{}, stg:{}, q:{}, pid, fromMsg, issued};
   ["client","email","addr","project","site","date","ref","note","hours","miles","upfront","valid"].forEach(k=>st[k]=$(k).value);
   st.consultCredit = $("consultCredit").checked; st.offFull = $("offFull").checked; st.offCash = $("offCash").checked;
   document.querySelectorAll("[data-s]").forEach(c=>st.sel[c.dataset.s]=c.checked);
@@ -202,7 +219,7 @@ function state(){
   return st;
 }
 function load(st){
-  tier = st.tier||"f"; adhoc = st.adhoc||[]; pid = st.pid||null; fromMsg = st.fromMsg||"";
+  tier = st.tier||"f"; adhoc = st.adhoc||[]; pid = st.pid||null; fromMsg = st.fromMsg||""; issued = st.issued||"";
   ["client","email","addr","project","site","date","ref","note","hours","miles","upfront","valid"].forEach(k=>{ if(st[k]!==undefined) $(k).value=st[k]; });
   $("consultCredit").checked = !!st.consultCredit; $("offFull").checked = !!st.offFull; $("offCash").checked = !!st.offCash;
   document.querySelectorAll("[data-s]").forEach(c=>c.checked=!!(st.sel||{})[c.dataset.s]);
@@ -212,7 +229,7 @@ function load(st){
 }
 function nextRef(){ const y=new Date().getFullYear(); const n=+(LS.getItem("sdq-n-"+y)||0)+1; return `SD-${y}-${String(n).padStart(3,"0")}`; }
 function fresh(){
-  pid = null; fromMsg = "";
+  pid = null; fromMsg = ""; issued = "";
   load({tier:"f", adhoc:[], date:new Date().toISOString().slice(0,10), ref:nextRef(), hours:0, miles:0, upfront:50, valid:30});
   ["client","email","addr","project","site","note"].forEach(k=>$(k).value="");
 }
@@ -291,6 +308,7 @@ function render(){
   <div class="foot"><span>Studio Dúchas · Northern Ireland</span><span>Quote ${esc(st.ref)}</span></div>`;
 
   linkBack(st, total);
+  keepQuote(st, total);
   LS.setItem("sdq-current", JSON.stringify(st));
   LS.setItem("sdq-summary", JSON.stringify({ref:st.ref, client:st.client, email:st.email, addr:st.addr, project:st.project, site:st.site, upfront:+st.upfront||50, offFull:st.offFull, offCash:st.offCash, total, lines:lines.map(l=>({name:l.name, amt:l.amt})), disc:calc().disc}));
   return {st,total,until,lines};
@@ -331,10 +349,12 @@ studioduchas.com`;
 
 // events
 $("f").addEventListener("input", e=>{
+  if (issued && !e.target.closest(".keep")) return;
   const a=e.target.dataset.ad; if(a!==undefined){ adhoc[a][e.target.dataset.k]=e.target.value; }
   render();
 });
 $("f").addEventListener("click", e=>{
+  if (issued && e.target.dataset.t) return;
   if (e.target.dataset.t){ tier=e.target.dataset.t; render(); }
   if (e.target.dataset.del!==undefined){ adhoc.splice(+e.target.dataset.del,1); drawAdhoc(); render(); }
 });
@@ -346,6 +366,50 @@ $("reset").onclick=()=>{ if(!confirmNew()) return; const y=new Date().getFullYea
 function confirmNew(){ $("reset").textContent = $("reset").dataset.arm ? "New quote" : "Tap again to clear"; if($("reset").dataset.arm){ delete $("reset").dataset.arm; return true;} $("reset").dataset.arm=1; setTimeout(()=>{delete $("reset").dataset.arm;$("reset").textContent="New quote";},3000); return false; }
 window.addEventListener("beforeprint", ()=>{ document.title = `Studio Duchas quote ${$("ref").value}${$("client").value?" - "+$("client").value:""}`; });
 window.addEventListener("afterprint", ()=>{ document.title = "Quote builder | Studio Dúchas"; });
+
+/* ---------- saved quotes ---------- */
+const getAll = () => { try { return JSON.parse(LS.getItem("sdq-all")) || {}; } catch(e) { return {}; } };
+const fmtD = d => d ? new Date(d+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}) : "";
+let lastKept = "";
+function keepQuote(st, total){
+  if (!st.ref || !(st.client || total)) { drawSaved(); return; }
+  const all = getAll(), rec = {state: st, ref: st.ref, client: st.client, project: st.project, total: Math.round(total*100)/100, issued: st.issued||"", pid: st.pid||null};
+  const sig = JSON.stringify(rec);
+  if (sig !== lastKept) { lastKept = sig; all[st.ref] = {...rec, updated: new Date().toISOString()}; LS.setItem("sdq-all", JSON.stringify(all)); }
+  drawSaved();
+}
+function drawSaved(){
+  const cur = $("ref").value, all = Object.values(getAll()).sort((a,b)=>a.ref<b.ref?1:-1);
+  $("issued").innerHTML = issued ? `Issued on ${fmtD(issued)}.` : "";
+  $("issueBtn").textContent = issued ? "Issued ✓" : "Issue quote";
+  applyLock();
+  $("qsaved").innerHTML = all.length ? all.map(x=>`<div class="${x.ref===cur?"cur":""}"><span><b>${esc(x.ref)}</b> ${esc(x.client||"No name")}${x.project?" · "+esc(x.project):""} · ${gbp(x.total)}<span class="st ${x.issued?"is":""}">${x.issued?"Issued "+fmtD(x.issued):"Draft"}</span></span>${x.ref===cur?'<i class="sub">open</i>':`<button type="button" class="btn ghost small" data-qopen="${esc(x.ref)}">Open</button>`}<button type="button" class="btn ghost small" data-qcopy="${esc(x.ref)}">Copy</button></div>`).join("") : `<p class="sub">Quotes appear here once they have a client name.</p>`;
+}
+function applyLock(){
+  const on = !!issued;
+  $("f").classList.toggle("locked", on);
+  $("f").querySelectorAll("fieldset:not(.keep) input, fieldset:not(.keep) textarea, fieldset:not(.keep) select, fieldset:not(.keep) button").forEach(el=>el.disabled=on);
+  $("issueBtn").disabled = on;
+  $("lockNote").innerHTML = on ? `<p class="locked-note"><b>Issued on ${fmtD(issued)}. This quote is locked.</b> You can still save the PDF or email it. To change anything, tap <b>Copy</b> in Saved quotes to make a revised version with a new reference.</p>` : "";
+}
+function bumpRef(){ const y=new Date().getFullYear(); const r=$("ref").value.match(/SD-\d{4}-(\d+)/); if(r) LS.setItem("sdq-n-"+y, Math.max(+r[1], +(LS.getItem("sdq-n-"+y)||0))); }
+$("qsaved").addEventListener("click", e=>{
+  const o = e.target.dataset.qopen, c = e.target.dataset.qcopy;
+  if (o) { const x = getAll()[o]; if (x) { bumpRef(); load(x.state); render(); window.scrollTo(0,0); } }
+  if (c) { const x = getAll()[c]; if (x) { bumpRef(); const st = JSON.parse(JSON.stringify(x.state)); st.ref = nextRef(); st.date = new Date().toISOString().slice(0,10); st.issued = ""; st.pid = null; st.fromMsg = ""; load(st); render(); window.scrollTo(0,0); } }
+});
+$("issueBtn").onclick = ()=>{
+  if (issued) return;
+  const b = $("issueBtn");
+  if (!b.dataset.arm) { b.dataset.arm = 1; b.textContent = "Tap again to issue and lock"; setTimeout(()=>{ delete b.dataset.arm; if(!issued) b.textContent = "Issue quote"; }, 3000); return; }
+  delete b.dataset.arm;
+  if (!$("client").value.trim()) { $("issueBtn").textContent = "Add the client's name first"; setTimeout(drawSaved, 2000); return; }
+  issued = new Date().toISOString().slice(0,10); bumpRef();
+  const {st} = render();
+  if (st.pid) { try { const P = JSON.parse(LS.getItem("sdt-projects"))||[]; const p = P.find(x=>x.id===st.pid);
+    if (p) { p.issued = issued; if (!p.stage || p.stage==="Enquiry") p.stage = "Quoted"; p.next = "Follow up on quote"; p.nextDate = new Date(Date.now()+7*864e5).toISOString().slice(0,10); p.updated = new Date().toISOString(); LS.setItem("sdt-projects", JSON.stringify(P)); } } catch(e){} }
+  $("issued").innerHTML = `Issued on ${fmtD(issued)}. Now save the PDF and email it.`;
+};
 
 /* ---------- link to a project card in the tracker (and its website enquiry) ---------- */
 const INTEREST = {"Planning drawings: new home":"newhome","Planning drawings: extension or alteration":"ext1","Certificate of Lawfulness":"clopud","Concept design":"concept","Architectural visuals":"vconcept","Design consultation":"consult"};
