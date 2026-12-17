@@ -19,7 +19,7 @@ const JP = (() => {
     out.forEach(j => j.qs.sort((a,b) => (b.ref > a.ref ? 1 : -1)));
     return out;
   }
-  const best = qs => qs.find(q => q.issued) || qs[0] || null;
+  const best = qs => qs.find(q => q.accepted) || qs.find(q => q.issued && !q.replacedBy) || qs.find(q => !q.replacedBy) || qs[0] || null;
   function mount(box, opts){
     box.innerHTML = `<label class="f">Project</label><select id="jpJob" style="width:100%;font:inherit;padding:7px 9px;border:1px solid var(--stone);border-radius:6px;background:#fff"></select>
       <div id="jpVerWrap" style="display:none;margin-top:8px"><label class="f">Quote version</label><select id="jpVer" style="width:100%;font:inherit;padding:7px 9px;border:1px solid var(--stone);border-radius:6px;background:#fff"></select></div>
@@ -31,7 +31,7 @@ const JP = (() => {
     function drawVers(pickRef){
       const j = J.find(j => j.key === sj.value);
       if (!j) { wrap.style.display = "none"; info.innerHTML = J.length ? "" : "No projects or saved quotes in this browser yet. Make a quote first."; return null; }
-      sv.innerHTML = j.qs.map(q => `<option value="${e(q.ref)}">${e(q.ref)} · ${q.issued ? "Issued "+fd(q.issued) : "Draft"}</option>`).join("");
+      sv.innerHTML = j.qs.map(q => `<option value="${e(q.ref)}">${e(q.ref)} · ${q.accepted ? "Accepted "+fd(q.accepted) : q.replacedBy ? "Replaced" : q.issued ? "Issued "+fd(q.issued) : "Draft"}</option>`).join("");
       wrap.style.display = j.qs.length > 1 ? "" : "none";
       const q = j.qs.find(q => q.ref === pickRef) || best(j.qs);
       if (q) sv.value = q.ref;
@@ -43,7 +43,8 @@ const JP = (() => {
       if (!q) { info.innerHTML = `This project has no quote yet. <a href="projects-tracker.html">Open the tracker</a> and tap Create quote.`; return; }
       const s = sumOf(q);
       if (!s) { info.innerHTML = `Quote ${e(q.ref)} was saved before this picker existed. Open it once in the <a href="quote-builder.html">quote builder</a>, then come back.`; return; }
-      info.innerHTML = q.issued ? `Using quote <b>${e(q.ref)}</b>, issued ${fd(q.issued)}.` :
+      info.innerHTML = q.accepted ? `Using quote <b>${e(q.ref)}</b>, accepted ${fd(q.accepted)}.` : q.replacedBy ?
+        `<span style="color:#8a3b12"><b>${e(q.ref)} was replaced by ${e(q.replacedBy)}</b>, which the client accepted. Switch to that version unless you're sure.</span>` : q.issued ? `Using quote <b>${e(q.ref)}</b>, issued ${fd(q.issued)}.` :
         `<span style="color:#8a3b12"><b>${e(q.ref)} is a draft and hasn't been issued yet.</b> The fee may still change. Issue it in the quote builder first if you can.</span>`;
     }
     function pick(){

@@ -70,6 +70,8 @@ details.me summary{cursor:pointer;font-weight:600;color:var(--slate)}
   <div class="actions">
     <button type="button" class="btn" onclick="window.print()">Save as PDF</button>
     <button type="button" class="btn ghost" id="emailBtn">Email text</button>
+    <button type="button" class="btn" id="signedBtn">Mark signed</button>
+    <p class="sub" id="signedInfo" style="flex-basis:100%;margin:4px 0 0"></p>
     <a class="btn ghost" href="quote-builder.html">Quotes</a>
     <a class="btn ghost" href="invoice-builder.html">Invoices</a>
     <a class="btn ghost" href="projects-tracker.html">Projects</a>
@@ -80,7 +82,10 @@ details.me summary{cursor:pointer;font-weight:600;color:var(--slate)}
 
 <div id="emailBox"><div class="card">
   <h2 style="font-size:22px;margin-bottom:8px">Email to the client</h2>
-  <p class="sub">Copy this into your email and attach the PDF.</p>
+  <div class="toggle" id="emKind"><button type="button" data-k="acc">Thanks for accepting</button><button type="button" data-k="sig">Thanks for signing</button></div>
+  <p class="sub" id="emHint" style="margin-top:8px">Copy this into your email and attach the PDF.</p>
+  <label class="f">Your own line (optional)</label><input type="text" id="emNote" placeholder="e.g. It was lovely to meet you both at the house on Tuesday." oninput="emailText()">
+  <div id="surveyWrap"><label class="f">Suggest a survey date (optional)</label><input type="date" id="emSurvey" oninput="emailText()"></div>
   <label class="f">Sign off as</label><input type="text" id="emFirst" placeholder="Your first name" oninput="setFN(this.value); emailText()">
   <label class="f">Subject</label><input type="text" id="emSubj">
   <label class="f">Message</label><textarea id="emBody"></textarea>
@@ -106,12 +111,12 @@ const fmtDate = d => d ? new Date(d+"T12:00").toLocaleDateString("en-GB",{day:"n
 function getJSON(k, d){ try { return JSON.parse(LS.getItem(k)) ?? d; } catch(e){ return d; } }
 const ME = ["me_name","me_addr","me_email","me_cap"];
 const FIELDS = ["client","email","addr","project","site","date","qref","brief","revs","time","upfront"];
-let quote = null;
+let quote = null, signed = "";
 
 function loadMe(){ const me=getJSON("sdi-me",{}); ME.forEach(k=>{ if(me[k]!==undefined && me[k]!=="") $(k).value=me[k]; }); if(!me.me_name) $("meBox").open=true; }
 function saveMe(){ const me=getJSON("sdi-me",{}); ME.forEach(k=>me[k]=$(k).value); LS.setItem("sdi-me", JSON.stringify(me)); }
-function state(){ const s={quote, recs:RECS_SEL}; FIELDS.forEach(k=>s[k]=$(k).value); return s; }
-function load(s){ quote=s.quote||null; FIELDS.forEach(k=>{ if(s[k]!==undefined) $(k).value=s[k]; }); }
+function state(){ const s={quote, recs:RECS_SEL, signed}; FIELDS.forEach(k=>s[k]=$(k).value); return s; }
+function load(s){ quote=s.quote||null; signed=s.signed||""; FIELDS.forEach(k=>{ if(s[k]!==undefined) $(k).value=s[k]; }); }
 
 const NOT_INCLUDED = ["Council planning fees, paid directly to the council","Structural engineering and calculations","Topographical, drainage, tree, bat or other specialist surveys or reports","Building Regulations drawings and building control fees","Neighbour, party wall or landlord agreements, and legal title or boundary checks","Tendering, contract administration or site inspections during the building work"];
 
@@ -240,15 +245,44 @@ function render(){
   return {s, ref, total, up, me};
 }
 
+let emKind = "acc";
+const longDate = d => new Date(d+"T12:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
 function emailText(){
   if(document.activeElement!==$("emFirst")) $("emFirst").value = FN();
   const {s,ref,total,up,me} = render();
   const first = (s.client||"").split(/ and | & |,/)[0].trim().split(" ")[0] || "there";
-  $("emSubj").value = `Your letter of appointment from Studio Dúchas (${ref})`;
+  const proj = s.project ? "your "+s.project.charAt(0).toLowerCase()+s.project.slice(1) : "your project";
+  const where = s.site || s.addr;
+  const note = $("emNote").value.trim();
+  const own = note ? note.replace(/([^.!?])$/,"$1.") + "\n\n" : "";
+  document.querySelectorAll("#emKind button").forEach(b=>b.classList.toggle("on", b.dataset.k===emKind));
+  $("surveyWrap").style.display = emKind==="sig" ? "" : "none";
+  $("emHint").textContent = emKind==="sig" ? "Copy this into your email and attach the deposit invoice PDF." : "Copy this into your email and attach the letter of appointment PDF.";
+  if (emKind === "sig") {
+    const sd = $("emSurvey").value;
+    $("emSubj").value = `Thank you, and your deposit invoice (${ref})`;
+    $("emBody").value =
+`Hi ${first},
+
+${own}Thank you for signing and returning your letter of appointment (ref ${ref}). It's great to have you on board, and I'm really looking forward to getting started on ${proj}${where?" at "+where:""}.
+
+I've attached the deposit invoice for ${gbp(total*up/100)}, which is ${up}% of the fixed fee. Once it's paid, I'll get started.
+
+The first step is the survey visit, where I'll measure up and take photos so the drawings start from an accurate picture of what's there. ${sd?`Would ${longDate(sd)} suit you? If not, just let me know a day that works better and I'll fit around you.`:`I'll be in touch over the next few days to arrange a time that suits you.`}
+
+If any questions come up in the meantime, just reply to this email. I'm always happy to help.
+
+Thank you again for choosing Studio Dúchas.
+
+Kind regards,
+${SIGNOFF()}
+${me.me_email||"hello@studioduchas.com"}`;
+  } else {
+  $("emSubj").value = `Thank you, and your letter of appointment (${ref})`;
   $("emBody").value =
 `Hi ${first},
 
-Thank you for going ahead. I'm really looking forward to working with you on ${s.project?"your "+s.project.charAt(0).toLowerCase()+s.project.slice(1):"your project"}.
+${own}Thank you so much for accepting my quote. I'm delighted you've chosen Studio Dúchas, and I'm really looking forward to working with you on ${proj}${where?" at "+where:""}.
 
 I've attached the letter of appointment (ref ${ref}). It confirms the services, the fixed fee of ${gbp(total)} and the terms we'll work to.
 
@@ -263,14 +297,27 @@ Once I have your acceptance, I'll send the ${up}% deposit invoice for ${gbp(tota
 Kind regards,
 ${SIGNOFF()}
 ${me.me_email||"hello@studioduchas.com"}`;
+  }
   $("mailto").href = `mailto:${encodeURIComponent(s.email)}?subject=${encodeURIComponent($("emSubj").value)}&body=${encodeURIComponent($("emBody").value)}`;
   emailBox.classList.add("on");
 }
 
 $("f").addEventListener("input", render);
-function usePick(q){ quote=q;
+function usePick(q){ if(q.ref!==$("qref").value){ signed=""; setTimeout(drawSigned); } quote=q;
   $("client").value=q.client||""; $("email").value=q.email||""; $("addr").value=q.addr||""; $("project").value=q.project||""; $("site").value=q.site||""; $("qref").value=q.ref||""; $("upfront").value=q.upfront||50; render(); }
-$("emailBtn").onclick=emailText;
+$("emailBtn").onclick=()=>{ emKind = signed ? "sig" : "acc"; emailText(); };
+$("emKind").onclick=e=>{ if(e.target.dataset.k){ emKind=e.target.dataset.k; emailText(); } };
+function cardFor(P){ const pidQ = quote && quote.pid; const q = $("qref").value; return P.find(p => (pidQ && p.id===pidQ) || (q && p.qref===q)); }
+function drawSigned(){ $("signedBtn").style.display = signed ? "none" : ""; $("signedInfo").innerHTML = signed ? `Signed letter received ${fmtDate(signed)}. Next: <a href="invoice-builder.html" style="color:#4F6B6E;font-weight:700">deposit invoice</a>.` : ""; }
+$("signedBtn").onclick=()=>{
+  const b=$("signedBtn");
+  if(!b.dataset.arm){ b.dataset.arm=1; b.textContent="Tap again: signed letter is back"; setTimeout(()=>{delete b.dataset.arm; b.textContent="Mark signed";},3000); return; }
+  delete b.dataset.arm; b.textContent="Mark signed";
+  signed = new Date().toISOString().slice(0,10); render(); drawSigned();
+  try { const P = getJSON("sdt-projects", []); const p = cardFor(P);
+    if (p) { p.signed = signed; if (["Enquiry","Quoted",""].includes(p.stage||"")) p.stage = "Appointed"; p.next = "Send deposit invoice and arrange survey"; p.nextDate = new Date(Date.now()+864e5).toISOString().slice(0,10); p.updated = new Date().toISOString(); LS.setItem("sdt-projects", JSON.stringify(P)); } } catch(e){}
+  emKind = "sig"; emailText();
+};
 recPicker($("recPick"), render);
 $("saveClient").onclick=()=>{ LS.setItem("sdc-pending", JSON.stringify({name:$("client").value, email:$("email").value, town:$("addr").value, notes:[$("project").value,$("qref").value].filter(Boolean).join(" · ")})); location.href="contacts-book.html#new=client"; };
 $("copyEm").onclick=()=>{ navigator.clipboard.writeText($("emBody").value); $("copyEm").textContent="Copied"; setTimeout(()=>$("copyEm").textContent="Copy message",1500); };
@@ -280,7 +327,7 @@ window.addEventListener("afterprint", ()=>{ document.title = "Letter of appointm
 loadMe();
 const cur = getJSON("sda-current", null); if (cur) { RECS_SEL = cur.recs||[]; load(cur); } else $("date").value = new Date().toISOString().slice(0,10);
 JP.mount($("jobPick"), {current: ()=>$("qref").value, onPick: usePick});
-render();
+render(); drawSigned();
 </script>
 </body>
 </html>

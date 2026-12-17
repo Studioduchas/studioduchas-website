@@ -85,8 +85,11 @@ ul.ni{margin:4px 0;padding-left:18px;font-size:13px;color:#4a4740}
 .qsaved span{flex:1;min-width:0}
 .qsaved .st{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;padding:1px 5px;border-radius:3px;background:#eee;color:#4a4740;margin-left:4px}
 .qsaved .st.is{background:#dbe8df;color:#2f5a3b}
+.qsaved .st.ac{background:#2f5a3b;color:#fff}
+.qsaved .st.rp{background:#e6e3dd;color:#8b867c;text-decoration:line-through}
 .qsaved .cur{background:#fff}
 #issued{font-size:13px;margin:0 0 8px}
+#issued a{color:#4F6B6E;font-weight:700}
 .locked-note{background:#dbe8df;color:#2f5a3b;border-radius:6px;padding:8px 10px;font-size:13px;margin:0 0 10px}
 #f.locked fieldset:not(.keep){opacity:.6}
 </style>
@@ -142,6 +145,7 @@ ul.ni{margin:4px 0;padding-left:18px;font-size:13px;color:#4a4740}
   <div class="actions">
     <p id="issued"></p>
     <button type="button" class="btn" id="issueBtn">Issue quote</button>
+    <button type="button" class="btn" id="acceptBtn" style="display:none">Mark accepted</button>
     <button type="button" class="btn ghost" onclick="window.print()">Save as PDF</button>
     <button type="button" class="btn ghost" id="emailBtn">Email text</button>
     <button type="button" class="btn ghost" id="reset">New quote</button>
@@ -206,9 +210,9 @@ function adhocRow(a, i){
 }
 function drawAdhoc(){ $("adhocs").innerHTML = adhoc.map(adhocRow).join(""); }
 
-let pid = null, fromMsg = "", issued = "";
+let pid = null, fromMsg = "", issued = "", accepted = "", replacedBy = "";
 function state(){
-  const st = {tier, adhoc, sel:{}, stg:{}, q:{}, pid, fromMsg, issued};
+  const st = {tier, adhoc, sel:{}, stg:{}, q:{}, pid, fromMsg, issued, accepted, replacedBy};
   ["client","email","addr","project","site","date","ref","note","hours","miles","upfront","valid"].forEach(k=>st[k]=$(k).value);
   st.consultCredit = $("consultCredit").checked; st.offFull = $("offFull").checked; st.offCash = $("offCash").checked;
   document.querySelectorAll("[data-s]").forEach(c=>st.sel[c.dataset.s]=c.checked);
@@ -217,7 +221,7 @@ function state(){
   return st;
 }
 function load(st){
-  tier = st.tier||"f"; adhoc = st.adhoc||[]; pid = st.pid||null; fromMsg = st.fromMsg||""; issued = st.issued||"";
+  tier = st.tier||"f"; adhoc = st.adhoc||[]; pid = st.pid||null; fromMsg = st.fromMsg||""; issued = st.issued||""; accepted = st.accepted||""; replacedBy = st.replacedBy||"";
   ["client","email","addr","project","site","date","ref","note","hours","miles","upfront","valid"].forEach(k=>{ if(st[k]!==undefined) $(k).value=st[k]; });
   $("consultCredit").checked = !!st.consultCredit; $("offFull").checked = !!st.offFull; $("offCash").checked = !!st.offCash;
   document.querySelectorAll("[data-s]").forEach(c=>c.checked=!!(st.sel||{})[c.dataset.s]);
@@ -227,7 +231,7 @@ function load(st){
 }
 function nextRef(){ const y=new Date().getFullYear(); const n=+(LS.getItem("sdq-n-"+y)||0)+1; return `SD-${y}-${String(n).padStart(3,"0")}`; }
 function fresh(){
-  pid = null; fromMsg = ""; issued = "";
+  pid = null; fromMsg = ""; issued = ""; accepted = ""; replacedBy = "";
   load({tier:"f", adhoc:[], date:new Date().toISOString().slice(0,10), ref:nextRef(), hours:0, miles:0, upfront:50, valid:30});
   ["client","email","addr","project","site","note"].forEach(k=>$(k).value="");
 }
@@ -372,17 +376,19 @@ const fmtD = d => d ? new Date(d+"T12:00").toLocaleDateString("en-GB",{day:"nume
 let lastKept = "";
 function keepQuote(st, total, sum){
   if (!st.ref || !(st.client || total)) { drawSaved(); return; }
-  const all = getAll(), rec = {state: st, ref: st.ref, client: st.client, project: st.project, total: Math.round(total*100)/100, issued: st.issued||"", pid: st.pid||null, sum: sum||null};
+  const all = getAll(), rec = {state: st, ref: st.ref, client: st.client, project: st.project, total: Math.round(total*100)/100, issued: st.issued||"", accepted: st.accepted||"", replacedBy: st.replacedBy||"", pid: st.pid||null, sum: sum||null};
   const sig = JSON.stringify(rec);
   if (sig !== lastKept) { lastKept = sig; all[st.ref] = {...rec, updated: new Date().toISOString()}; LS.setItem("sdq-all", JSON.stringify(all)); }
   drawSaved();
 }
 function drawSaved(){
   const cur = $("ref").value, all = Object.values(getAll()).sort((a,b)=>a.ref<b.ref?1:-1);
-  $("issued").innerHTML = issued ? `Issued on ${fmtD(issued)}.` : "";
+  $("issued").innerHTML = accepted ? `Accepted on ${fmtD(accepted)}. Next: the <a href="appointment-builder.html">letter of appointment</a> and <a href="invoice-builder.html">deposit invoice</a>.` : replacedBy ? `Replaced by ${esc(replacedBy)}, which the client accepted.` : issued ? `Issued on ${fmtD(issued)}.` : "";
+  $("issueBtn").style.display = accepted ? "none" : "";
+  $("acceptBtn").style.display = issued && !accepted && !replacedBy ? "" : "none";
   $("issueBtn").textContent = issued ? "Issued ✓" : "Issue quote";
   applyLock();
-  $("qsaved").innerHTML = all.length ? all.map(x=>`<div class="${x.ref===cur?"cur":""}"><span><b>${esc(x.ref)}</b> ${esc(x.client||"No name")}${x.project?" · "+esc(x.project):""} · ${gbp(x.total)}<span class="st ${x.issued?"is":""}">${x.issued?"Issued "+fmtD(x.issued):"Draft"}</span></span>${x.ref===cur?'<i class="sub">open</i>':`<button type="button" class="btn ghost small" data-qopen="${esc(x.ref)}">Open</button>`}<button type="button" class="btn ghost small" data-qcopy="${esc(x.ref)}">Copy</button></div>`).join("") : `<p class="sub">Quotes appear here once they have a client name.</p>`;
+  $("qsaved").innerHTML = all.length ? all.map(x=>`<div class="${x.ref===cur?"cur":""}"><span><b>${esc(x.ref)}</b> ${esc(x.client||"No name")}${x.project?" · "+esc(x.project):""} · ${gbp(x.total)}<span class="st ${x.accepted?"ac":x.replacedBy?"rp":x.issued?"is":""}">${x.accepted?"Accepted "+fmtD(x.accepted):x.replacedBy?"Replaced":x.issued?"Issued "+fmtD(x.issued):"Draft"}</span></span>${x.ref===cur?'<i class="sub">open</i>':`<button type="button" class="btn ghost small" data-qopen="${esc(x.ref)}">Open</button>`}<button type="button" class="btn ghost small" data-qcopy="${esc(x.ref)}">Copy</button></div>`).join("") : `<p class="sub">Quotes appear here once they have a client name.</p>`;
 }
 function applyLock(){
   const on = !!issued;
@@ -397,6 +403,21 @@ $("qsaved").addEventListener("click", e=>{
   if (o) { const x = getAll()[o]; if (x) { bumpRef(); load(x.state); render(); window.scrollTo(0,0); } }
   if (c) { const x = getAll()[c]; if (x) { bumpRef(); const st = JSON.parse(JSON.stringify(x.state)); st.ref = nextRef(); st.date = new Date().toISOString().slice(0,10); st.issued = ""; st.pid = x.pid || st.pid || null; st.fromMsg = ""; load(st); render(); window.scrollTo(0,0); } }
 });
+$("acceptBtn").onclick = ()=>{
+  if (!issued || accepted) return;
+  const b = $("acceptBtn");
+  if (!b.dataset.arm) { b.dataset.arm = 1; b.textContent = "Tap again: the client said yes"; setTimeout(()=>{ delete b.dataset.arm; b.textContent = "Mark accepted"; }, 3000); return; }
+  delete b.dataset.arm; b.textContent = "Mark accepted";
+  accepted = new Date().toISOString().slice(0,10);
+  const {st, total} = render();
+  const all = getAll();
+  Object.values(all).forEach(x => { if (x.ref !== st.ref && st.pid && x.pid === st.pid && !x.accepted) { x.replacedBy = st.ref; x.state.replacedBy = st.ref; x.updated = new Date().toISOString(); } });
+  LS.setItem("sdq-all", JSON.stringify(all));
+  if (st.pid) { try { const P = JSON.parse(LS.getItem("sdt-projects"))||[]; const p = P.find(x=>x.id===st.pid);
+    if (p) { p.accepted = accepted; p.qref = st.ref; p.fee = Math.round(total*100)/100; if (["Enquiry","Quoted",""].includes(p.stage||"")) p.stage = "Appointed"; p.next = "Send letter of appointment and deposit invoice"; p.nextDate = new Date(Date.now()+2*864e5).toISOString().slice(0,10); p.updated = new Date().toISOString(); LS.setItem("sdt-projects", JSON.stringify(P));
+      if (p.enq && window.sdCloud) sdCloud.ready.then(c => c.from("enquiries").update({status:"won"}).eq("id", p.enq)).catch(()=>{}); } } catch(e){} }
+  drawSaved();
+};
 $("issueBtn").onclick = ()=>{
   if (issued) return;
   const b = $("issueBtn");
@@ -421,6 +442,7 @@ function linkBack(st, total){
   box.innerHTML = `<p class="sub" style="margin:0 0 8px">Linked to project card <b>${esc(p.client||"No name")}</b>${p.enq?" (website enquiry)":""}. The reference and fee update on the card as you go.</p>` +
     (st.fromMsg ? `<p class="sub" style="margin:0 0 10px;padding:8px 10px;background:#fff;border-radius:6px;white-space:pre-wrap"><b>Their enquiry:</b> ${esc(st.fromMsg)}</p>` : "");
   const fee = Math.round(total*100)/100;
+  if (p.accepted && p.qref !== st.ref) return;
   if (p.qref === st.ref && +p.fee === fee) return;
   const first = !p.qref;
   p.qref = st.ref; p.fee = fee; p.updated = new Date().toISOString();
