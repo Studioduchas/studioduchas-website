@@ -78,6 +78,7 @@ body{background:var(--lime)}
   <label class="f">Notes</label><textarea id="e_notes"></textarea>
   <div class="actions" style="position:static;border:0;background:none">
     <button type="button" class="btn" id="saveP">Save</button>
+    <button type="button" class="btn ghost" id="toQ">Create quote</button>
     <button type="button" class="btn ghost" id="toC">Save to Contacts</button>
     <button type="button" class="btn ghost" id="prevS">◀ Stage</button>
     <button type="button" class="btn ghost" id="nextS">Stage ▶</button>
@@ -140,6 +141,8 @@ function open(p){
   $("edTitle").textContent = p.client ? p.client : "New project";
   $("e_stage").innerHTML = STAGES.map(s=>`<option${s===p.stage?" selected":""}>${s}</option>`).join("");
   FIELDS.forEach(k=>{ if(k!=="stage") $("e_"+k).value = p[k]||""; });
+  const cq = getJSON("sdq-current", null);
+  $("toQ").textContent = cq && (cq.pid===p.id || (p.qref && cq.ref===p.qref)) ? "Open quote" : p.qref ? "New quote" : "Create quote";
   drawMoney(); $("delP").textContent="Delete"; delete $("delP").dataset.arm;
   $("ed").classList.add("on");
 }
@@ -165,6 +168,10 @@ $("fromQ").onclick = ()=>{
   open(blank({client:q.client, email:q.email, project:q.project, site:q.site||q.addr, qref:q.ref, fee:+(+q.total).toFixed(2), stage:"Quoted", next:"Follow up on quote", nextDate:new Date(Date.now()+7*864e5).toISOString().slice(0,10)}));
 };
 $("saveP").onclick = commit;
+$("toQ").onclick = ()=>{ commit();
+  const p = editing, m = (p.notes||"").split("\n\nWould like news")[0];
+  LS.setItem("sdq-from", JSON.stringify({pid:p.id, qref:p.qref||"", client:p.client||"", email:p.email||"", project:p.project||"", site:p.site||"", message: p.enq ? m : "", interests:(p.interests||(p.enq?(p.project||"").split(", "):[]))}));
+  location.href = "quote-builder.html#from=project"; };
 $("toC").onclick = ()=>{ commit(); LS.setItem("sdc-pending", JSON.stringify({name:editing.client||"", email:editing.email||"", phone:editing.phone||"", town:editing.site||"", notes:[editing.project,editing.qref].filter(Boolean).join(" · ")})); location.href="contacts-book.html#new=client"; };
 $("closeP").onclick = ()=>$("ed").classList.remove("on");
 $("prevS").onclick = ()=>{ const i=STAGES.indexOf($("e_stage").value); if(i>0) $("e_stage").value=STAGES[i-1]; };

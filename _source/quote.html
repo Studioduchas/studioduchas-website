@@ -86,9 +86,10 @@ ul.ni{margin:4px 0;padding-left:18px;font-size:13px;color:#4a4740}
 <div class="app">
 <form class="panel" id="f" onsubmit="return false">
   <h1>Quote builder</h1>
-  <p class="sub">Private page. Not linked from the site. Your work is saved in this browser as you go.</p>
+  <p class="sub">Private page. Not linked from the site. Saved on this device and in your studio cloud as you go.</p>
 
   <fieldset><legend>Client</legend>
+    <div id="linkInfo"></div>
     <label class="f">Client name(s)</label><input type="text" id="client" placeholder="e.g. Sarah and Tom Kelly">
     <label class="f">Email</label><input type="email" id="email">
     <label class="f">Client address</label><input type="text" id="addr">
@@ -188,8 +189,9 @@ function adhocRow(a, i){
 }
 function drawAdhoc(){ $("adhocs").innerHTML = adhoc.map(adhocRow).join(""); }
 
+let pid = null, fromMsg = "";
 function state(){
-  const st = {tier, adhoc, sel:{}, stg:{}, q:{}};
+  const st = {tier, adhoc, sel:{}, stg:{}, q:{}, pid, fromMsg};
   ["client","email","addr","project","site","date","ref","note","hours","miles","upfront","valid"].forEach(k=>st[k]=$(k).value);
   st.consultCredit = $("consultCredit").checked; st.offFull = $("offFull").checked; st.offCash = $("offCash").checked;
   document.querySelectorAll("[data-s]").forEach(c=>st.sel[c.dataset.s]=c.checked);
@@ -198,7 +200,7 @@ function state(){
   return st;
 }
 function load(st){
-  tier = st.tier||"f"; adhoc = st.adhoc||[];
+  tier = st.tier||"f"; adhoc = st.adhoc||[]; pid = st.pid||null; fromMsg = st.fromMsg||"";
   ["client","email","addr","project","site","date","ref","note","hours","miles","upfront","valid"].forEach(k=>{ if(st[k]!==undefined) $(k).value=st[k]; });
   $("consultCredit").checked = !!st.consultCredit; $("offFull").checked = !!st.offFull; $("offCash").checked = !!st.offCash;
   document.querySelectorAll("[data-s]").forEach(c=>c.checked=!!(st.sel||{})[c.dataset.s]);
@@ -208,6 +210,7 @@ function load(st){
 }
 function nextRef(){ const y=new Date().getFullYear(); const n=+(LS.getItem("sdq-n-"+y)||0)+1; return `SD-${y}-${String(n).padStart(3,"0")}`; }
 function fresh(){
+  pid = null; fromMsg = "";
   load({tier:"f", adhoc:[], date:new Date().toISOString().slice(0,10), ref:nextRef(), hours:0, miles:0, upfront:50, valid:30});
   ["client","email","addr","project","site","note"].forEach(k=>$(k).value="");
 }
@@ -285,6 +288,7 @@ function render(){
   <p class="sign">Kind regards,<br>${SIGNHTML()}<br><span class="small">Architectural design · hello@studioduchas.com · studioduchas.com</span></p>
   <div class="foot"><span>Studio Dúchas · Northern Ireland</span><span>Quote ${esc(st.ref)}</span></div>`;
 
+  linkBack(st, total);
   LS.setItem("sdq-current", JSON.stringify(st));
   LS.setItem("sdq-summary", JSON.stringify({ref:st.ref, client:st.client, email:st.email, addr:st.addr, project:st.project, site:st.site, upfront:+st.upfront||50, offFull:st.offFull, offCash:st.offCash, total, lines:lines.map(l=>({name:l.name, amt:l.amt})), disc:calc().disc}));
   return {st,total,until,lines};
@@ -341,8 +345,44 @@ function confirmNew(){ $("reset").textContent = $("reset").dataset.arm ? "New qu
 window.addEventListener("beforeprint", ()=>{ document.title = `Studio Duchas quote ${$("ref").value}${$("client").value?" - "+$("client").value:""}`; });
 window.addEventListener("afterprint", ()=>{ document.title = "Quote builder | Studio Dúchas"; });
 
+/* ---------- link to a project card in the tracker (and its website enquiry) ---------- */
+const INTEREST = {"Planning drawings: new home":"newhome","Planning drawings: extension or alteration":"ext1","Certificate of Lawfulness":"clopud","Concept design":"concept","Architectural visuals":"vconcept","Design consultation":"consult"};
+function linkBack(st, total){
+  const box = $("linkInfo");
+  if (!st.pid) { box.innerHTML = ""; return; }
+  let P; try { P = JSON.parse(LS.getItem("sdt-projects")) || []; } catch(e) { P = []; }
+  const p = P.find(x => x.id === st.pid);
+  if (!p) { box.innerHTML = `<p class="sub" style="margin:0 0 8px">The linked project card has been deleted.</p>`; return; }
+  box.innerHTML = `<p class="sub" style="margin:0 0 8px">Linked to project card <b>${esc(p.client||"No name")}</b>${p.enq?" (website enquiry)":""}. The reference and fee update on the card as you go.</p>` +
+    (st.fromMsg ? `<p class="sub" style="margin:0 0 10px;padding:8px 10px;background:#fff;border-radius:6px;white-space:pre-wrap"><b>Their enquiry:</b> ${esc(st.fromMsg)}</p>` : "");
+  const fee = Math.round(total*100)/100;
+  if (p.qref === st.ref && +p.fee === fee) return;
+  const first = !p.qref;
+  p.qref = st.ref; p.fee = fee; p.updated = new Date().toISOString();
+  if (first && (!p.stage || p.stage === "Enquiry")) { p.stage = "Quoted"; p.next = "Follow up on quote"; p.nextDate = new Date(Date.now()+7*864e5).toISOString().slice(0,10); }
+  LS.setItem("sdt-projects", JSON.stringify(P));
+  if (first && p.enq && window.sdCloud) sdCloud.ready.then(c => c.from("enquiries").update({status:"quoted"}).eq("id", p.enq)).catch(()=>{});
+}
+function startFromProject(){
+  let f; try { f = JSON.parse(LS.getItem("sdq-from")); } catch(e) { f = null; }
+  LS.setItem("sdq-from", "null");
+  if (!f) return false;
+  const cur = (()=>{ try { return JSON.parse(LS.getItem("sdq-current")); } catch(e) { return null; } })();
+  if (cur && (cur.pid === f.pid || (f.qref && cur.ref === f.qref))) { cur.pid = f.pid; load(cur); return true; }            // already quoting this project
+  const y = new Date().getFullYear();
+  if (cur && cur.client) { const r = (cur.ref||"").match(/SD-\d{4}-(\d+)/); if (r) LS.setItem("sdq-n-"+y, Math.max(+r[1], +(LS.getItem("sdq-n-"+y)||0))); }
+  fresh();
+  pid = f.pid; fromMsg = f.message || "";
+  $("client").value = f.client||""; $("email").value = f.email||""; $("project").value = f.project && !/,/.test(f.project) && !INTEREST[f.project] ? f.project : ""; $("site").value = f.site||"";
+  (f.interests||[]).forEach(n => { const id = INTEREST[n]; const c = id && document.querySelector(`[data-s="${id}"]`); if (c) c.checked = true; const q = id && document.querySelector(`[data-q="${id}"]`); if (q && !+q.value) q.value = 1; });
+  return true;
+}
+
 const saved = LS.getItem("sdq-current");
-if (saved) { try{ load(JSON.parse(saved)); }catch(e){ fresh(); } } else fresh();
+if (!(location.hash.includes("from=project") && startFromProject())) {
+  if (saved) { try{ load(JSON.parse(saved)); }catch(e){ fresh(); } } else fresh();
+}
+history.replaceState(null, "", location.pathname);
 render();
 </script>
 </body>
