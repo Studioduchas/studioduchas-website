@@ -7,7 +7,7 @@ sys.path.insert(0, HERE)
 SITE = "https://studioduchas.com"
 EMAIL = "hello@studioduchas.com"
 INSTAGRAM = "https://www.instagram.com/studio_duchas/"
-# Set this to Brian's Acuity scheduling link when he sends it.
+# Booking link (Cal.com).
 FORM_KEY = os.environ.get("FORM_KEY", "9590b66d-44b4-4c16-988c-ec7a45e43f5b")
 ACUITY = os.environ.get("ACUITY_URL", "contact.html#book")
 ACUITY_EXTERNAL = ACUITY.startswith("http")
@@ -428,7 +428,9 @@ if os.environ.get("QUOTE_BUILDER", "1") == "1":
     inv = open(os.path.join(HERE, "invoice.html"), encoding="utf-8").read().replace("/*STYLE*/", _style)
     open(os.path.join(OUT, "invoice-builder.html"), "w", encoding="utf-8").write(inv)
     print("built invoice-builder.html")
-    apt = open(os.path.join(HERE, "appointment.html"), encoding="utf-8").read().replace("/*STYLE*/", _style)
+    _recs = open(os.path.join(HERE, "recs.js"), encoding="utf-8").read()
+    _recs_css = _re.search(r"RECS_CSS = `(.*?)`;", _recs, _re.S).group(1)
+    apt = open(os.path.join(HERE, "appointment.html"), encoding="utf-8").read().replace("/*STYLE*/", _style).replace("/*RECS*/", _recs).replace("/*RECSCSS*/", _recs_css)
     open(os.path.join(OUT, "appointment-builder.html"), "w", encoding="utf-8").write(apt)
     print("built appointment-builder.html")
     trk = open(os.path.join(HERE, "tracker.html"), encoding="utf-8").read().replace("/*STYLE*/", _style)
@@ -441,9 +443,14 @@ if os.environ.get("QUOTE_BUILDER", "1") == "1":
     pl = open(os.path.join(HERE, "planning.html"), encoding="utf-8").read().replace("/*STYLE*/", _style)
     open(os.path.join(OUT, "planning-checklist.html"), "w", encoding="utf-8").write(pl)
     print("built planning-checklist.html")
-    ho = open(os.path.join(HERE, "handover.html"), encoding="utf-8").read().replace("/*STYLE*/", _style)
+    _recs = open(os.path.join(HERE, "recs.js"), encoding="utf-8").read()
+    _recs_css = _re.search(r"RECS_CSS = `(.*?)`;", _recs, _re.S).group(1)
+    ho = open(os.path.join(HERE, "handover.html"), encoding="utf-8").read().replace("/*STYLE*/", _style).replace("/*RECS*/", _recs).replace("/*RECSCSS*/", _recs_css)
     open(os.path.join(OUT, "handover-pack.html"), "w", encoding="utf-8").write(ho)
     print("built handover-pack.html")
     ex = open(os.path.join(HERE, "expenses.html"), encoding="utf-8").read().replace("/*STYLE*/", _style)
     open(os.path.join(OUT, "expenses-log.html"), "w", encoding="utf-8").write(ex)
     print("built expenses-log.html")
+    cb = open(os.path.join(HERE, "contacts.html"), encoding="utf-8").read().replace("/*STYLE*/", _style)
+    open(os.path.join(OUT, "contacts-book.html"), "w", encoding="utf-8").write(cb)
+    print("built contacts-book.html")

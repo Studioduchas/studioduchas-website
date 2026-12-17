@@ -154,6 +154,9 @@ let LS; try { LS = window.localStorage; LS.getItem("x"); } catch(e) { LS = {getI
 const $ = id => document.getElementById(id);
 const gbp = n => "£" + (Math.round(n*100)/100).toLocaleString("en-GB",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
 const esc = s => String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const FN = () => { try { return ((JSON.parse(localStorage.getItem("sdi-me"))||{}).me_name||"").trim().split(/\s+/)[0]||""; } catch(e){ return ""; } };
+const SIGNOFF = () => (FN()?FN()+"\n":"") + "Studio Dúchas";
+const SIGNHTML = () => (FN()?`<span style="font-family:Fraunces,serif;font-size:20px">${esc(FN())}</span><br><b style="font-size:14px">Studio Dúchas</b>`:`<span style="font-family:Fraunces,serif;font-size:20px">Studio Dúchas</span>`);
 let tier = "f", adhoc = [];
 
 // Build service checkboxes
@@ -277,7 +280,7 @@ function render(){
   <ul class="ni">${DATA.notIncluded.map(x=>`<li>${x}</li>`).join("")}</ul>
   <h2>Next steps</h2>
   <p class="small" style="font-size:14px;color:inherit">To go ahead, just reply to confirm and I'll send the terms of engagement and the first invoice. This quote is valid until ${until}.</p>
-  <p class="sign">Kind regards,<br><span style="font-family:Fraunces,serif;font-size:20px">Studio Dúchas</span><br><span class="small">Architectural design · hello@studioduchas.com · studioduchas.com</span></p>
+  <p class="sign">Kind regards,<br>${SIGNHTML()}<br><span class="small">Architectural design · hello@studioduchas.com · studioduchas.com</span></p>
   <div class="foot"><span>Studio Dúchas · Northern Ireland</span><span>Quote ${esc(st.ref)}</span></div>`;
 
   LS.setItem("sdq-current", JSON.stringify(st));
@@ -310,7 +313,7 @@ Every payment, cash included, gets a written receipt.`:""}
 The quote is valid until ${until}. If you're happy to go ahead, just reply to this email and I'll send the terms of engagement and the first invoice. If anything isn't clear, or you'd like to change the scope, I'm glad to talk it through.
 
 Kind regards,
-Studio Dúchas
+${SIGNOFF()}
 hello@studioduchas.com
 studioduchas.com`;
   $("mailto").href = `mailto:${encodeURIComponent(st.email)}?subject=${encodeURIComponent($("emSubj").value)}&body=${encodeURIComponent($("emBody").value)}`;

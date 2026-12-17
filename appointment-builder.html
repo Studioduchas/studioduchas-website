@@ -98,6 +98,12 @@ details.me summary{cursor:pointer;font-weight:600;color:var(--slate)}
 @media print{.tbc{background:none}.warnbar{display:none}}
 @media (max-width:860px){.sig{grid-template-columns:1fr}}
 @media print{.sig,.to{grid-template-columns:1fr 1fr!important}.terms ol{font-size:10.5px;line-height:1.4}.terms li{margin-bottom:2px}.terms h3{margin:8px 0 2px;font-size:11.5px}.sheet td{padding:5px 0}.sheet h2{margin:14px 0 6px}.note{margin-bottom:10px}.sig{gap:14px 24px}.sig .line{height:26px}}
+.recp{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:6px;background:#fff;padding:6px 10px}
+.recp .g{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--turf);font-weight:700;margin:8px 0 2px}
+.recp label{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;padding:3px 0;cursor:pointer}
+.recp label input{margin-top:3px}
+.recs td:first-child{width:34%}
+.recs .tp{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--turf);font-weight:700}
 </style>
 </head>
 <body>
@@ -134,6 +140,12 @@ details.me summary{cursor:pointer;font-weight:600;color:var(--slate)}
     <label class="f">Upfront payment %</label><input type="number" id="upfront" value="50" min="0" max="100">
   </fieldset>
 
+  <fieldset><legend>Recommended contacts</legend>
+    <p class="sub" style="margin-top:0">Tick anyone this client will need early on, such as a structural engineer or surveyor. Only contacts who've agreed are listed.</p>
+    <div id="recPick"></div>
+    <button type="button" class="btn ghost small" id="saveClient" style="margin-top:8px">Save client to Contacts</button>
+  </fieldset>
+
   <div class="actions">
     <button type="button" class="btn" onclick="window.print()">Save as PDF</button>
     <button type="button" class="btn ghost" id="emailBtn">Email text</button>
@@ -158,10 +170,36 @@ details.me summary{cursor:pointer;font-weight:600;color:var(--slate)}
 </div></div>
 
 <script>
+/* Recommended contacts: shared by the appointment and handover builders (injected by build.py) */
+let RECS_SEL = [];
+const RECS_CSS = `.recp{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:6px;background:#fff;padding:6px 10px}
+.recp .g{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--turf);font-weight:700;margin:8px 0 2px}
+.recp label{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;padding:3px 0;cursor:pointer}
+.recp label input{margin-top:3px}
+.recs td:first-child{width:34%}
+.recs .tp{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--turf);font-weight:700}`;
+function recAgreed(){ return getJSON("sdc-contacts",[]).filter(c=>c.type!=="Client" && c.consent==="Agreed" && c.check!=="Do not contact"); }
+function recPicker(el, onchange){
+  const A = recAgreed(), all = getJSON("sdc-contacts",[]).filter(c=>c.type!=="Client");
+  if(!A.length){ el.innerHTML = `<p class="sub">${all.length?"None of your contacts have agreed to be recommended yet.":"No contacts yet."} Mark them as <b>Agreed</b> in <a href="contacts-book.html">Contacts</a>.</p>`; return; }
+  const types = [...new Set(A.map(c=>c.type))].sort();
+  el.innerHTML = `<div class="recp">${types.map(t=>`<div class="g">${t}</div>`+A.filter(c=>c.type===t).map(c=>`<label><input type="checkbox" data-rec="${c.id}" ${RECS_SEL.includes(c.id)?"checked":""}><span>${esc(c.business||c.name)}${c.town?` <span class="sub">· ${esc(c.town)}</span>`:""}</span></label>`).join("")).join("")}</div>`;
+  el.onchange = e=>{ const id=e.target.dataset.rec; if(!id) return; e.stopPropagation(); RECS_SEL = e.target.checked ? [...new Set([...RECS_SEL,id])] : RECS_SEL.filter(x=>x!==id); onchange(); };
+}
+function recHTML(intro){
+  const A = recAgreed(), L = RECS_SEL.map(id=>A.find(c=>c.id===id)).filter(Boolean);
+  if(!L.length) return "";
+  return `<h2>Recommended contacts</h2><p class="small">${intro} They're independent businesses: you contact and pay them directly, and agree your own terms with them. Studio Dúchas receives no fee or commission for recommending them.</p>
+  <table class="recs">${L.map(c=>`<tr><td><div class="tp">${esc(c.type)}</div><b>${esc(c.business||c.name)}</b>${c.business&&c.name?"<br>"+esc(c.name):""}</td><td>${c.blurb?esc(c.blurb)+"<br>":""}${[c.phone,c.email,c.web].filter(Boolean).map(esc).join(" · ")}${c.town?`<br><span class="small">${esc(c.town)}</span>`:""}</td></tr>`).join("")}</table>`;
+}
+
 let LS; try { LS = window.localStorage; LS.getItem("x"); } catch(e) { LS = {getItem(){return null}, setItem(){}}; }
 const $ = id => document.getElementById(id);
 const gbp = n => (n<0?"−":"") + "£" + Math.abs(Math.round(n*100)/100).toLocaleString("en-GB",{minimumFractionDigits:Math.abs(n)%1?2:0,maximumFractionDigits:2});
 const esc = s => String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const FN = () => { try { return ((JSON.parse(localStorage.getItem("sdi-me"))||{}).me_name||"").trim().split(/\s+/)[0]||""; } catch(e){ return ""; } };
+const SIGNOFF = () => (FN()?FN()+"\n":"") + "Studio Dúchas";
+const SIGNHTML = () => (FN()?`<span style="font-family:Fraunces,serif;font-size:20px">${esc(FN())}</span><br><b style="font-size:14px">Studio Dúchas</b>`:`<span style="font-family:Fraunces,serif;font-size:20px">Studio Dúchas</span>`);
 const fmtDate = d => d ? new Date(d+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}) : "";
 function getJSON(k, d){ try { return JSON.parse(LS.getItem(k)) ?? d; } catch(e){ return d; } }
 const ME = ["me_name","me_addr","me_email","me_cap"];
@@ -170,7 +208,7 @@ let quote = null;
 
 function loadMe(){ const me=getJSON("sdi-me",{}); ME.forEach(k=>{ if(me[k]!==undefined && me[k]!=="") $(k).value=me[k]; }); if(!me.me_name) $("meBox").open=true; }
 function saveMe(){ const me=getJSON("sdi-me",{}); ME.forEach(k=>me[k]=$(k).value); LS.setItem("sdi-me", JSON.stringify(me)); }
-function state(){ const s={quote}; FIELDS.forEach(k=>s[k]=$(k).value); return s; }
+function state(){ const s={quote, recs:RECS_SEL}; FIELDS.forEach(k=>s[k]=$(k).value); return s; }
 function load(s){ quote=s.quote||null; FIELDS.forEach(k=>{ if(s[k]!==undefined) $(k).value=s[k]; }); }
 
 const NOT_INCLUDED = ["Council planning fees, paid directly to the council","Structural engineering and calculations","Topographical, drainage, tree, bat or other specialist surveys or reports","Building Regulations drawings and building control fees","Neighbour, party wall or landlord agreements, and legal title or boundary checks","Tendering, contract administration or site inspections during the building work"];
@@ -281,6 +319,7 @@ function render(){
     </div>
   </div>
   <p class="small">Once we receive your acceptance, we'll send the first invoice for ${gbp(total*up/100)}. Work starts once it's paid.</p>
+  ${recHTML("These are people we've worked with or trust, who you may need during the project.")}
 
   <div class="pb"></div>
   <h2>Cancellation form</h2>
@@ -319,7 +358,7 @@ If you'd like me to start straight away, rather than after the 14-day cancellati
 Once I have your acceptance, I'll send the ${up}% deposit invoice for ${gbp(total*up/100)}.
 
 Kind regards,
-Studio Dúchas
+${SIGNOFF()}
 ${me.me_email||"hello@studioduchas.com"}`;
   $("mailto").href = `mailto:${encodeURIComponent(s.email)}?subject=${encodeURIComponent($("emSubj").value)}&body=${encodeURIComponent($("emBody").value)}`;
   emailBox.classList.add("on");
@@ -329,12 +368,14 @@ $("f").addEventListener("input", render);
 $("importQ").onclick=()=>{ const q=getJSON("sdq-summary",null); if(!q) return render(); quote=q;
   $("client").value=q.client||""; $("email").value=q.email||""; $("addr").value=q.addr||""; $("project").value=q.project||""; $("site").value=q.site||""; $("qref").value=q.ref||""; $("upfront").value=q.upfront||50; render(); };
 $("emailBtn").onclick=emailText;
+recPicker($("recPick"), render);
+$("saveClient").onclick=()=>{ LS.setItem("sdc-pending", JSON.stringify({name:$("client").value, email:$("email").value, town:$("addr").value, notes:[$("project").value,$("qref").value].filter(Boolean).join(" · ")})); location.href="contacts-book.html#new=client"; };
 $("copyEm").onclick=()=>{ navigator.clipboard.writeText($("emBody").value); $("copyEm").textContent="Copied"; setTimeout(()=>$("copyEm").textContent="Copy message",1500); };
 window.addEventListener("beforeprint", ()=>{ document.title = `Studio Duchas letter of appointment ${$("qref").value}${$("client").value?" - "+$("client").value:""}`; });
 window.addEventListener("afterprint", ()=>{ document.title = "Letter of appointment | Studio Dúchas"; });
 
 loadMe();
-const cur = getJSON("sda-current", null); if (cur) load(cur); else $("date").value = new Date().toISOString().slice(0,10);
+const cur = getJSON("sda-current", null); if (cur) { RECS_SEL = cur.recs||[]; load(cur); } else $("date").value = new Date().toISOString().slice(0,10);
 render();
 </script>
 </body>

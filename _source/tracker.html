@@ -60,6 +60,7 @@ body{background:var(--lime)}
     <a class="btn ghost small" href="planning-checklist.html">Planning</a>
     <a class="btn ghost small" href="handover-pack.html">Handover</a>
     <a class="btn ghost small" href="expenses-log.html">Expenses</a>
+    <a class="btn ghost small" href="contacts-book.html">Contacts</a>
   </div>
 </div>
 <div class="stats" id="stats"></div>
@@ -77,6 +78,7 @@ body{background:var(--lime)}
   <label class="f">Notes</label><textarea id="e_notes"></textarea>
   <div class="actions" style="position:static;border:0;background:none">
     <button type="button" class="btn" id="saveP">Save</button>
+    <button type="button" class="btn ghost" id="toC">Save to Contacts</button>
     <button type="button" class="btn ghost" id="prevS">◀ Stage</button>
     <button type="button" class="btn ghost" id="nextS">Stage ▶</button>
     <button type="button" class="btn ghost" id="closeP">Cancel</button>
@@ -163,6 +165,7 @@ $("fromQ").onclick = ()=>{
   open(blank({client:q.client, email:q.email, project:q.project, site:q.site||q.addr, qref:q.ref, fee:+(+q.total).toFixed(2), stage:"Quoted", next:"Follow up on quote", nextDate:new Date(Date.now()+7*864e5).toISOString().slice(0,10)}));
 };
 $("saveP").onclick = commit;
+$("toC").onclick = ()=>{ commit(); LS.setItem("sdc-pending", JSON.stringify({name:editing.client||"", email:editing.email||"", phone:editing.phone||"", town:editing.site||"", notes:[editing.project,editing.qref].filter(Boolean).join(" · ")})); location.href="contacts-book.html#new=client"; };
 $("closeP").onclick = ()=>$("ed").classList.remove("on");
 $("prevS").onclick = ()=>{ const i=STAGES.indexOf($("e_stage").value); if(i>0) $("e_stage").value=STAGES[i-1]; };
 $("nextS").onclick = ()=>{ const i=STAGES.indexOf($("e_stage").value); if(i<STAGES.length-1) $("e_stage").value=STAGES[i+1]; };

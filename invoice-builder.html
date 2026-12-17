@@ -184,6 +184,9 @@ let LS; try { LS = window.localStorage; LS.getItem("x"); } catch(e) { LS = {getI
 const $ = id => document.getElementById(id);
 const gbp = n => (n<0?"−":"") + "£" + Math.abs(Math.round(n*100)/100).toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2});
 const esc = s => String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const FN = () => { try { return ((JSON.parse(localStorage.getItem("sdi-me"))||{}).me_name||"").trim().split(/\s+/)[0]||""; } catch(e){ return ""; } };
+const SIGNOFF = () => (FN()?FN()+"\n":"") + "Studio Dúchas";
+const SIGNHTML = () => (FN()?`<span style="font-family:Fraunces,serif;font-size:20px">${esc(FN())}</span><br><b style="font-size:14px">Studio Dúchas</b>`:`<span style="font-family:Fraunces,serif;font-size:20px">Studio Dúchas</span>`);
 const fmtDate = d => d ? new Date(d+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}) : "";
 const today = () => new Date().toISOString().slice(0,10);
 const ME = ["me_name","me_addr","me_email","me_accname","me_sort","me_acc","me_card"];
@@ -241,7 +244,7 @@ function render(){
   <p class="small">No VAT is charged.</p>
   ${s.paid?"":`<h2>How to pay</h2>${cashOnly?`<div class="pay"><div><div class="k">Cash</div>Please pay ${gbp(total)} in cash. You'll get a written receipt.</div></div>`:`<div class="pay">${bank}<div>${other}</div></div>`}
   <p class="small" style="margin-top:12px">Please pay by ${due}${cashOnly?"":", quoting "+esc(s.num)}. ${type==="dep"?"Work starts once the deposit is received.":type==="bal"?"Final drawings are released once paid.":""}</p>`}
-  <p class="sign">Thank you,<br><span style="font-family:Fraunces,serif;font-size:20px">Studio Dúchas</span><br><span class="small">Architectural design · ${esc(me.me_email||"hello@studioduchas.com")} · studioduchas.com</span></p>
+  <p class="sign">Thank you,<br>${SIGNHTML()}<br><span class="small">Architectural design · ${esc(me.me_email||"hello@studioduchas.com")} · studioduchas.com</span></p>
   <div class="foot"><span>Studio Dúchas is the trading name of ${esc(me.me_name)||"[your name]"}${me.me_addr?", "+esc(me.me_addr):""}.</span><span>${esc(s.num)}</span></div>`;
   LS.setItem("sdi-current", JSON.stringify(s));
   return {s, total, due, title, me};
@@ -266,7 +269,7 @@ function emailText(){
 Thank you for your payment of ${gbp(total)}. I've attached a receipted copy of invoice ${s.num} for your records.
 
 Kind regards,
-Studio Dúchas
+${SIGNOFF()}
 ${me.me_email||"hello@studioduchas.com"}` :
 `Hi ${first},
 
@@ -280,7 +283,7 @@ You can also pay by card here: ${me.me_card}`:""}
 Any questions, just reply to this email.
 
 Kind regards,
-Studio Dúchas
+${SIGNOFF()}
 ${me.me_email||"hello@studioduchas.com"}`;
   $("mailto").href = `mailto:${encodeURIComponent(s.email)}?subject=${encodeURIComponent($("emSubj").value)}&body=${encodeURIComponent($("emBody").value)}`;
   emailBox.classList.add("on");

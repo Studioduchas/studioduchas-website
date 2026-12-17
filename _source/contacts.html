@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Contacts | Studio Dúchas</title>
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<style>
+/*STYLE*/
+body{background:var(--lime)}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:3}
+.top h1{font-size:26px}
+.top .btns{display:flex;flex-wrap:wrap;gap:6px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;padding:14px 20px 6px;align-items:center}
+.bar input[type=search]{flex:1 1 220px;min-width:0}
+.bar select{font:inherit;padding:7px;border:1px solid var(--stone);border-radius:6px;background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:4px 20px 10px}
+.chip{border:1px solid var(--stone);background:#fff;border-radius:99px;padding:4px 11px;font-size:13px;cursor:pointer;color:var(--oak)}
+.chip.on{background:var(--slate);border-color:var(--slate);color:var(--lime)}
+.chip span{opacity:.7;margin-left:3px}
+.list{padding:0 20px 120px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.cc{background:#fff;border-radius:8px;padding:10px 12px 10px 38px;box-shadow:0 1px 3px rgba(0,0,0,.08);position:relative;font-size:13.5px;cursor:pointer;border-left:3px solid var(--slate)}
+.cc.client{border-left-color:var(--turf)}
+.cc.dnc{opacity:.55;border-left-color:#a4462f}
+.cc input.sel{position:absolute;left:11px;top:13px;width:17px;height:17px;margin:0}
+.cc .n{font-weight:700}
+.cc .t{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--turf);font-weight:700}
+.cc .d{color:#4a4740;margin-top:3px;word-break:break-word}
+.cc .tags{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px}
+.tag{font-size:11px;border-radius:3px;padding:1px 6px;background:#eee;color:#4a4740}
+.tag.ok{background:#dbe8df;color:#2f5a3b}
+.tag.ask{background:#f3e7d3;color:#7a5a25}
+.tag.no{background:#f6d5d0;color:#8a2f1f}
+.selbar{position:fixed;left:0;right:0;bottom:0;background:var(--oak);color:var(--lime);padding:12px 20px;display:none;gap:10px;align-items:center;flex-wrap:wrap;z-index:4}
+.selbar.on{display:flex}
+.selbar .btn{background:var(--lime);color:var(--oak)}
+.selbar .btn.ghost{background:none;color:var(--lime);border-color:var(--lime)}
+.modal{display:none;position:fixed;inset:0;background:rgba(43,42,39,.45);align-items:flex-start;justify-content:center;padding:20px;z-index:9;overflow:auto}
+.modal.on{display:flex}
+.modal .card{background:var(--lime);border-radius:10px;max-width:640px;width:100%;padding:20px}
+.modal select{width:100%;font:inherit;padding:7px;border:1px solid var(--stone);border-radius:6px;background:#fff}
+.hint{font-size:12.5px;color:#6b665d;margin:4px 0 0}
+.empty-note{color:#6b665d;font-size:14px;padding:10px 2px;grid-column:1/-1}
+.warnbox{background:#f3e7d3;border-radius:6px;padding:8px 10px;font-size:13px;margin:8px 0}
+.projs{font-size:12.5px;color:#4a4740;margin:6px 0 0}
+</style>
+</head>
+<body>
+<div class="top">
+  <div><h1>Contacts</h1><p class="sub" style="margin:0">Private page. Clients, trades and professionals. Saved only in this browser. Export a backup to move it.</p></div>
+  <div class="btns">
+    <button type="button" class="btn small" id="newC">+ New contact</button>
+    <button type="button" class="btn ghost small" id="exp">Export backup</button>
+    <label class="btn ghost small" style="cursor:pointer">Import<input type="file" id="imp" accept=".json,.csv" hidden></label>
+    <a class="btn ghost small" href="projects-tracker.html">Projects</a>
+    <a class="btn ghost small" href="appointment-builder.html">Appointment</a>
+    <a class="btn ghost small" href="handover-pack.html">Handover</a>
+  </div>
+</div>
+<div class="bar">
+  <input type="search" id="q" placeholder="Search name, business, town, notes…">
+  <select id="fCons"><option value="">Any permission</option><option>Agreed</option><option>Asked</option><option>Not asked</option><option>Declined</option></select>
+  <button type="button" class="btn ghost small" id="selAll">Select all shown</button>
+</div>
+<div class="chips" id="chips"></div>
+<div class="list" id="list"></div>
+
+<div class="selbar" id="selbar"><b id="selN">0 selected</b>
+  <button type="button" class="btn small" id="mailSel">Email selected</button>
+  <button type="button" class="btn ghost small" id="clrSel">Clear</button>
+</div>
+
+<div class="modal" id="ed"><div class="card">
+  <h2 style="font-size:22px;margin-bottom:4px" id="edTitle">Contact</h2>
+  <div class="row2"><div><label class="f">Type</label><select id="e_type"></select></div><div><label class="f">Town or area</label><input type="text" id="e_town"></div></div>
+  <div class="row2"><div><label class="f">Person's name</label><input type="text" id="e_name"></div><div><label class="f">Business</label><input type="text" id="e_business"></div></div>
+  <div class="row2"><div><label class="f">Email</label><input type="email" id="e_email"></div><div><label class="f">Phone</label><input type="text" id="e_phone"></div></div>
+  <label class="f">Website</label><input type="text" id="e_web">
+  <label class="f">What they do / why recommend them</label><input type="text" id="e_blurb" placeholder="e.g. Extensions and attic conversions, Derry and Strabane">
+  <div id="partnerOnly">
+    <div class="row2"><div><label class="f">Permission to share their details with clients</label><select id="e_consent"><option>Not asked</option><option>Asked</option><option>Agreed</option><option>Declined</option></select></div><div><label class="f">Date of permission</label><input type="date" id="e_consentDate"></div></div>
+    <p class="hint">Only contacts marked <b>Agreed</b> can be added to a client's recommended contacts. Keep their reply email as your record.</p>
+    <div class="row2"><div><label class="f">Checked against your do-not-accept list?</label><select id="e_check"><option>Not yet</option><option>Clear</option><option>Do not contact</option></select></div><div><label class="f">Last contacted</label><input type="date" id="e_last"></div></div>
+  </div>
+  <label class="f">Notes</label><textarea id="e_notes"></textarea>
+  <div class="projs" id="e_projs"></div>
+  <div class="actions" style="position:static;border:0;background:none">
+    <button type="button" class="btn" id="saveC">Save</button>
+    <button type="button" class="btn ghost" id="mailOne">Email</button>
+    <button type="button" class="btn ghost" id="closeC">Close</button>
+    <button type="button" class="btn ghost" id="delC" style="margin-left:auto">Delete</button>
+  </div>
+</div></div>
+
+<div class="modal" id="mail"><div class="card">
+  <h2 style="font-size:22px;margin-bottom:4px">Email</h2>
+  <p class="sub" id="mailWho"></p>
+  <label class="f">Template</label><select id="tpl"></select>
+  <label class="f">Subject</label><input type="text" id="mSubj">
+  <label class="f">Message</label><textarea id="mBody" style="min-height:260px"></textarea>
+  <div id="mWarn"></div>
+  <div class="actions" style="position:static;border:0;background:none">
+    <a class="btn" id="mGo" href="#">Open in email app</a>
+    <button type="button" class="btn ghost" id="mCopy">Copy message</button>
+    <button type="button" class="btn ghost" id="mClose">Close</button>
+  </div>
+  <p class="hint">Groups go in BCC, so nobody sees anyone else's address. Opening the email marks everyone as contacted today.</p>
+</div></div>
+
+<script>
+let LS; try { LS = window.localStorage; LS.getItem("x"); } catch(e) { LS = {getItem(){return null}, setItem(){}}; }
+const $ = id => document.getElementById(id);
+const esc = s => String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const FN = () => { try { return ((JSON.parse(localStorage.getItem("sdi-me"))||{}).me_name||"").trim().split(/\s+/)[0]||""; } catch(e){ return ""; } };
+const SIGNOFF = () => (FN()?FN()+"\n":"") + "Studio Dúchas";
+const SIGNHTML = () => (FN()?`<span style="font-family:Fraunces,serif;font-size:20px">${esc(FN())}</span><br><b style="font-size:14px">Studio Dúchas</b>`:`<span style="font-family:Fraunces,serif;font-size:20px">Studio Dúchas</span>`);
+const today = () => { const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const fmt = d => d ? new Date(d+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}) : "";
+function getJSON(k, d){ try { return JSON.parse(LS.getItem(k)) ?? d; } catch(e){ return d; } }
+const TYPES = ["Client","Builder","Structural engineer","Interior designer","Kitchen or bathroom showroom","Windows and doors","Landscape designer","Surveyor","Estate agent","Developer","Mortgage broker","Solicitor","Supplier","Other trade","Other"];
+const FIELDS = ["type","town","name","business","email","phone","web","blurb","consent","consentDate","check","last","notes"];
+let C = getJSON("sdc-contacts", []), editing = null, fType = "", sel = new Set();
+const save = () => LS.setItem("sdc-contacts", JSON.stringify(C));
+const label = c => c.business && c.name ? `${c.name}, ${c.business}` : (c.business || c.name || "No name");
+const isClient = c => c.type === "Client";
+
+function shown(){
+  const q = $("q").value.trim().toLowerCase(), fc = $("fCons").value;
+  return C.filter(c => (!fType || c.type===fType) && (!fc || (!isClient(c) && (c.consent||"Not asked")===fc)) &&
+    (!q || FIELDS.map(k=>c[k]||"").join(" ").toLowerCase().includes(q)))
+    .sort((a,b)=>(a.type===b.type?0:a.type==="Client"?-1:b.type==="Client"?1:a.type.localeCompare(b.type)) || label(a).localeCompare(label(b)));
+}
+function render(){
+  const counts = {}; C.forEach(c=>counts[c.type]=(counts[c.type]||0)+1);
+  $("chips").innerHTML = `<button type="button" class="chip ${fType?"":"on"}" data-t="">All<span>${C.length}</span></button>` +
+    TYPES.filter(t=>counts[t]).map(t=>`<button type="button" class="chip ${fType===t?"on":""}" data-t="${esc(t)}">${esc(t)}<span>${counts[t]}</span></button>`).join("");
+  const L = shown();
+  $("list").innerHTML = L.length ? L.map(c=>{
+    const cons = isClient(c) ? "" : `<span class="tag ${({Agreed:"ok",Asked:"ask",Declined:"no"})[c.consent]||""}">${c.consent==="Agreed"?"Can recommend":c.consent==="Declined"?"Don't share":c.consent==="Asked"?"Permission asked":"Permission not asked"}</span>`;
+    const chk = !isClient(c) && c.check!=="Clear" ? `<span class="tag ${c.check==="Do not contact"?"no":"ask"}">${c.check==="Do not contact"?"Do not contact":"List check: not yet"}</span>` : "";
+    return `<div class="cc ${isClient(c)?"client":""} ${c.check==="Do not contact"?"dnc":""}" data-id="${c.id}">
+      <input type="checkbox" class="sel" data-sel="${c.id}" ${sel.has(c.id)?"checked":""} aria-label="Select">
+      <div class="t">${esc(c.type)}${c.town?" · "+esc(c.town):""}</div>
+      <div class="n">${esc(label(c))}</div>
+      <div class="d">${esc(c.blurb||"")}${c.blurb&&(c.email||c.phone)?"<br>":""}${esc([c.email,c.phone].filter(Boolean).join(" · "))}</div>
+      <div class="tags">${cons}${chk}${c.last?`<span class="tag">Contacted ${fmt(c.last)}</span>`:""}</div></div>`; }).join("")
+    : `<p class="empty-note">${C.length?"No contacts match.":"No contacts yet. Add one, or import your referral partner list (CSV) or a backup."}</p>`;
+  $("selN").textContent = `${sel.size} selected`; $("selbar").classList.toggle("on", sel.size>0);
+}
+
+function open(c){
+  editing = c;
+  $("edTitle").textContent = c.created && C.includes(c) ? label(c) : "New contact";
+  FIELDS.forEach(k=>{ const el=$("e_"+k); if(el) el.value = c[k] ?? (k==="consent"?"Not asked":k==="check"?"Not yet":""); });
+  toggleType();
+  const projs = getJSON("sdt-projects",[]).filter(p => c.email && p.email && p.email.toLowerCase()===c.email.toLowerCase());
+  $("e_projs").innerHTML = projs.length ? "Projects: " + projs.map(p=>esc((p.project||"Project")+" ("+p.stage+")")).join(", ") : "";
+  $("delC").textContent = "Delete"; delete $("delC").dataset.arm;
+  $("ed").classList.add("on");
+}
+function toggleType(){ $("partnerOnly").style.display = $("e_type").value==="Client" ? "none" : ""; }
+function commit(){
+  FIELDS.forEach(k=>{ const el=$("e_"+k); if(el) editing[k]=el.value.trim(); });
+  if(editing.consent==="Agreed" && !editing.consentDate) editing.consentDate = today();
+  editing.updated = new Date().toISOString();
+  if(!C.includes(editing)) C.push(editing);
+  save(); $("ed").classList.remove("on"); render();
+}
+function blank(extra){ return {id:"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6), type:"Builder", consent:"Not asked", check:"Not yet", created:new Date().toISOString(), ...extra}; }
+
+/* ---------- Email ---------- */
+const SIGN = () => "Kind regards,\n" + SIGNOFF() + "\nArchitectural design · Visuals · Planning · Concept design\nhello@studioduchas.com · studioduchas.com";
+const TPL = {
+  intro: ["Introduce Studio Dúchas", "Studio Dúchas: architectural design in the North West",
+`{hi}
+
+I'm getting in touch from Studio Dúchas, a small architectural design studio based in Derry. We prepare planning drawings for extensions and new homes, concept designs and architectural visuals for homeowners across the North West.
+
+Many of my clients need a good {trade} once their drawings are done, and I'd like to be able to point them towards people I trust. Equally, if your customers ever need planning drawings or visuals, I'd be glad to help.
+
+You can see our services and prices at studioduchas.com. I'd be happy to call in or have a quick chat whenever suits you.
+
+${SIGN()}`],
+  permission: ["Ask permission to recommend them", "Can I recommend you to my clients?",
+`{hi}
+
+I'd like to add you to the list of recommended contacts I give to Studio Dúchas clients. It would show your business name, what you do and your contact details, and clients would contact you directly. There's no fee either way, and I don't take a commission.
+
+Could you reply to say whether you're happy for me to do that, and confirm the best phone number and email to give out? You can ask me to remove you at any time.
+
+${SIGN()}`],
+  thanks: ["Thank you for a referral", "Thank you for the recommendation",
+`{hi}
+
+Thank you for recommending Studio Dúchas. It really means a lot to a small studio, and I'll make sure they're well looked after.
+
+If I can ever return the favour, just let me know.
+
+${SIGN()}`],
+  news: ["News or new service", "News from Studio Dúchas",
+`{hi}
+
+A quick update from Studio Dúchas: [your news here].
+
+As always, you can see our services and prices at studioduchas.com, and I'm happy to talk through any project.
+
+${SIGN()}`],
+  season: ["Season's greetings", "Season's greetings from Studio Dúchas",
+`{hi}
+
+Wishing you a very happy Christmas and all the best for the new year. Thank you for your support this year, and I look forward to working together again.
+
+${SIGN()}`],
+  client: ["Client check-in", "Checking in on your project",
+`{hi}
+
+I hope all's well. I just wanted to check in and see how the project is going, and whether there's anything you need from me.
+
+${SIGN()}`],
+  blank: ["Blank", "", `{hi}\n\n\n\n${SIGN()}`]
+};
+let mailList = [];
+function startMail(list){
+  mailList = list.filter(c=>c.check!=="Do not contact");
+  const skipped = list.length - mailList.length, noEmail = mailList.filter(c=>!c.email).length;
+  $("mailWho").textContent = mailList.length===1 ? `To ${label(mailList[0])}${mailList[0].email?" <"+mailList[0].email+">":""}` : `To ${mailList.length} contacts, in BCC`;
+  const allClients = mailList.every(isClient);
+  $("tpl").value = allClients ? "client" : (mailList.every(c=>c.consent==="Agreed") ? "news" : "intro");
+  const w = [];
+  if(skipped) w.push(`${skipped} marked "Do not contact" left out.`);
+  if(noEmail) w.push(`${noEmail} have no email address and won't receive it.`);
+  if(mailList.some(c=>!isClient(c) && c.check==="Not yet")) w.push(`Some haven't been checked against your do-not-accept list yet.`);
+  $("mWarn").innerHTML = w.length ? `<div class="warnbox">${w.map(esc).join("<br>")}</div>` : "";
+  fillTpl(); $("mail").classList.add("on");
+}
+function fillTpl(){
+  const t = TPL[$("tpl").value], one = mailList.length===1 ? mailList[0] : null;
+  const first = one && one.name ? one.name.trim().split(/\s+/)[0] : "";
+  const trade = one && !isClient(one) ? one.type.toLowerCase().replace(/^other.*/,"local business") : "builder, engineer or designer";
+  $("mSubj").value = t[1];
+  $("mBody").value = t[2].replace("{hi}", first ? `Hi ${first},` : "Hello,").replace("{trade}", trade);
+  link();
+}
+function link(){
+  const em = mailList.map(c=>c.email).filter(Boolean);
+  const q = `subject=${encodeURIComponent($("mSubj").value)}&body=${encodeURIComponent($("mBody").value)}`;
+  $("mGo").href = em.length===1 ? `mailto:${encodeURIComponent(em[0])}?${q}` : `mailto:hello@studioduchas.com?bcc=${em.map(encodeURIComponent).join(",")}&${q}`;
+}
+$("tpl").innerHTML = Object.entries(TPL).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("");
+$("tpl").onchange = fillTpl; $("mSubj").oninput = link; $("mBody").oninput = link;
+$("mGo").addEventListener("click", ()=>{ const d=today(); mailList.forEach(c=>{ c.last=d; if($("tpl").value==="permission" && c.consent==="Not asked") c.consent="Asked"; }); save(); setTimeout(()=>{ $("mail").classList.remove("on"); render(); }, 300); });
+$("mCopy").onclick = async ()=>{ try{ await navigator.clipboard.writeText($("mBody").value); $("mCopy").textContent="Copied"; }catch(e){ $("mBody").select(); } setTimeout(()=>$("mCopy").textContent="Copy message",1500); };
+$("mClose").onclick = ()=>$("mail").classList.remove("on");
+
+/* ---------- Events ---------- */
+$("e_type").innerHTML = TYPES.map(t=>`<option>${t}</option>`).join("");
+$("e_type").onchange = toggleType;
+$("newC").onclick = ()=>open(blank({type: fType || "Builder"}));
+$("saveC").onclick = commit;
+$("closeC").onclick = ()=>$("ed").classList.remove("on");
+$("mailOne").onclick = ()=>{ commit(); startMail([editing]); };
+$("delC").onclick = ()=>{ const b=$("delC"); if(!b.dataset.arm){ b.dataset.arm=1; b.textContent="Tap again to delete"; return; } C=C.filter(c=>c!==editing); sel.delete(editing.id); save(); $("ed").classList.remove("on"); render(); };
+document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click", e=>{ if(e.target===m) m.classList.remove("on"); }));
+$("chips").onclick = e=>{ const b=e.target.closest(".chip"); if(b){ fType=b.dataset.t; render(); } };
+$("q").oninput = render; $("fCons").onchange = render;
+$("list").addEventListener("click", e=>{
+  const s=e.target.closest("[data-sel]"); if(s){ s.checked?sel.add(s.dataset.sel):sel.delete(s.dataset.sel); render(); return; }
+  const c=e.target.closest(".cc"); if(c) open(C.find(x=>x.id===c.dataset.id));
+});
+$("selAll").onclick = ()=>{ shown().forEach(c=>sel.add(c.id)); render(); };
+$("clrSel").onclick = ()=>{ sel.clear(); render(); };
+$("mailSel").onclick = ()=>startMail(C.filter(c=>sel.has(c.id)));
+
+/* ---------- Backup and import ---------- */
+$("exp").onclick = ()=>{
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify({exported:new Date().toISOString(), contacts:C},null,1)],{type:"application/json"}));
+  a.download=`studio-duchas-contacts-${today()}.json`; a.click();
+};
+function parseCSV(t){
+  const rows=[]; let r=[], f="", q=false;
+  for(let i=0;i<t.length;i++){ const ch=t[i];
+    if(q){ if(ch=='"'){ if(t[i+1]=='"'){ f+='"'; i++; } else q=false; } else f+=ch; }
+    else if(ch=='"') q=true; else if(ch==","){ r.push(f); f=""; } else if(ch=="\n"||ch=="\r"){ if(ch=="\r"&&t[i+1]=="\n") i++; r.push(f); rows.push(r); r=[]; f=""; } else f+=ch; }
+  if(f||r.length){ r.push(f); rows.push(r); }
+  return rows.filter(x=>x.some(v=>v.trim()));
+}
+function note(t, warn){ $("list").insertAdjacentHTML("afterbegin", `<div class="empty-note" style="color:${warn?"#a4462f":"var(--slate)"};font-weight:700">${esc(t)}</div>`); }
+$("imp").onchange = async e=>{
+  const f=e.target.files[0]; if(!f) return; const txt=(await f.text()).replace(/^\uFEFF/,"");
+  let added=0, updated=0;
+  const merge = n => { const k = (n.email||n.business||n.name||"").toLowerCase(); const ex = C.find(c=>c.id===n.id || (k && (c.email||c.business||c.name||"").toLowerCase()===k));
+    if(ex){ if(!n.updated || (n.updated||"")>(ex.updated||"")){ Object.assign(ex, n, {id:ex.id}); updated++; } } else { C.push(blank(n)); added++; } };
+  try{
+    if(/\.json$/i.test(f.name)){ const d=JSON.parse(txt); (d.contacts||[]).forEach(merge); }
+    else { const rows=parseCSV(txt), h=rows.shift().map(x=>x.trim().toLowerCase());
+      const col = (...names)=>h.findIndex(x=>names.includes(x));
+      const ix = {business:col("business"),name:col("name","contact","person"),type:col("type"),town:col("town","area"),phone:col("phone"),email:col("email"),web:col("website","web"),blurb:col("why they're a fit","what they do","blurb"),notes:col("notes"),consent:col("permission","consent"),check:col("checked against 'do not accept' list?","check")};
+      rows.forEach(r=>{ const n={}; for(const k in ix) if(ix[k]>=0 && r[ix[k]]) n[k]=r[ix[k]].trim();
+        if(n.type && !TYPES.includes(n.type)) n.type = ({Engineer:"Structural engineer",Showroom:"Kitchen or bathroom showroom","Estate agent":"Estate agent",Developer:"Developer"})[n.type] || "Other trade";
+        if(n.check && !["Not yet","Clear","Do not contact"].includes(n.check)) n.check="Not yet";
+        if(n.business||n.name) merge(n); }); }
+    save(); render(); note(`Imported: ${added} new, ${updated} updated.`);
+  }catch(err){ render(); note("That file couldn't be read. Use a contacts backup (.json) or a CSV with a header row.", true); }
+  e.target.value="";
+};
+
+/* Open a contact passed from another tool, e.g. contacts-book.html#new=client */
+(function(){
+  const h = new URLSearchParams(location.hash.slice(1));
+  if(h.get("new")==="client"){ const p = getJSON("sdc-pending", null); if(p){ LS.setItem("sdc-pending","null");
+    const ex = C.find(c=>p.email && c.email && c.email.toLowerCase()===p.email.toLowerCase()); open(ex || blank({type:"Client", ...p})); } }
+})();
+render();
+</script>
+</body>
+</html>

@@ -96,6 +96,12 @@ ul.ni{margin:4px 0;padding-left:18px;font-size:13px;color:#4a4740}
 .sig .line{border-bottom:1px solid var(--oak);height:30px;margin-bottom:4px}
 .sum td:first-child{width:40%;color:#6b665d}
 @media print{.sig,.to{grid-template-columns:1fr 1fr!important}.sheet td{padding:5px 0}.note{margin-bottom:8px}.sheet h2{margin:14px 0 6px}.to{margin:14px 0}}
+.recp{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:6px;background:#fff;padding:6px 10px}
+.recp .g{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--turf);font-weight:700;margin:8px 0 2px}
+.recp label{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;padding:3px 0;cursor:pointer}
+.recp label input{margin-top:3px}
+.recs td:first-child{width:34%}
+.recs .tp{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--turf);font-weight:700}
 </style>
 </head>
 <body>
@@ -132,6 +138,11 @@ ul.ni{margin:4px 0;padding-left:18px;font-size:13px;color:#4a4740}
     <button type="button" class="btn ghost small" id="addCd">+ Add condition</button>
   </fieldset>
 
+  <fieldset><legend>Recommended contacts</legend>
+    <p class="sub" style="margin-top:0">Tick who this client may need next, such as builders, interior designers or showrooms. Only contacts who've agreed are listed.</p>
+    <div id="recPick"></div>
+  </fieldset>
+
   <fieldset><legend>Feedback page</legend>
     <label class="f">Review link (e.g. your Google review link)</label><input type="text" data-k="review" placeholder="Leave blank to ask by email instead">
   </fieldset>
@@ -159,9 +170,35 @@ ul.ni{margin:4px 0;padding-left:18px;font-size:13px;color:#4a4740}
 </div></div>
 
 <script>
+/* Recommended contacts: shared by the appointment and handover builders (injected by build.py) */
+let RECS_SEL = [];
+const RECS_CSS = `.recp{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:6px;background:#fff;padding:6px 10px}
+.recp .g{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--turf);font-weight:700;margin:8px 0 2px}
+.recp label{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;padding:3px 0;cursor:pointer}
+.recp label input{margin-top:3px}
+.recs td:first-child{width:34%}
+.recs .tp{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--turf);font-weight:700}`;
+function recAgreed(){ return getJSON("sdc-contacts",[]).filter(c=>c.type!=="Client" && c.consent==="Agreed" && c.check!=="Do not contact"); }
+function recPicker(el, onchange){
+  const A = recAgreed(), all = getJSON("sdc-contacts",[]).filter(c=>c.type!=="Client");
+  if(!A.length){ el.innerHTML = `<p class="sub">${all.length?"None of your contacts have agreed to be recommended yet.":"No contacts yet."} Mark them as <b>Agreed</b> in <a href="contacts-book.html">Contacts</a>.</p>`; return; }
+  const types = [...new Set(A.map(c=>c.type))].sort();
+  el.innerHTML = `<div class="recp">${types.map(t=>`<div class="g">${t}</div>`+A.filter(c=>c.type===t).map(c=>`<label><input type="checkbox" data-rec="${c.id}" ${RECS_SEL.includes(c.id)?"checked":""}><span>${esc(c.business||c.name)}${c.town?` <span class="sub">· ${esc(c.town)}</span>`:""}</span></label>`).join("")).join("")}</div>`;
+  el.onchange = e=>{ const id=e.target.dataset.rec; if(!id) return; e.stopPropagation(); RECS_SEL = e.target.checked ? [...new Set([...RECS_SEL,id])] : RECS_SEL.filter(x=>x!==id); onchange(); };
+}
+function recHTML(intro){
+  const A = recAgreed(), L = RECS_SEL.map(id=>A.find(c=>c.id===id)).filter(Boolean);
+  if(!L.length) return "";
+  return `<h2>Recommended contacts</h2><p class="small">${intro} They're independent businesses: you contact and pay them directly, and agree your own terms with them. Studio Dúchas receives no fee or commission for recommending them.</p>
+  <table class="recs">${L.map(c=>`<tr><td><div class="tp">${esc(c.type)}</div><b>${esc(c.business||c.name)}</b>${c.business&&c.name?"<br>"+esc(c.name):""}</td><td>${c.blurb?esc(c.blurb)+"<br>":""}${[c.phone,c.email,c.web].filter(Boolean).map(esc).join(" · ")}${c.town?`<br><span class="small">${esc(c.town)}</span>`:""}</td></tr>`).join("")}</table>`;
+}
+
 let LS; try { LS = window.localStorage; LS.getItem("x"); } catch(e) { LS = {getItem(){return null}, setItem(){}}; }
 const $ = id => document.getElementById(id);
 const esc = s => String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const FN = () => { try { return ((JSON.parse(localStorage.getItem("sdi-me"))||{}).me_name||"").trim().split(/\s+/)[0]||""; } catch(e){ return ""; } };
+const SIGNOFF = () => (FN()?FN()+"\n":"") + "Studio Dúchas";
+const SIGNHTML = () => (FN()?`<span style="font-family:Fraunces,serif;font-size:20px">${esc(FN())}</span><br><b style="font-size:14px">Studio Dúchas</b>`:`<span style="font-family:Fraunces,serif;font-size:20px">Studio Dúchas</span>`);
 const fmtDate = d => d ? new Date(d+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}) : "";
 function getJSON(k, d){ try { return JSON.parse(LS.getItem(k)) ?? d; } catch(e){ return d; } }
 const DEFAULT_DRS = [["01","Site location plan","1:1250"],["02","Block plan","1:500"],["03","Existing plans and elevations","1:100"],["04","Proposed floor plans","1:50"],["05","Proposed elevations","1:100"]];
@@ -234,6 +271,7 @@ function render(){
   <p class="small">This is general guidance, not legal advice. Every project is different, so ask if you're unsure about anything.</p>
 
   <div class="pb"></div>
+  ${recHTML("These are people we know and trust, who may help with the next stage.")}
   <h2>Thank you</h2>
   <p class="note">If you've enjoyed working with Studio Dúchas, a short review would mean a great deal to a small studio.${s.review?` You can leave one here: <a href="${esc(s.review)}">${esc(s.review)}</a>`:" Just reply to my email with a few lines."}</p>
   <p class="note">I'd also love to photograph the finished project. Please tick what you're happy with and return this page, or reply to my email.</p>
@@ -244,9 +282,9 @@ function render(){
     <p style="margin:8px 0 4px" class="small">Your address, house number and surname are never shown. You can withdraw this permission for future use at any time.</p>
     <div class="sig"><div><div class="line"></div>Name(s)</div><div><div class="line"></div>Date</div></div>
   </div>
-  <p class="sign">With thanks,<br><span style="font-family:Fraunces,serif;font-size:20px">Studio Dúchas</span><br><span class="small">Architectural design · ${esc(me.me_email||"hello@studioduchas.com")} · studioduchas.com</span></p>
+  <p class="sign">With thanks,<br>${SIGNHTML()}<br><span class="small">Architectural design · ${esc(me.me_email||"hello@studioduchas.com")} · studioduchas.com</span></p>
   <div class="foot"><span>Studio Dúchas · project handover</span><span>${esc(s.ref||"")}</span></div>`;
-  LS.setItem("sdh-current", JSON.stringify(H));
+  H.recs = RECS_SEL; LS.setItem("sdh-current", JSON.stringify(H));
 }
 
 function emailText(){
@@ -265,7 +303,7 @@ If you have a moment, I'd really appreciate a short review${H.review?` here: ${H
 Thank you for choosing Studio Dúchas. Good luck with the build, and do get in touch if anything comes up.
 
 Kind regards,
-Studio Dúchas`;
+${SIGNOFF()}`;
   $("mailto").href = `mailto:${encodeURIComponent(H.email||"")}?subject=${encodeURIComponent($("emSubj").value)}&body=${encodeURIComponent($("emBody").value)}`;
   emailBox.classList.add("on");
 }
@@ -294,10 +332,11 @@ $("addDr").onclick=()=>{ H.drs.push({n:String(H.drs.length+1).padStart(2,"0"),t:
 $("addCd").onclick=()=>{ H.cds.push({t:"",before:false}); drawCds(); render(); };
 $("emailBtn").onclick=emailText;
 $("copyEm").onclick=()=>{ navigator.clipboard.writeText($("emBody").value); $("copyEm").textContent="Copied"; setTimeout(()=>$("copyEm").textContent="Copy message",1500); };
-$("newBtn").onclick=()=>{ const b=$("newBtn"); if(!b.dataset.arm){ b.dataset.arm=1; b.textContent="Tap again to start"; setTimeout(()=>{delete b.dataset.arm;b.textContent="New pack";},3000); return; } delete b.dataset.arm; b.textContent="New pack"; H=blank(); fill(); render(); };
+$("newBtn").onclick=()=>{ const b=$("newBtn"); if(!b.dataset.arm){ b.dataset.arm=1; b.textContent="Tap again to start"; setTimeout(()=>{delete b.dataset.arm;b.textContent="New pack";},3000); return; } delete b.dataset.arm; b.textContent="New pack"; H=blank(); RECS_SEL=[]; recPicker($("recPick"), render); fill(); render(); };
 window.addEventListener("beforeprint", ()=>{ document.title=`Studio Duchas handover${H.client?" - "+H.client:""}`; });
 window.addEventListener("afterprint", ()=>{ document.title="Handover pack | Studio Dúchas"; });
 
+RECS_SEL = H.recs||[]; recPicker($("recPick"), render);
 drawPick(); fill(); render();
 </script>
 </body>
