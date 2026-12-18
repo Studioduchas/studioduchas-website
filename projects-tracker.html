@@ -240,10 +240,13 @@ const save = () => LS.setItem("sdt-projects", JSON.stringify(P));
 
 function money(p){
   const inv = Object.values(getJSON("sdi-all",{})).filter(i=>p.qref && i.qref===p.qref);
-  const paid = inv.filter(i=>i.paid).reduce((a,i)=>a+(+i.total||0),0);
-  const billed = inv.reduce((a,i)=>a+(+i.total||0),0);
-  const fee = +p.fee||0;
-  return {inv, paid, billed, fee, owed: Math.max(0, fee-paid)};
+  const cns = inv.filter(i=>i.type==="cn"), invs = inv.filter(i=>i.type!=="cn");
+  const refunded = cns.filter(i=>i.paid && !(i.cnHow||"").startsWith("Taken")).reduce((a,i)=>a+Math.abs(+i.total||0),0);
+  const credited = cns.filter(i=>i.cnWhy!=="Overpayment").reduce((a,i)=>a+Math.abs(+i.total||0),0);
+  const paid = invs.filter(i=>i.paid).reduce((a,i)=>a+(+i.total||0),0) - refunded;
+  const billed = invs.reduce((a,i)=>a+(+i.total||0),0);
+  const fee = Math.max(0, (+p.fee||0) - credited);
+  return {inv, paid, billed, fee, credited, owed: Math.max(0, fee-paid)};
 }
 const isLate = p => p.hold ? !!(p.holdUntil && p.holdUntil <= today()) : (p.next && p.nextDate && p.nextDate < today() && !["Complete","Lost"].includes(p.stage));
 /* ---------- quote expiry ---------- */
@@ -341,7 +344,7 @@ function open(p){
 function drawMoney(){
   const m = money({qref:$("e_qref").value, fee:$("e_fee").value});
   $("e_money").innerHTML = `<div>Fee<b>${gbp(m.fee)}</b></div><div>Paid<b>${gbp(m.paid)}</b></div><div>Still owed<b>${gbp(m.owed)}</b></div>` +
-    `<p class="inv" style="grid-column:1/-1">${m.inv.length ? "Invoices: " + m.inv.map(i=>`${esc(i.num)} ${gbp(i.total)} ${i.paid?"(paid)":"(unpaid)"}`).join(" · ") : "No invoices with this quote reference yet. Paid amounts come from invoices marked paid in the invoice builder."}</p>`;
+    `<p class="inv" style="grid-column:1/-1">${m.inv.length ? "Invoices: " + m.inv.map(i=>i.type==="cn"?`${esc(i.num)} credit ${gbp(Math.abs(i.total))} ${i.paid?((i.cnHow||"").startsWith("Taken")?"(applied)":"(refunded)"):"(not settled)"}`:`${esc(i.num)} ${gbp(i.total)} ${i.paid?"(paid)":"(unpaid)"}`).join(" · ") : "No invoices with this quote reference yet. Paid amounts come from invoices marked paid in the invoice builder."}</p>`;
 }
 function edShow(){ $("holdRow").style.display = $("e_hold").checked ? "" : "none"; $("lostBox").style.display = $("e_stage").value==="Lost" ? "" : "none"; }
 function commit(){
