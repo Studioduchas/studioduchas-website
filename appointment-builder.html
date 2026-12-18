@@ -123,8 +123,9 @@ details.me summary{cursor:pointer;font-weight:600;color:var(--slate)}
 <body>
 <div class="app">
 <form class="panel" id="f" onsubmit="return false">
-  <h1>Letter of appointment</h1>
+  <h1 id="pageH">Letter of appointment</h1>
   <p class="sub">Private page. Not linked from the site. Saved on this device and in your studio cloud.</p>
+  <div class="toggle" id="kindT" style="margin-bottom:14px"><button type="button" data-kind="letter">Letter (homeowners)</button><button type="button" data-kind="visuals">Visuals order (trade)</button></div>
 
   <details class="me" id="meBox"><summary>Your details (shared with invoices)</summary>
     <label class="f">Your full name (shown as the owner in the terms)</label><input type="text" id="me_name">
@@ -148,6 +149,14 @@ details.me summary{cursor:pointer;font-weight:600;color:var(--slate)}
     <div class="row2"><div><label class="f">Date</label><input type="date" id="date"></div><div><label class="f">Quote reference</label><input type="text" id="qref"></div></div>
   </fieldset>
 
+  <fieldset id="vBox" style="display:none"><legend>Visuals order</legend>
+    <label class="f">Contact name (for the email greeting)</label><input type="text" id="vContact" placeholder="e.g. Declan McLaughlin">
+    <label class="f">Views (one per line)</label><textarea id="vViews" placeholder="e.g. Front elevation, street view, dusk&#10;Rear garden view, daytime&#10;Kitchen and dining interior"></textarea>
+    <label class="f">What you'll deliver</label><input type="text" id="vDeliver" value="High-resolution JPEG images (4000 px wide), plus web-size copies">
+    <label class="f">What you need from them</label><input type="text" id="vInfo" value="Planning or construction drawings (PDF, and CAD if available), and material and colour choices">
+    <label class="chk"><input type="checkbox" id="vRegular"> <span>Regular client: invoice in full on delivery (no deposit)</span></label>
+  </fieldset>
+
   <fieldset><legend>Details</legend>
     <label class="f">Your brief, in the client's words</label><textarea id="brief" placeholder="e.g. To extend the kitchen to the rear to create an open-plan kitchen, dining and family space."></textarea>
     <label class="f">Design options and changes included</label><input type="text" id="revs" value="Two layout options, then one round of changes at each stage">
@@ -155,7 +164,7 @@ details.me summary{cursor:pointer;font-weight:600;color:var(--slate)}
     <label class="f">Upfront payment %</label><input type="number" id="upfront" value="50" min="0" max="100">
   </fieldset>
 
-  <fieldset><legend>Recommended contacts</legend>
+  <fieldset id="recBox"><legend>Recommended contacts</legend>
     <p class="sub" style="margin-top:0">Tick anyone this client will need early on, such as a structural engineer or surveyor. Only contacts who've agreed are listed.</p>
     <div id="recPick"></div>
     <button type="button" class="btn ghost small" id="saveClient" style="margin-top:8px">Save client to Contacts</button>
@@ -294,13 +303,20 @@ const SIGNHTML = () => (FN()?`<span style="font-family:Fraunces,serif;font-size:
 const fmtDate = d => d ? new Date(d+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}) : "";
 function getJSON(k, d){ try { return JSON.parse(LS.getItem(k)) ?? d; } catch(e){ return d; } }
 const ME = ["me_name","me_addr","me_email","me_cap"];
-const FIELDS = ["client","email","addr","project","site","date","qref","brief","revs","time","upfront"];
+const FIELDS = ["client","email","addr","project","site","date","qref","brief","revs","time","upfront","vViews","vDeliver","vInfo","vContact"];
+let kind = "letter";
+const KDEF = {letter:{revs:"Two layout options, then one round of changes at each stage", time:"e.g. Planning drawings within 4 to 6 weeks of the survey", brief:"e.g. To extend the kitchen to the rear to create an open-plan kitchen, dining and family space."},
+  visuals:{revs:"One round of changes to each view", time:"e.g. First drafts within 10 working days of receiving the drawings", brief:"e.g. Marketing images for a development of four semi-detached homes."}};
+function setKind(k){ if (k===kind) return; const old=KDEF[kind]; kind=k; if ($("revs").value===old.revs) $("revs").value=KDEF[k].revs; $("time").placeholder=KDEF[k].time; $("brief").placeholder=KDEF[k].brief; drawKind(); }
+function drawKind(){ document.querySelectorAll("#kindT button").forEach(b=>b.classList.toggle("on", b.dataset.kind===kind)); const v = kind==="visuals";
+  $("vBox").style.display = v ? "" : "none"; $("recBox").style.display = v ? "none" : ""; $("pageH").textContent = v ? "Visuals order" : "Letter of appointment";
+  $("upfront").closest("label") ; $("upfront").disabled = v || !!issued; $("upfront").previousElementSibling.textContent = v ? "Upfront payment % (set by the regular client tick)" : "Upfront payment %"; }
 let quote = null, signed = "", issued = "", rev = "";
 
 function loadMe(){ const me=getJSON("sdi-me",{}); ME.forEach(k=>{ if(me[k]!==undefined && me[k]!=="") $(k).value=me[k]; }); if(!me.me_name) $("meBox").open=true; }
 function saveMe(){ const me=getJSON("sdi-me",{}); ME.forEach(k=>me[k]=$(k).value); LS.setItem("sdi-me", JSON.stringify(me)); }
-function state(){ const s={quote, recs:RECS_SEL, signed, issued, rev}; FIELDS.forEach(k=>s[k]=$(k).value); return s; }
-function load(s){ quote=s.quote||null; signed=s.signed||""; issued=s.issued||""; rev=s.rev||""; FIELDS.forEach(k=>{ if(s[k]!==undefined) $(k).value=s[k]; }); }
+function state(){ const s={quote, recs:RECS_SEL, signed, issued, rev, kind, vRegular:$("vRegular").checked}; FIELDS.forEach(k=>s[k]=$(k).value); return s; }
+function load(s){ quote=s.quote||null; signed=s.signed||""; issued=s.issued||""; rev=s.rev||""; kind=s.kind||"letter"; $("vRegular").checked=!!s.vRegular; setTimeout(drawKind); FIELDS.forEach(k=>{ if(s[k]!==undefined) $(k).value=s[k]; }); }
 
 const NOT_INCLUDED = ["Council planning fees, paid directly to the council","Structural engineering and calculations","Topographical, drainage, tree, bat or other specialist surveys or reports","Building Regulations drawings and building control fees","Neighbour, party wall or landlord agreements, and legal title or boundary checks","Tendering, contract administration or site inspections during the building work"];
 
@@ -362,7 +378,8 @@ function render(){
   saveMe();
   const s = state(), me = getJSON("sdi-me",{});
   $("qinfo").textContent = quote ? `Fee from quote ${quote.ref}: ${gbp(quote.total)}` : "";
-  const ref = s.qref ? "AP-" + s.qref.replace(/^SD-/,"") + (s.rev ? "-" + s.rev : "") : "";
+  const ref = s.qref ? (kind==="visuals"?"VO-":"AP-") + s.qref.replace(/^SD-/,"") + (s.rev ? "-" + s.rev : "") : "";
+  if (kind==="visuals") { $("upfront").value = s.vRegular ? 0 : 50; s.upfront = $("upfront").value; }
   const up = Math.min(100,Math.max(0,+s.upfront||0));
   const total = quote ? quote.total : 0;
   let rows = quote ? quote.lines.map(l=>`<tr><td>${esc(l.name)}</td><td class="a">${gbp(l.amt)}</td></tr>`).join("") + (quote.disc||[]).map(d=>`<tr class="disc"><td>${esc(d.name)}</td><td class="a">${gbp(d.amt)}</td></tr>`).join("") : `<tr><td class="empty" colspan="2">Import a quote to fill in the fee.</td></tr>`;
@@ -370,6 +387,7 @@ function render(){
   let n = 0;
   const T = terms(me).map(([h,cl])=>`<h3>${h}</h3><ol start="${n+1}">${cl.map(c=>{n++; return `<li>${c}</li>`;}).join("")}</ol>`).join("");
   const missing = !me.me_name;
+  if (kind==="visuals") return renderVO(s, ref, total, up, me, rows, missing);
   $("sheet").innerHTML = `
   ${missing?`<div class="warnbar">Add your full name and address under "Your details" before sending. Highlighted gaps are not printed in colour.</div>`:""}
   <div class="qhead"><img src="img/logo-stacked-lime.svg" alt="Studio Dúchas"><div class="meta"><b>Letter of appointment</b>${ref?"Ref "+esc(ref)+"<br>":""}${fmtDate(s.date)}${s.qref?"<br>Quote "+esc(s.qref):""}</div></div>
@@ -430,18 +448,88 @@ function render(){
   return {s, ref, total, up, me};
 }
 
+function renderVO(s, ref, total, up, me, rows, missing){
+  const views = (s.vViews||"").split("\n").map(x=>x.trim()).filter(Boolean);
+  const pay = s.vRegular ? `The full fee of ${gbp(total)} is invoiced when the images are delivered, due within 14 days.` : `${up}% (${gbp(total*up/100)}) on acceptance, before work starts; ${100-up}% (${gbp(total*(100-up)/100)}) on delivery, before the full-resolution images are released.`;
+  const VT = [
+   `<b>Start and turnaround.</b> The turnaround runs from when we have everything listed under "What we need from you"${s.vRegular?"":" and the deposit has been paid"}.`,
+   `<b>Changes.</b> ${esc(s.revs)} ${/included/i.test(s.revs)?"":"is included."} Further changes, or changes to the design after we start, are charged at £60 an hour, always agreed with you first.`,
+   `<b>What the images show.</b> The images show the design in the drawings you give us. They are illustrations: landscaping, furniture, people, light and materials are an artist's impression, not a specification or a guarantee of the finished building.`,
+   `<b>Using the images.</b> Once paid for, you may use the images for marketing, planning and selling this development, in any media. Copyright stays with Studio Dúchas, and the images may not be used for other sites.`,
+   `<b>Our portfolio.</b> We may show the images in our portfolio and on social media once the scheme is public (planning lodged or marketing begun), crediting Studio Dúchas. We never share your drawings.`,
+   `<b>Payment.</b> Invoices are due within 14 days. ${s.vRegular?"Late payment may delay future orders.":"Full-resolution images are released once the final payment is received."}`,
+   `<b>Cancelling.</b> If you cancel after work has started, you pay for the work done up to that point, at £60 an hour, up to the agreed fee.`,
+   `<b>Liability.</b> Our total liability under this order is limited to the fee for this order. This is a business-to-business agreement governed by the law of Northern Ireland.`];
+  $("sheet").innerHTML = `
+  ${missing?`<div class="warnbar">Add your full name and address under "Your details" before sending. Highlighted gaps are not printed in colour.</div>`:""}
+  <div class="qhead"><img src="img/logo-stacked-lime.svg" alt="Studio Dúchas"><div class="meta"><b>Visuals order</b>${ref?"Ref "+esc(ref)+"<br>":""}${fmtDate(s.date)}${s.qref?"<br>Quote "+esc(s.qref):""}</div></div>
+  <div class="to"><div><div class="k">Client</div>${esc(s.client)||'<span class="empty">Company or client name</span>'}${s.addr?"<br>"+esc(s.addr):""}${s.email?"<br>"+esc(s.email):""}</div>
+  <div><div class="k">Development</div>${esc(s.project)||'<span class="empty">Project</span>'}${s.site?"<br>"+esc(s.site):""}</div></div>
+  ${s.brief?`<p class="note">${esc(s.brief)}</p>`:""}
+  <h2>Images and fee</h2>
+  <table><tr><th>Service</th><th class="a">Fee</th></tr>${rows}</table>
+  <table style="margin-top:10px">
+   <tr><td style="width:34%">Views</td><td>${views.length?`<ol style="margin:0;padding-left:18px">${views.map(v=>`<li>${esc(v)}</li>`).join("")}</ol>`:'<span class="empty">List the views</span>'}</td></tr>
+   <tr><td>You'll receive</td><td>${esc(s.vDeliver)}</td></tr>
+   <tr><td>Changes included</td><td>${esc(s.revs)}</td></tr>
+   ${s.time?`<tr><td>Turnaround</td><td>${esc(s.time)}</td></tr>`:""}
+   <tr><td>What we need from you</td><td>${esc(s.vInfo)}</td></tr>
+   <tr><td>Payment</td><td>${pay}</td></tr>
+   <tr><td>VAT</td><td>No VAT is charged</td></tr>
+  </table>
+  <h2>Terms</h2>
+  <div class="terms"><ol>${VT.map(t=>`<li>${t}</li>`).join("")}</ol></div>
+  <h2>Acceptance</h2>
+  <div class="box">Reply to ${esc(me.me_email||"hello@studioduchas.com")} with <i>"I accept visuals order ${esc(ref)}"</i>, or sign below.
+    <div class="sig">
+      <div><div class="line"></div>Signed for the client</div><div><div class="line"></div>Date</div>
+      <div><div class="line"></div>Name and position</div><div><div class="line"></div>For Studio Dúchas</div>
+    </div>
+  </div>
+  <div class="foot"><span>Studio Dúchas is the trading name of ${me.me_name?esc(me.me_name):"[your name]"}${me.me_addr?", "+esc(me.me_addr):""}.</span><span>${esc(ref)}</span></div>`;
+  LS.setItem("sda-current", JSON.stringify(s));
+  keepLetter(s, ref);
+  return {s, ref, total, up, me};
+}
 let emKind = "acc";
 const longDate = d => new Date(d+"T12:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
 function emailText(){
   if(document.activeElement!==$("emFirst")) $("emFirst").value = FN();
   const {s,ref,total,up,me} = render();
-  const first = (s.client||"").split(/ and | & |,/)[0].trim().split(" ")[0] || "there";
+  const first = ((kind==="visuals" && s.vContact) ? s.vContact : (s.client||"")).split(/ and | & |,/)[0].trim().split(" ")[0] || "there";
   const proj = s.project ? "your "+s.project.charAt(0).toLowerCase()+s.project.slice(1) : "your project";
   const where = s.site || s.addr;
   const note = $("emNote").value.trim();
   const own = note ? note.replace(/([^.!?])$/,"$1.") + "\n\n" : "";
   document.querySelectorAll("#emKind button").forEach(b=>b.classList.toggle("on", b.dataset.k===emKind));
-  $("surveyWrap").style.display = emKind==="sig" ? "" : "none";
+  $("surveyWrap").style.display = emKind==="sig" && kind!=="visuals" ? "" : "none";
+  if (kind === "visuals") {
+    const dev = s.site ? "the development at "+s.site : s.project ? s.project.charAt(0).toLowerCase()+s.project.slice(1) : "your development";
+    const dep = !s.vRegular, sig = emKind==="sig", sign = `Kind regards,\n${SIGNOFF()}\n${me.me_email||"hello@studioduchas.com"}`;
+    $("emHint").textContent = sig ? (dep ? "Copy this into your email and attach the deposit invoice PDF." : "Copy this into your email.") : "Copy this into your email and attach the visuals order PDF.";
+    $("emSubj").value = sig ? `Thank you: visuals order ${ref}` : `Your visuals order from Studio Dúchas (${ref})`;
+    $("emBody").value = sig ?
+`Hi ${first},
+
+${own}Thank you for confirming the visuals order (ref ${ref}). I'm looking forward to getting started on the visuals for ${dev}.
+
+${dep?`I've attached the deposit invoice for ${gbp(total*up/100)}. `:""}To get going, could you send over: ${s.vInfo.charAt(0).toLowerCase()+s.vInfo.slice(1)}?${s.time?` The plan is: ${s.time.charAt(0).toLowerCase()+s.time.slice(1)}.`:""}${dep?" I'll start as soon as the deposit and drawings are in.":" I'll start as soon as the drawings are in, and invoice in full when the images are delivered."}
+
+Thanks again for choosing Studio Dúchas.
+
+${sign}` :
+`Hi ${first},
+
+${own}Thank you for the go-ahead on the visuals for ${dev}. I've attached the visuals order (ref ${ref}). It sets out the views, what you'll receive, the changes included and the fee of ${gbp(total)}.
+
+To confirm, just reply with "I accept visuals order ${ref}", or sign and return the order.
+
+${dep?`Once confirmed, I'll send the ${up}% deposit invoice for ${gbp(total*up/100)}.`:"As usual, I'll invoice in full when the images are delivered."}
+
+${sign}`;
+    $("mailto").href = `mailto:${encodeURIComponent(s.email)}?subject=${encodeURIComponent($("emSubj").value)}&body=${encodeURIComponent($("emBody").value)}`;
+    emailBox.classList.add("on"); return;
+  }
   $("emHint").textContent = emKind==="sig" ? "Copy this into your email and attach the deposit invoice PDF." : "Copy this into your email and attach the letter of appointment PDF.";
   if (emKind === "sig") {
     const sd = $("emSurvey").value;
@@ -494,6 +582,8 @@ function usePick(q){
   if(q.ref!==$("qref").value){ signed=""; issued=""; rev=""; setTimeout(drawSigned); } quote=q;
   $("client").value=q.client||""; $("email").value=q.email||""; $("addr").value=q.addr||""; $("project").value=q.project||""; $("site").value=q.site||""; $("qref").value=q.ref||""; $("upfront").value=q.upfront||50; render(); }
 $("emailBtn").onclick=()=>{ emKind = signed ? "sig" : "acc"; emailText(); };
+$("kindT").onclick=e=>{ if(e.target.dataset.kind && !issued){ setKind(e.target.dataset.kind); render(); } };
+$("vRegular").addEventListener("change", render);
 $("emKind").onclick=e=>{ if(e.target.dataset.k){ emKind=e.target.dataset.k; emailText(); } };
 /* ---------- saved letters ---------- */
 const getA = () => getJSON("sda-all", {});
@@ -544,26 +634,26 @@ $("issueBtn").onclick=()=>{
   emKind = "acc"; emailText();
 };
 function cardFor(P){ const pidQ = quote && quote.pid; const q = $("qref").value; return P.find(p => (pidQ && p.id===pidQ) || (q && p.qref===q)); }
-function drawSigned(){ applyLock(); $("signedInfo").innerHTML = signed ? `Signed letter received ${fmtDate(signed)}. Next: <a href="invoice-builder.html" style="color:#4F6B6E;font-weight:700">deposit invoice</a>.` : ""; }
+function drawSigned(){ applyLock(); $("signedInfo").innerHTML = signed ? `Signed ${fmtDate(signed)}. ${kind==="visuals"&&$("vRegular").checked?"Next: get the drawings and start.":`Next: <a href="invoice-builder.html" style="color:#4F6B6E;font-weight:700">deposit invoice</a>.`}` : ""; }
 $("signedBtn").onclick=()=>{
   const b=$("signedBtn");
   if(!b.dataset.arm){ b.dataset.arm=1; b.textContent="Tap again: signed letter is back"; setTimeout(()=>{delete b.dataset.arm; b.textContent="Mark signed";},3000); return; }
   delete b.dataset.arm; b.textContent="Mark signed";
   signed = new Date().toISOString().slice(0,10); render(); drawSigned();
   try { const P = getJSON("sdt-projects", []); const p = cardFor(P);
-    if (p) { p.signed = signed; if (["Enquiry","Quoted",""].includes(p.stage||"")) p.stage = "Appointed"; p.next = "Send deposit invoice and arrange survey"; p.nextDate = new Date(Date.now()+864e5).toISOString().slice(0,10); p.updated = new Date().toISOString(); LS.setItem("sdt-projects", JSON.stringify(P)); } } catch(e){}
+    if (p) { p.signed = signed; if (["Enquiry","Quoted",""].includes(p.stage||"")) p.stage = "Appointed"; p.next = kind==="visuals" ? ($("vRegular").checked ? "Get the drawings and start the visuals" : "Send deposit invoice and get the drawings") : "Send deposit invoice and arrange survey"; p.nextDate = new Date(Date.now()+864e5).toISOString().slice(0,10); p.updated = new Date().toISOString(); LS.setItem("sdt-projects", JSON.stringify(P)); } } catch(e){}
   emKind = "sig"; emailText();
 };
 recPicker($("recPick"), render);
 $("saveClient").onclick=()=>{ LS.setItem("sdc-pending", JSON.stringify({name:$("client").value, email:$("email").value, town:$("addr").value, notes:[$("project").value,$("qref").value].filter(Boolean).join(" · ")})); location.href="contacts-book.html#new=client"; };
 $("copyEm").onclick=()=>{ navigator.clipboard.writeText($("emBody").value); $("copyEm").textContent="Copied"; setTimeout(()=>$("copyEm").textContent="Copy message",1500); };
-window.addEventListener("beforeprint", ()=>{ document.title = `Studio Duchas letter of appointment ${$("qref").value}${$("client").value?" - "+$("client").value:""}`; });
+window.addEventListener("beforeprint", ()=>{ document.title = `Studio Duchas ${kind==="visuals"?"visuals order":"letter of appointment"} ${$("qref").value}${$("client").value?" - "+$("client").value:""}`; });
 window.addEventListener("afterprint", ()=>{ document.title = "Letter of appointment | Studio Dúchas"; });
 
 loadMe();
 const cur = getJSON("sda-current", null); if (cur) { RECS_SEL = cur.recs||[]; load(cur); } else $("date").value = new Date().toISOString().slice(0,10);
 JP.mount($("jobPick"), {current: ()=>$("qref").value, onPick: usePick});
-render(); drawSigned();
+render(); drawSigned(); drawKind();
 </script>
 </body>
 </html>
