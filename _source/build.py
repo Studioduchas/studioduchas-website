@@ -80,7 +80,7 @@ def page(fname, title, desc, body):
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{full_title}</title>
 <meta name="claude:search" content="Website for Studio Dúchas, a small architectural design studio. Visitors read about its services, its heritage-led approach, and send an enquiry or book a call. Warm lime-wash pages, slate-blue panels and hand-style line drawings of cottages and houses.">
-<meta name="description" content="{desc}">{'<meta name="robots" content="noindex">' if fname == "fee-guide.html" else ""}
+<meta name="description" content="{desc}">{'<meta name="robots" content="noindex">' if fname in ("fee-guide.html", "feedback.html") else ""}
 <link rel="canonical" href="{canon}">
 <meta property="og:title" content="{full_title}">
 <meta property="og:description" content="{desc}">
@@ -286,7 +286,7 @@ privacy = legal("Legal", "Privacy Statement", "How Studio Dúchas collects, uses
  ("Who I am", f"<p>Studio Dúchas is a design studio based in Northern Ireland, and is responsible for the personal data collected through this website. Contact: <a href=\"mailto:{EMAIL}\">{EMAIL}</a>.</p>"),
  ("What I collect", "<ul><li>Your name, email and message when you use the contact form</li><li>Your name, email, phone (if given) and appointment details when you book a call</li><li>Your email, if you tick the box for news and new work</li></ul>"),
  ("Why I use it", "<p>To reply to your enquiry, arrange and hold consultations, and prepare a quote if you ask for one. That's because you asked me to, or because it's needed to provide a service. News emails are sent only if you opt in, and you can unsubscribe at any time.</p>"),
- ("Who else handles it", "<p>Your data passes through the services that run this site: GitHub Pages (hosting), Web3Forms (delivering contact form messages by email), Supabase (storing enquiries securely, in London), Cal.com (bookings), Stripe (consultation payments) and Google Workspace (email). Some of these may store data outside the UK under approved safeguards. I never sell your data or share it for marketing.</p>"),
+ ("Who else handles it", "<p>Your data passes through the services that run this site: GitHub Pages (hosting), Web3Forms (delivering contact form messages by email), Supabase (storing enquiries and any feedback you choose to give, securely, in London), Cal.com (bookings), Stripe (consultation payments) and Google Workspace (email). Some of these may store data outside the UK under approved safeguards. I never sell your data or share it for marketing.</p>"),
  ("How long I keep it", "<p>Enquiries that don't become projects are deleted after 12 months. Project records are kept for 6 years, for tax and insurance reasons. Mailing list details are kept until you unsubscribe.</p>"),
  ("Your rights", "<p>You can ask to see, correct or delete your data, or object to how it's used. Email me and I'll reply within one month. If you're unhappy with how I've handled your data, you can complain to the Information Commissioner's Office at <a href=\"https://ico.org.uk\" target=\"_blank\" rel=\"noopener\">ico.org.uk</a>.</p>"),
  ("Cookies", "<p>This website doesn't use cookies, analytics or tracking, and its fonts are hosted on the site itself. The booking pages, run by Cal.com, and the payment page, run by Stripe, may set their own essential cookies.</p>"),
@@ -388,6 +388,38 @@ projects = f'''
 </div></section>
 {CTA}'''
 
+FB_REASONS = ["The price", "I went with another designer", "The project is on hold or cancelled", "The timing didn't suit", "I wasn't sure it was the right fit", "Something else"]
+feedback = f'''<section class="hero"><div class="wrap stack" style="max-width:640px">
+<span class="eyebrow">Quick feedback</span>
+<h1>Thank you for considering Studio Dúchas</h1>
+<p class="lead">If you have a moment, what made you decide not to go ahead? Tap whichever fits best. Your answer comes straight to me and nowhere else, and there are no wrong answers.</p>
+<form id="fb" class="stack" style="margin-top:8px">
+  <div class="fbopts" style="display:grid;gap:10px">{"".join(f'<label class="fbopt" style="display:flex;gap:12px;align-items:center;background:var(--paper,#fff);border:1.5px solid var(--stone);border-radius:10px;padding:14px 16px;cursor:pointer;font-weight:500"><input type="radio" name="r" value="{r}" required style="accent-color:var(--slate);width:20px;height:20px"> {r}</label>' for r in FB_REASONS)}</div>
+  <label for="fbc" style="font-weight:600">Anything you'd like to add? (optional)</label>
+  <textarea id="fbc" maxlength="1000" placeholder="Even one line really helps." style="min-height:110px"></textarea>
+  <div class="btn-row"><button class="btn" type="submit" id="fbSend">Send feedback</button></div>
+  <p id="fbErr" style="color:#a4462f;display:none">Sorry, that didn't send. Please try again, or just reply to my email instead.</p>
+</form>
+<div id="fbDone" class="stack" style="display:none"><h2>Thank you, that really helps</h2><p class="lead">I appreciate you taking the time. If anything changes in the future, I'd be delighted to help with your project.</p><div class="btn-row"><a class="btn ghost" href="index.html">Visit the website</a></div></div>
+</div></section>
+<style>.fbopt:has(input:checked){{border-color:var(--slate);box-shadow:0 0 0 3px rgba(79,107,110,.18)}}</style>
+<script>
+(function(){{
+  var t = (new URLSearchParams(location.search).get("t") || "").replace(/[^a-z0-9]/gi, "").slice(0, 40);
+  document.getElementById("fb").addEventListener("submit", function(e){{
+    e.preventDefault();
+    var r = document.querySelector("input[name=r]:checked"); if (!r) return;
+    var btn = document.getElementById("fbSend"); btn.disabled = true; btn.textContent = "Sending…";
+    fetch("{SB_URL}/rest/v1/feedback", {{ method: "POST",
+      headers: {{ "apikey": "{SB_KEY}", "Content-Type": "application/json", "Prefer": "return=minimal" }},
+      body: JSON.stringify({{ token: t || null, reason: r.value, comment: document.getElementById("fbc").value.trim().slice(0, 1000) || null }})
+    }}).then(function(res){{ if (!res.ok) throw 0;
+      document.getElementById("fb").style.display = "none"; document.getElementById("fbDone").style.display = ""; window.scrollTo(0, 0);
+    }}).catch(function(){{ btn.disabled = false; btn.textContent = "Send feedback"; document.getElementById("fbErr").style.display = ""; }});
+  }});
+}})();
+</script>'''
+
 PAGES = {
  "index.html": ("Home", "Studio Dúchas: architectural design, concept design, planning drawings and visuals, rooted in heritage and designed for place.", home),
  "services.html": ("Services", "Concept design, planning drawings and architectural visuals from Studio Dúchas.", services),
@@ -397,6 +429,7 @@ PAGES = {
  "projects.html": ("Projects", "Selected work from Studio Dúchas: concept design, planning drawings and architectural visuals.", projects),
  "contact.html": ("Contact", "Tell Studio Dúchas about your project, or book a free 30-minute intro call.", contact),
  "thanks.html": ("Thank you", "Your enquiry has been sent.", thanks),
+ "feedback.html": ("Feedback", "Quick feedback for Studio Dúchas.", feedback),
  "legal.html": ("Legal", "Terms and Conditions, Privacy Statement and Accessibility Statement for studioduchas.com.", legalhub),
  "terms.html": ("Terms and Conditions", "Website terms for studioduchas.com.", terms),
  "privacy.html": ("Privacy Statement", "How Studio Dúchas handles your personal data.", privacy),
@@ -411,7 +444,7 @@ open(os.path.join(OUT, "CNAME"), "w").write("studioduchas.com\n")
 open(os.path.join(OUT, "404.html"), "w", encoding="utf-8").write(page("404.html", "Page not found", "Page not found.",
     '<section class="hero"><div class="wrap stack" style="max-width:640px"><span class="eyebrow">404</span><h1>This page has wandered off</h1><p class="lead">Try the home page, or get in touch.</p><div class="btn-row"><a class="btn" href="index.html">Home</a><a class="btn ghost" href="contact.html">Contact</a></div></div></section>'))
 open(os.path.join(OUT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
-urls = "".join(f"<url><loc>{SITE}/{'' if f=='index.html' else f}</loc></url>" for f in PAGES if f not in ("thanks.html", "fee-guide.html"))
+urls = "".join(f"<url><loc>{SITE}/{'' if f=='index.html' else f}</loc></url>" for f in PAGES if f not in ("thanks.html", "fee-guide.html", "feedback.html"))
 open(os.path.join(OUT, "sitemap.xml"), "w").write(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
 print("built", len(PAGES) + 1, "pages")
 

@@ -55,6 +55,13 @@ body{background:var(--lime)}
 .lsum h3{font-size:18px;margin:0 0 8px}
 .lsum .bar{display:flex;align-items:center;gap:8px;font-size:13.5px;margin:4px 0}
 .lsum .bar i{display:block;height:9px;background:#B9B4AA;border-radius:5px}
+.pc .exp{margin-top:6px;font-size:12.5px;font-weight:700;color:#7a5a17;background:#f3e6c9;border-radius:5px;padding:5px 8px}
+.pc .exp.gone{color:#a4462f;background:#f6dfd8}
+.pc .exp button{margin:6px 6px 0 0}
+#fu{display:none;position:fixed;inset:0;background:rgba(43,42,39,.45);align-items:center;justify-content:center;padding:20px;z-index:10}
+#fu.on{display:flex}
+#fu .card{background:var(--lime);border-radius:10px;max-width:640px;width:100%;padding:20px;max-height:92vh;overflow:auto}
+#fu textarea{min-height:260px}
 .empty-note{color:#6b665d;font-size:13px;padding:6px 2px}
 @media (max-width:860px){.board{flex-direction:column}.col{flex:none;width:100%;min-height:0}.col h2{margin-bottom:2px}.top{position:static}.money{grid-template-columns:1fr 1fr 1fr}}
 </style>
@@ -93,7 +100,9 @@ body{background:var(--lime)}
   <div class="money" id="e_money"></div>
   <div class="row2"><div><label class="f">Next action</label><input type="text" id="e_next" placeholder="e.g. Chase planning officer"></div><div><label class="f">By</label><input type="date" id="e_nextDate"></div></div>
   <div class="box" id="lostBox" style="display:none">
-    <div class="row2"><div><label class="f">Why was it lost?</label><select id="e_lostWhy" style="width:100%;padding:7px;font:inherit;border:1px solid var(--stone);border-radius:6px"><option value="">Choose a reason</option><option>Price</option><option>Went with someone else</option><option>Project shelved</option><option>No reply</option><option>Not the right fit</option><option>Other</option></select></div><div><label class="f">Note (optional)</label><input type="text" id="e_lostNote" placeholder="e.g. Went with a local builder's designer"></div></div>
+    <div class="row2"><div><label class="f">Their answer, if they replied</label><select id="e_theirWhy" style="width:100%;padding:7px;font:inherit;border:1px solid var(--stone);border-radius:6px"><option value="">No answer yet</option><option>The price</option><option>I went with another designer</option><option>The project is on hold or cancelled</option><option>The timing didn't suit</option><option>I wasn't sure it was the right fit</option><option>Something else</option></select></div><div><label class="f">Their words (optional)</label><input type="text" id="e_theirNote" placeholder="e.g. Replied 1: found it a bit over budget"></div></div>
+    <p class="sub" style="margin:2px 0 8px">Answers from the feedback page fill in here by themselves. Fill it in yourself if they reply by email instead.</p>
+    <div class="row2"><div><label class="f">Your reason</label><select id="e_lostWhy" style="width:100%;padding:7px;font:inherit;border:1px solid var(--stone);border-radius:6px"><option value="">Choose a reason</option><option>Price</option><option>Went with someone else</option><option>Project shelved</option><option>No reply</option><option>Not the right fit</option><option>Other</option></select></div><div><label class="f">Note (optional)</label><input type="text" id="e_lostNote" placeholder="e.g. Went with a local builder's designer"></div></div>
   </div>
   <div class="box">
     <label class="chk" style="padding:0"><input type="checkbox" id="e_hold"> <span><b>On hold</b> <span class="sub">Moves the job off the board until you restart it. It keeps its stage.</span></span></label>
@@ -111,6 +120,18 @@ body{background:var(--lime)}
   </div>
 </div></div>
 
+<div id="fu"><div class="card">
+  <h2 style="font-size:22px;margin-bottom:8px" id="fuTitle">Follow-up email</h2>
+  <label class="f">Your own line (optional)</label><input type="text" id="fuNote" placeholder="e.g. I hope the planning chat with your neighbour went well.">
+  <label class="f">Sign off as</label><input type="text" id="fuFirst" placeholder="Your first name">
+  <label class="f">Subject</label><input type="text" id="fuSubj">
+  <label class="f">Message</label><textarea id="fuBody"></textarea>
+  <div class="actions" style="position:static;border:0;background:none">
+    <button type="button" class="btn" id="fuCopy">Copy message</button>
+    <a class="btn ghost" id="fuMail" href="#">Open in email app</a>
+    <button type="button" class="btn ghost" id="fuClose">Close</button>
+  </div>
+</div></div>
 <script>
 let LS; try { LS = window.localStorage; LS.getItem("x"); } catch(e) { LS = {getItem(){return null}, setItem(){}}; }
 const $ = id => document.getElementById(id);
@@ -120,7 +141,9 @@ const fmtShort = d => d ? new Date(d+"T12:00").toLocaleDateString("en-GB",{day:"
 const today = () => new Date().toISOString().slice(0,10);
 function getJSON(k, d){ try { return JSON.parse(LS.getItem(k)) ?? d; } catch(e){ return d; } }
 const STAGES = ["Enquiry","Quoted","Appointed","Survey","Concept","Drawings","Submitted","Decision","Complete","Lost"];
-const FIELDS = ["client","email","phone","project","site","stage","qref","fee","next","nextDate","notes","lostWhy","lostNote","holdUntil","holdNote"];
+const FIELDS = ["client","email","phone","project","site","stage","qref","fee","next","nextDate","notes","lostWhy","lostNote","holdUntil","holdNote","theirWhy","theirNote"];
+const THEIR = ['The price', 'I went with another designer', 'The project is on hold or cancelled', "The timing didn't suit", "I wasn't sure it was the right fit", 'Something else'];
+const FB_URL = "https://studioduchas.com/feedback.html";
 let view = "board";
 let P = getJSON("sdt-projects", []), editing = null;
 const save = () => LS.setItem("sdt-projects", JSON.stringify(P));
@@ -133,6 +156,18 @@ function money(p){
   return {inv, paid, billed, fee, owed: Math.max(0, fee-paid)};
 }
 const isLate = p => p.hold ? !!(p.holdUntil && p.holdUntil <= today()) : (p.next && p.nextDate && p.nextDate < today() && !["Complete","Lost"].includes(p.stage));
+/* ---------- quote expiry ---------- */
+const addD = (d,n) => new Date(new Date(d+"T12:00").getTime()+n*864e5).toISOString().slice(0,10);
+const longD = d => new Date(d+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"long"});
+function expiry(p){
+  if (p.stage !== "Quoted" || p.hold || !p.qref) return null;
+  const q = getJSON("sdq-all",{})[p.qref];
+  if (q && (q.accepted || q.replacedBy)) return null;
+  const issued = (q && q.issued) || p.issued; if (!issued) return null;
+  const from = (q && q.state && q.state.date) || issued, valid = +(q && q.state && q.state.valid) || 30;
+  const exp = p.expires || addD(from, valid), left = Math.round((new Date(exp+"T12:00") - new Date(today()+"T12:00"))/864e5);
+  return {exp, left, issued, q};
+}
 const LOST = ["Price","Went with someone else","Project shelved","No reply","Not the right fit","Other"];
 
 function render(){
@@ -144,9 +179,13 @@ function render(){
   $("lostview").style.display = view==="lost" ? "" : "none";
   $("holdlist").innerHTML = held.length ? held.map(card).join("") : `<p class="empty-note">No jobs on hold. Open a project and tick On hold to park it here.</p>`;
   const lost = P.filter(p=>p.stage==="Lost"), whyC = {}; lost.forEach(p=>{ const w=p.lostWhy||"No reason given"; whyC[w]=(whyC[w]||0)+1; });
+  const thC = {}; lost.filter(p=>p.theirWhy).forEach(p=>{ thC[p.theirWhy]=(thC[p.theirWhy]||0)+1; });
+  const asked = lost.filter(p=>p.askedWhy).length, answered = lost.filter(p=>p.theirWhy).length, thMax = Math.max(1, ...Object.values(thC));
   const max = Math.max(1, ...Object.values(whyC)), lostVal = lost.reduce((a,p)=>a+(+p.fee||0),0);
   const lostS = [...lost].sort((a,b)=>(b.lostOn||b.updated||"")>(a.lostOn||a.updated||"")?1:-1);
   $("lostview").innerHTML = lost.length ? `<div class="lsum"><h3>Why jobs were lost</h3>${Object.entries(whyC).sort((a,b)=>b[1]-a[1]).map(([w,n])=>`<div class="bar"><span style="width:170px">${esc(w)}</span><i style="width:${Math.round(n/max*160)}px"></i><b>${n}</b></div>`).join("")}
+    <h3 style="margin-top:14px">What clients told you</h3>${answered ? Object.entries(thC).sort((a,b)=>b[1]-a[1]).map(([w,n])=>`<div class="bar"><span style="width:170px">${esc(w)}</span><i style="width:${Math.round(n/thMax*160)}px;background:#4F6B6E"></i><b>${n}</b></div>`).join("") : `<p class="sub" style="margin:0">No answers yet. Tap <b>Ask why</b> on a lost job to send a short, friendly email.</p>`}
+    <p class="sub" style="margin:6px 0 0">Asked ${asked} of ${lost.length}, ${answered} answered.</p>
     <p class="sub" style="margin:8px 0 0">${lost.length} lost job${lost.length>1?"s":""}${lostVal?`, ${gbp(lostVal)} in quoted fees`:""}. These are left out of all the money totals on the board.</p>
     <button type="button" class="btn ghost small" id="lostCsv" style="margin-top:10px">Download as a spreadsheet (CSV)</button></div>
     <div class="holdlist" style="padding:0">${lostS.map(card).join("")}</div>` : `<p class="empty-note">No lost jobs. When you move a project to Lost, it appears here with the reason.</p>`;
@@ -175,10 +214,14 @@ function card(p){
     ${H?`<div><span class="tag">${esc(p.stage)}</span><span class="tag hold">On hold</span></div>`:""}
     <div class="c">${esc(p.client)||"New client"}</div><div class="p">${esc(p.project)}</div>
     ${m.fee&&p.stage!=="Lost"?`<div class="m"><span>Fee <b>${gbp(m.fee)}</b></span>${!["Enquiry","Quoted","Lost"].includes(p.stage)?`<span class="${m.owed?"owe":""}">${m.owed?"Owes "+gbp(m.owed):"Paid in full"}</span>`:""}</div>`:""}
+    ${(()=>{ const x = expiry(p); if (!x || x.left > 5) return "";
+      if (x.left >= 0) return `<div class="exp">Quote expires ${x.left===0?"today":fmtShort(x.exp)}<br><button type="button" class="btn ghost small" data-fu="${p.id}">Follow-up email</button></div>`;
+      return `<div class="exp gone">Quote expired ${fmtShort(x.exp)}<br><button type="button" class="btn ghost small" data-ext="${p.id}">Extend 30 days</button><button type="button" class="btn ghost small" data-newq="${p.id}">New quote</button><button type="button" class="btn ghost small" data-lost="${p.id}">Mark lost</button></div>`; })()}
     ${p.moved&&p.moved.to===p.stage&&Date.now()-new Date(p.moved.at)<3*864e5?`<div class="auto" style="font-size:11.5px;color:#4F6B6E;margin-top:4px">↻ Moved here automatically</div>`:""}
     ${H ? `<div class="na ${isLate(p)?"late":""}">${p.holdUntil?(isLate(p)?"Check back now: ":"Check back ")+fmtShort(p.holdUntil):"No check-back date"}${p.holdNote?" · "+esc(p.holdNote):""}</div><button type="button" class="btn ghost small" data-restart="${p.id}" style="margin-top:8px">Restart job</button>`
       : p.next&&p.stage!=="Lost"?`<div class="na ${isLate(p)?"late":""}">${isLate(p)?"Overdue: ":""}${esc(p.next)}${p.nextDate?" · "+fmtShort(p.nextDate):""}</div>`:""}
-    ${p.stage==="Lost"?`<div class="why">${p.lostWhy?"<b>"+esc(p.lostWhy)+"</b>"+(p.lostNote?": "+esc(p.lostNote):""):"No reason given"}<br>Lost ${p.lostOn?fmtShort(p.lostOn):""}${p.lostFrom?" at "+esc(p.lostFrom):""}${p.fee?" · quoted "+gbp(p.fee):""}</div><button type="button" class="btn ghost small" data-reopen="${p.id}" style="margin-top:8px">Reopen</button>`:""}
+    ${p.stage==="Lost"?`<div class="why">${p.lostWhy?"<b>"+esc(p.lostWhy)+"</b>"+(p.lostNote?": "+esc(p.lostNote):""):"No reason given"}<br>Lost ${p.lostOn?fmtShort(p.lostOn):""}${p.lostFrom?" at "+esc(p.lostFrom):""}${p.fee?" · quoted "+gbp(p.fee):""}</div>${p.theirWhy?`<div class="why" style="color:#2f5a3b"><b>They said:</b> ${esc(p.theirWhy)}${p.theirNote?` · "${esc(p.theirNote)}"`:""}</div>`:p.askedWhy?`<div class="why">Asked why on ${fmtShort(p.askedWhy)}, no answer yet</div>`:""}
+    <div>${!p.theirWhy?`<button type="button" class="btn ghost small" data-why="${p.id}" style="margin:8px 6px 0 0">${p.askedWhy?"Ask again":"Ask why"}</button>`:""}<button type="button" class="btn ghost small" data-reopen="${p.id}" style="margin-top:8px">Reopen</button></div>`:""}
   </div>`;
 }
 
@@ -236,19 +279,62 @@ $("prevS").addEventListener("click", edShow); $("nextS").addEventListener("click
 $("e_hold").addEventListener("change", ()=>{ if($("e_hold").checked && !$("e_holdUntil").value) $("e_holdUntil").value = new Date(Date.now()+30*864e5).toISOString().slice(0,10); });
 $("views").addEventListener("click", e=>{ if(e.target.dataset.v){ view=e.target.dataset.v; render(); } });
 $("lostview").addEventListener("click", e=>{
+  const w = e.target.dataset.why;
+  if (w) { const p=P.find(x=>x.id===w); if(p){ if(!p.fbToken){ const a=new Uint8Array(9); crypto.getRandomValues(a); p.fbToken=[...a].map(x=>x.toString(36).padStart(2,"0")).join("").slice(0,14); p.updated=new Date().toISOString(); save(); } fuOpen(p,"why"); } return; }
   if (e.target.id === "lostCsv") { const q = v => `"${String(v??"").replace(/"/g,'""')}"`;
-    const rows = [["Client","Project","Lost on","Stage reached","Quoted fee","Reason","Note"], ...P.filter(p=>p.stage==="Lost").map(p=>[p.client,p.project,p.lostOn||"",p.lostFrom||"",p.fee||"",p.lostWhy||"",p.lostNote||""])];
+    const rows = [["Client","Project","Lost on","Stage reached","Quoted fee","Your reason","Your note","Asked why on","Their answer","Their words","Answered on"], ...P.filter(p=>p.stage==="Lost").map(p=>[p.client,p.project,p.lostOn||"",p.lostFrom||"",p.fee||"",p.lostWhy||"",p.lostNote||"",p.askedWhy||"",p.theirWhy||"",p.theirNote||"",p.theirOn||""])];
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([rows.map(r=>r.map(q).join(",")).join("\n")],{type:"text/csv"})); a.download = `studio-duchas-lost-jobs-${today()}.csv`; a.click(); return; }
   const r = e.target.dataset.reopen;
   if (r) { const p=P.find(x=>x.id===r); if(p){ p.stage = p.lostFrom && p.lostFrom!=="Lost" ? p.lostFrom : "Quoted"; p.lostWhy=""; p.lostNote=""; p.lostOn=""; p.next="Get back in touch"; p.nextDate=today(); p.updated=new Date().toISOString(); save(); view="board"; render(); } return; }
-  const c=e.target.closest(".pc"); if(c) open(P.find(p=>p.id===c.dataset.id)); });
+  if (e.target.closest("button")) return; const c=e.target.closest(".pc"); if(c) open(P.find(p=>p.id===c.dataset.id)); });
 $("holdlist").addEventListener("click", e=>{
   const r = e.target.dataset.restart;
   if (r) { const p=P.find(x=>x.id===r); if(p){ p.hold=false; p.next = p.next || "Pick the job back up"; p.nextDate = today(); p.updated=new Date().toISOString(); save(); render(); } return; }
   const c=e.target.closest(".pc"); if(c) open(P.find(p=>p.id===c.dataset.id)); });
 $("ed").addEventListener("click", e=>{ if(e.target.id==="ed") $("ed").classList.remove("on"); });
 
-$("board").addEventListener("click", e=>{ const c=e.target.closest(".pc"); if(c) open(P.find(p=>p.id===c.dataset.id)); });
+const FN = () => { try { const m = JSON.parse(LS.getItem("sdi-me"))||{}; return (m.me_first||(m.me_name||"").trim().split(/\s+/)[0]||"").trim(); } catch(e){ return ""; } };
+const setFN = v => { try { const m = JSON.parse(LS.getItem("sdi-me"))||{}; m.me_first = v.trim(); LS.setItem("sdi-me", JSON.stringify(m)); } catch(e){} };
+let fuP = null, fuKind = "remind";
+function fuText(){
+  const p = fuP, x = expiry(p) || {exp: p.expires, issued: p.issued};
+  if (document.activeElement !== $("fuFirst")) $("fuFirst").value = FN();
+  const first = (p.client||"").split(/ and | & |,/)[0].trim().split(" ")[0] || "there";
+  const proj = p.project ? "your "+p.project.charAt(0).toLowerCase()+p.project.slice(1) : "your project";
+  const note = $("fuNote").value.trim(), own = note ? note.replace(/([^.!?])$/,"$1.")+"\n\n" : "";
+  const sign = (FN()?FN()+"\n":"") + "Studio Dúchas";
+  if (fuKind === "why") {
+    $("fuTitle").textContent = "Ask why: email";
+    $("fuSubj").value = `Thank you, and a quick question`;
+    const link = `${FB_URL}?t=${p.fbToken}`;
+    $("fuBody").value = `Hi ${first},\n\n${own||""}Thank you again for getting in touch with Studio Dúchas about ${proj}. I completely understand you've decided not to go ahead, and I hope the project goes well whatever you choose to do.\n\nAs a small studio I'm always trying to improve, so I'd be really grateful to know what made the difference. It only takes a few seconds, just tap here:\n${link}\n\nOr, if it's easier, simply reply with a number:\n${THEIR.map((t,i)=>`${i+1}. ${t}`).join("\n")}\n\nThere's no need to explain unless you'd like to, and no hard feelings at all. If anything changes in the future, I'd be delighted to help.\n\nKind regards,\n${sign}\nhello@studioduchas.com`;
+  } else if (fuKind === "ext") {
+    $("fuTitle").textContent = "Quote extended: email";
+    $("fuSubj").value = `Your quote ${p.qref}: extended to ${longD(p.expires)}`;
+    $("fuBody").value = `Hi ${first},\n\n${own||"I hope you're keeping well. "}I wanted to let you know I've extended my quote for ${proj} (ref ${p.qref}), so the same fee stands until ${longD(p.expires)}.\n\nThere's no pressure at all. If you'd like to go ahead, or talk anything through first, just reply to this email and I'll take it from there.\n\nKind regards,\n${sign}\nhello@studioduchas.com`;
+  } else {
+    $("fuTitle").textContent = "Follow-up email";
+    $("fuSubj").value = `Your quote from Studio Dúchas (${p.qref})`;
+    $("fuBody").value = `Hi ${first},\n\n${own||"I hope you're keeping well. "}I just wanted to follow up on the quote I sent${x.issued?" on "+longD(x.issued):""} for ${proj} (ref ${p.qref}). It's valid until ${longD(x.exp)}, so I thought I'd check in before then in case you have any questions or would like to talk anything through.\n\nIf you're happy to go ahead, just reply to this email and I'll send over the letter of appointment. And if the timing isn't right just now, that's no problem at all. Just let me know.\n\nThank you again for thinking of Studio Dúchas.\n\nKind regards,\n${sign}\nhello@studioduchas.com`;
+  }
+  $("fuMail").href = `mailto:${encodeURIComponent(p.email||"")}?subject=${encodeURIComponent($("fuSubj").value)}&body=${encodeURIComponent($("fuBody").value)}`;
+}
+function fuOpen(p, kind){ fuP = p; fuKind = kind; $("fuNote").value = ""; fuText(); $("fu").classList.add("on"); }
+$("fuNote").addEventListener("input", fuText);
+$("fuFirst").addEventListener("input", ()=>{ setFN($("fuFirst").value); fuText(); });
+$("fuClose").onclick = ()=>$("fu").classList.remove("on");
+$("fuCopy").onclick = ()=>{ navigator.clipboard.writeText($("fuBody").value); $("fuCopy").textContent="Copied"; setTimeout(()=>$("fuCopy").textContent="Copy message",1500); };
+$("fuMail").addEventListener("click", ()=>{ if (fuKind==="why" && fuP) { fuP.askedWhy = today(); fuP.updated = new Date().toISOString(); save(); render(); } });
+$("fuCopy").addEventListener("click", ()=>{ if (fuKind==="why" && fuP) { fuP.askedWhy = today(); fuP.updated = new Date().toISOString(); save(); render(); } });
+$("fuMail").addEventListener("click", ()=>{ if (fuKind==="remind" && fuP) { fuP.reminded = today(); fuP.next = "Hear back on quote"; fuP.nextDate = expiry(fuP)?.exp || addD(today(),5); fuP.updated = new Date().toISOString(); save(); render(); } });
+$("board").addEventListener("click", e=>{
+  const t = e.target.dataset, get = id => P.find(p=>p.id===id);
+  if (t.fu) { e.stopPropagation(); return fuOpen(get(t.fu), "remind"); }
+  if (t.ext) { e.stopPropagation(); const p = get(t.ext); p.expires = addD(today(), 30); p.next = "Follow up on quote"; p.nextDate = addD(today(), 14); p.updated = new Date().toISOString(); save(); render(); return fuOpen(p, "ext"); }
+  if (t.newq) { e.stopPropagation(); location.href = "quote-builder.html#copy=" + encodeURIComponent(get(t.newq).qref); return; }
+  if (t.lost) { e.stopPropagation(); const p = get(t.lost); open(p); $("e_stage").value = "Lost"; $("e_lostWhy").value = "No reply"; edShow(); return; }
+});
+$("board").addEventListener("click", e=>{ if (e.target.closest("button")) return; const c=e.target.closest(".pc"); if(c) open(P.find(p=>p.id===c.dataset.id)); });
 $("board").addEventListener("dragstart", e=>{ const c=e.target.closest(".pc"); if(c) e.dataTransfer.setData("text/plain", c.dataset.id); });
 $("board").addEventListener("dragover", e=>{ const col=e.target.closest(".col"); if(col){ e.preventDefault(); document.querySelectorAll(".col.over").forEach(x=>x!==col&&x.classList.remove("over")); col.classList.add("over"); } });
 $("board").addEventListener("drop", e=>{ const col=e.target.closest(".col"); document.querySelectorAll(".col.over").forEach(x=>x.classList.remove("over")); if(!col) return; e.preventDefault();
@@ -272,6 +358,15 @@ $("imp").onchange = async e=>{
 function alertBox(t){ $("stats").insertAdjacentHTML("afterbegin", `<div class="stat warn"><div class="k">Import</div><b style="font-size:15px">${esc(t)}</b></div>`); }
 
 render();
+/* Answers from the feedback page fill in the lost job */
+if (window.sdCloud) sdCloud.ready.then(async c=>{
+  const {data, error} = await c.from("feedback").select("*").order("created_at");
+  if (error || !data || !data.length) return;
+  let n = 0;
+  data.forEach(f=>{ const p = f.token && P.find(x=>x.fbToken===f.token); if (!p || p.fbId===f.id) return;
+    Object.assign(p, {fbId:f.id, theirWhy:f.reason, theirNote:f.comment||"", theirOn:f.created_at.slice(0,10), updated:new Date().toISOString()}); n++; });
+  if (n) { save(); render(); $("stats").insertAdjacentHTML("afterbegin", `<div class="stat"><div class="k">Feedback</div><b style="font-size:16px">${n} new answer${n>1?"s":""}</b></div>`); }
+});
 /* New website enquiries arrive as cards in Enquiry (when signed in to the cloud) */
 if (window.sdCloud) sdCloud.ready.then(async c=>{
   const {data, error} = await c.from("enquiries").select("*").eq("status","new").order("created_at");

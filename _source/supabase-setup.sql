@@ -68,3 +68,26 @@ language plpgsql set search_path = '' as $$ begin new.updated_at = now(); return
 drop trigger if exists enquiries_touch on public.enquiries;
 create trigger enquiries_touch before update on public.enquiries
   for each row execute function public.touch_updated_at();
+
+-- ---------- Feedback from clients who didn't go ahead (added 18 Dec 2026) ----------
+create table if not exists public.feedback (
+  id          uuid primary key default gen_random_uuid(),
+  created_at  timestamptz not null default now(),
+  token       text check (char_length(token) <= 40),
+  reason      text not null check (char_length(reason) <= 100),
+  comment     text check (char_length(comment) <= 1000)
+);
+alter table public.feedback enable row level security;
+
+drop policy if exists "website can send feedback" on public.feedback;
+create policy "website can send feedback" on public.feedback
+  for insert to anon with check (true);
+drop policy if exists "studio can read feedback" on public.feedback;
+create policy "studio can read feedback" on public.feedback
+  for select to authenticated using ((auth.jwt() ->> 'email') = 'hello@studioduchas.com');
+drop policy if exists "studio can delete feedback" on public.feedback;
+create policy "studio can delete feedback" on public.feedback
+  for delete to authenticated using ((auth.jwt() ->> 'email') = 'hello@studioduchas.com');
+
+grant insert on public.feedback to anon;
+grant select, delete on public.feedback to authenticated;

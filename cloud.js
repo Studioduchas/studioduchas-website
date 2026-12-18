@@ -40,7 +40,7 @@
 #sdPill{position:fixed;left:10px;bottom:10px;z-index:50;font:12.5px Karla,sans-serif;background:#fff;border:1px solid #d9d3c7;border-radius:99px;padding:5px 11px;color:#4a4740;box-shadow:0 1px 4px rgba(0,0,0,.08);display:flex;gap:8px;align-items:center}
 #sdPill button{font:inherit;border:0;background:none;color:#4F6B6E;text-decoration:underline;cursor:pointer;padding:0}
 #sdPill.bad{border-color:#e6b8ae;color:#a4462f}
-html:has(#emailBox.on) #sdPill{display:none}
+html:has(#emailBox.on) #sdPill,html:has(#fu.on) #sdPill,html:has(#ed.on) #sdPill{display:none}
 @media print{#sdPill,#sdGate{display:none!important}}`;
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
   if (!hasSession()) document.documentElement.classList.add("sd-locked");

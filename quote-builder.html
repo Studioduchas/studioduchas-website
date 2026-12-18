@@ -231,7 +231,8 @@ function load(st){
   document.querySelectorAll("[data-q]").forEach(c=>c.value=(st.q||{})[c.dataset.q]||0);
   drawAdhoc();
 }
-function nextRef(){ const y=new Date().getFullYear(); const n=+(LS.getItem("sdq-n-"+y)||0)+1; return `SD-${y}-${String(n).padStart(3,"0")}`; }
+function nextRef(){ const y=new Date().getFullYear(); let used=0; try { Object.keys(JSON.parse(LS.getItem("sdq-all"))||{}).forEach(r=>{ const m=r.match(new RegExp("^SD-"+y+"-(\\d+)$")); if(m) used=Math.max(used,+m[1]); }); } catch(e){}
+  const n=Math.max(+(LS.getItem("sdq-n-"+y)||0), used)+1; return `SD-${y}-${String(n).padStart(3,"0")}`; }
 function fresh(){
   pid = null; fromMsg = ""; issued = ""; accepted = ""; replacedBy = "";
   load({tier:"f", adhoc:[], date:new Date().toISOString().slice(0,10), ref:nextRef(), hours:0, miles:0, upfront:50, valid:30});
@@ -399,7 +400,7 @@ function applyLock(){
   $("issueBtn").disabled = on;
   $("lockNote").innerHTML = on ? `<p class="locked-note"><b>Issued on ${fmtD(issued)}. This quote is locked.</b> You can still save the PDF or email it. To change anything, tap <b>Copy</b> in Saved quotes to make a revised version with a new reference.</p>` : "";
 }
-function bumpRef(){ const y=new Date().getFullYear(); const r=$("ref").value.match(/SD-\d{4}-(\d+)/); if(r) LS.setItem("sdq-n-"+y, Math.max(+r[1], +(LS.getItem("sdq-n-"+y)||0))); }
+function bumpRef(){ if (!getAll()[$("ref").value]) return; const y=new Date().getFullYear(); const r=$("ref").value.match(/SD-\d{4}-(\d+)/); if(r) LS.setItem("sdq-n-"+y, Math.max(+r[1], +(LS.getItem("sdq-n-"+y)||0))); }
 $("qsaved").addEventListener("click", e=>{
   const o = e.target.dataset.qopen, c = e.target.dataset.qcopy;
   if (o) { const x = getAll()[o]; if (x) { bumpRef(); load(x.state); render(); window.scrollTo(0,0); } }
@@ -471,8 +472,10 @@ const saved = LS.getItem("sdq-current");
 if (!(location.hash.includes("from=project") && startFromProject())) {
   if (saved) { try{ load(JSON.parse(saved)); }catch(e){ fresh(); } } else fresh();
 }
+const copyM = location.hash.match(/copy=([^&]+)/);
 history.replaceState(null, "", location.pathname);
 render();
+if (copyM) { const r = decodeURIComponent(copyM[1]); if (getAll()[r]) document.querySelector(`[data-qcopy="${r}"]`)?.click(); }
 </script>
 </body>
 </html>
