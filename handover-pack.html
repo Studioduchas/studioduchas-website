@@ -185,6 +185,34 @@ ul.ni{margin:4px 0;padding-left:18px;font-size:13px;color:#4a4740}
 </div></div>
 
 <script>
+/* Move a tracker card forward when something happens in another tool. Never moves backwards or out of Lost. */
+const SD_STAGES = ["Enquiry","Quoted","Appointed","Survey","Concept","Drawings","Submitted","Decision","Complete","Lost"];
+function sdCard(find, to, next, days, extra){
+  try {
+    const P = JSON.parse(localStorage.getItem("sdt-projects")) || [], p = P.find(find);
+    if (!p) return null;
+    const before = JSON.stringify(p);
+    Object.assign(p, extra || {});
+    let moved = false;
+    if (to && p.stage !== "Lost" && SD_STAGES.indexOf(to) > SD_STAGES.indexOf(p.stage || "Enquiry")) {
+      p.stage = to; moved = true;
+      p.moved = {to, at: new Date().toISOString()};
+    }
+    if (next && (moved || !to)) { p.next = next; p.nextDate = days == null ? "" : new Date(Date.now()+days*864e5).toISOString().slice(0,10); }
+    if (next === "" && moved) { p.next = ""; p.nextDate = ""; }
+    if (JSON.stringify(p) === before) return p;
+    p.updated = new Date().toISOString();
+    localStorage.setItem("sdt-projects", JSON.stringify(P));
+    if (moved) sdToast(`${p.client || "Project"} moved to ${to} on your tracker`);
+    return p;
+  } catch(e) { return null; }
+}
+function sdToast(msg){
+  let t = document.getElementById("sdToast");
+  if (!t) { t = document.createElement("div"); t.id = "sdToast"; t.style.cssText = "position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:60;background:#4F6B6E;color:#F2EEE6;font:14px Karla,sans-serif;padding:9px 16px;border-radius:99px;width:max-content;max-width:90vw;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.15);transition:opacity .3s"; document.body.appendChild(t); }
+  t.textContent = msg; t.style.opacity = 1; clearTimeout(t._h); t._h = setTimeout(()=>t.style.opacity = 0, 3500);
+}
+
 /* Recommended contacts: shared by the appointment and handover builders (injected by build.py) */
 let RECS_SEL = [];
 const RECS_CSS = `.recp{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:6px;background:#fff;padding:6px 10px}
@@ -341,7 +369,7 @@ $("f").addEventListener("click", e=>{
 $("pick").onchange = ()=>{
   const j = getJSON("sdp-jobs",{})[$("pick").value]; if(!j) return;
   const p = getJSON("sdt-projects",[]).find(x=>x.id===j.projectId) || {};
-  Object.assign(H, {client:j.client||"", site:j.site||"", desc:j.desc||p.project||"", sys:j.sys||"ni", council:j.council||"", ref:j.ref||"", outcome:j.outcome||"", d_decision:j.d_decision||"", email:p.email||H.email||""});
+  Object.assign(H, {client:j.client||"", site:j.site||"", desc:j.desc||p.project||"", sys:j.sys||"ni", council:j.council||"", ref:j.ref||"", outcome:j.outcome||"", d_decision:j.d_decision||"", email:p.email||H.email||"", projectId:j.projectId||H.projectId||null});
   if ((j.conds||[]).length) H.cds = j.conds.filter(c=>c.t).map(c=>({t:c.t, before:/before|prior to|commence/i.test(c.t)}));
   fill(); render();
 };
@@ -350,7 +378,10 @@ $("addCd").onclick=()=>{ H.cds.push({t:"",before:false}); drawCds(); render(); }
 $("emailBtn").onclick=emailText;
 $("copyEm").onclick=()=>{ navigator.clipboard.writeText($("emBody").value); $("copyEm").textContent="Copied"; setTimeout(()=>$("copyEm").textContent="Copy message",1500); };
 $("newBtn").onclick=()=>{ const b=$("newBtn"); if(!b.dataset.arm){ b.dataset.arm=1; b.textContent="Tap again to start"; setTimeout(()=>{delete b.dataset.arm;b.textContent="New pack";},3000); return; } delete b.dataset.arm; b.textContent="New pack"; H=blank(); RECS_SEL=[]; recPicker($("recPick"), render); fill(); render(); };
-window.addEventListener("beforeprint", ()=>{ document.title=`Studio Duchas handover${H.client?" - "+H.client:""}`; });
+function hoDone(){ if (!H.projectId) return; const f=p=>p.id===H.projectId; const p = sdCard(f, null, null, null, {handover: new Date().toISOString().slice(0,10)});
+  if (p && p.balPaid) sdCard(f, "Complete", "", null); else if (p) sdCard(f, null, "Send the balance invoice", 2); }
+$("emailBtn").addEventListener("click", hoDone);
+window.addEventListener("beforeprint", ()=>{ hoDone(); document.title=`Studio Duchas handover${H.client?" - "+H.client:""}`; });
 window.addEventListener("afterprint", ()=>{ document.title="Handover pack | Studio Dúchas"; });
 
 RECS_SEL = H.recs||[]; recPicker($("recPick"), render);

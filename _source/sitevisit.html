@@ -142,6 +142,7 @@ details.sec[open]{padding-bottom:14px}
 <div id="print"></div>
 
 <script>
+/*STAGE*/
 const $ = id => document.getElementById(id);
 const esc = s => String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmtDate = d => d ? new Date(d+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}) : "";
@@ -198,7 +199,7 @@ function fill(){
   drawYN(); drawRooms(); drawPhotos(); drawSketches();
 }
 let saveT;
-function touch(){ clearTimeout(saveT); $("status").textContent="Saving…"; saveT=setTimeout(async()=>{ V.updated=new Date().toISOString(); try{ await putV(V); LS.setItem("sdv-current",V.id); $("status").textContent="Saved on this device"; drawSaved(); }catch(e){ $("status").textContent="Couldn't save: storage may be full"; } },400); }
+function touch(){ clearTimeout(saveT); $("status").textContent="Saving…"; saveT=setTimeout(async()=>{ V.updated=new Date().toISOString(); try{ await putV(V); LS.setItem("sdv-current",V.id); $("status").textContent="Saved on this device"; drawSaved(); svMove(); }catch(e){ $("status").textContent="Couldn't save: storage may be full"; } },400); }
 
 async function drawSaved(){
   const all = (await allV()).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
@@ -273,7 +274,8 @@ $("skIn").onchange = async e=>{ const f=e.target.files[0]; e.target.value=""; if
 $("photoIn").onchange = e=>{ addPhotos([...e.target.files]); e.target.value=""; };
 $("pdfBtn").onclick = ()=>{ buildPrint(); setTimeout(()=>window.print(), 300); };
 $("newBtn").onclick = async ()=>{ const b=$("newBtn"); if(!b.dataset.arm){ b.dataset.arm=1; b.textContent="Tap again to start"; setTimeout(()=>{delete b.dataset.arm;b.textContent="New visit";},3000); return; } delete b.dataset.arm; b.textContent="New visit"; V=blank(); fill(); await putV(V); LS.setItem("sdv-current",V.id); drawSaved(); window.scrollTo(0,0); };
-window.addEventListener("beforeprint", ()=>{ buildPrint(); document.title=`Studio Duchas site visit ${V.date}${V.client?" - "+V.client:""}`; });
+function svMove(force){ if (!V.projectId || !(force || V.photos.length)) return; sdCard(p=>p.id===V.projectId, "Concept", "Start the concept design", 7, {surveyed: V.date}); }
+window.addEventListener("beforeprint", ()=>{ svMove(true); buildPrint(); document.title=`Studio Duchas site visit ${V.date}${V.client?" - "+V.client:""}`; });
 window.addEventListener("afterprint", ()=>{ document.title="Site visit | Studio Dúchas"; });
 
 (async()=>{

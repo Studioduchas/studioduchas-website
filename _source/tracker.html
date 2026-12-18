@@ -132,6 +132,7 @@ function card(p){
   return `<div class="pc ${p.stage==="Lost"?"lost":p.stage==="Complete"?"done":""}" draggable="true" data-id="${p.id}">
     <div class="c">${esc(p.client)||"New client"}</div><div class="p">${esc(p.project)}</div>
     ${m.fee?`<div class="m"><span>Fee <b>${gbp(m.fee)}</b></span>${!["Enquiry","Quoted","Lost"].includes(p.stage)?`<span class="${m.owed?"owe":""}">${m.owed?"Owes "+gbp(m.owed):"Paid in full"}</span>`:""}</div>`:""}
+    ${p.moved&&p.moved.to===p.stage&&Date.now()-new Date(p.moved.at)<3*864e5?`<div class="auto" style="font-size:11.5px;color:#4F6B6E;margin-top:4px">↻ Moved here automatically</div>`:""}
     ${p.next?`<div class="na ${isLate(p)?"late":""}">${isLate(p)?"Overdue: ":""}${esc(p.next)}${p.nextDate?" · "+fmtShort(p.nextDate):""}</div>`:""}
   </div>`;
 }

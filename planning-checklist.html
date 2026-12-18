@@ -178,6 +178,34 @@ select.s{width:100%;font:inherit;padding:8px;border:1px solid var(--stone);borde
 </div>
 
 <script>
+/* Move a tracker card forward when something happens in another tool. Never moves backwards or out of Lost. */
+const SD_STAGES = ["Enquiry","Quoted","Appointed","Survey","Concept","Drawings","Submitted","Decision","Complete","Lost"];
+function sdCard(find, to, next, days, extra){
+  try {
+    const P = JSON.parse(localStorage.getItem("sdt-projects")) || [], p = P.find(find);
+    if (!p) return null;
+    const before = JSON.stringify(p);
+    Object.assign(p, extra || {});
+    let moved = false;
+    if (to && p.stage !== "Lost" && SD_STAGES.indexOf(to) > SD_STAGES.indexOf(p.stage || "Enquiry")) {
+      p.stage = to; moved = true;
+      p.moved = {to, at: new Date().toISOString()};
+    }
+    if (next && (moved || !to)) { p.next = next; p.nextDate = days == null ? "" : new Date(Date.now()+days*864e5).toISOString().slice(0,10); }
+    if (next === "" && moved) { p.next = ""; p.nextDate = ""; }
+    if (JSON.stringify(p) === before) return p;
+    p.updated = new Date().toISOString();
+    localStorage.setItem("sdt-projects", JSON.stringify(P));
+    if (moved) sdToast(`${p.client || "Project"} moved to ${to} on your tracker`);
+    return p;
+  } catch(e) { return null; }
+}
+function sdToast(msg){
+  let t = document.getElementById("sdToast");
+  if (!t) { t = document.createElement("div"); t.id = "sdToast"; t.style.cssText = "position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:60;background:#4F6B6E;color:#F2EEE6;font:14px Karla,sans-serif;padding:9px 16px;border-radius:99px;width:max-content;max-width:90vw;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.15);transition:opacity .3s"; document.body.appendChild(t); }
+  t.textContent = msg; t.style.opacity = 1; clearTimeout(t._h); t._h = setTimeout(()=>t.style.opacity = 0, 3500);
+}
+
 let LS; try { LS = window.localStorage; LS.getItem("x"); } catch(e) { LS = {getItem(){return null}, setItem(){}}; }
 const $ = id => document.getElementById(id);
 const esc = s => String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -301,7 +329,10 @@ function drawConds(){
 }
 function fillFields(){ document.querySelectorAll("[data-k]").forEach(e=>{ if(e.id!=="sys"&&e.id!=="type"&&e.id!=="council") e.value=J[e.dataset.k]||""; }); $("sys").value=J.sys; drawSel(); $("type").value=J.type; $("council").value=J.council; }
 function all(){ fillFields(); drawList(); drawDates(); drawConds(); drawSaved(); $("phSub").innerHTML=phText(); }
-function save(){ const jobs=getJSON("sdp-jobs",{}); J.updated=new Date().toISOString(); jobs[J.id]=J; LS.setItem("sdp-jobs",JSON.stringify(jobs)); LS.setItem("sdp-current",J.id); $("status").textContent="Saved"; drawSaved(); $("phSub").innerHTML=phText(); }
+function plMove(){ if (!J.projectId) return; const f=p=>p.id===J.projectId;
+  if (J.d_submitted) sdCard(f, "Submitted", "Chase the planning officer if no decision", 56, {submitted: J.d_submitted});
+  if (J.d_decision && J.outcome && !/Further information|Withdrawn/.test(J.outcome)) sdCard(f, "Decision", /Refused/.test(J.outcome) ? "Talk to the client about appeal options" : "Prepare the handover pack", 3, {decided: J.d_decision, outcome: J.outcome}); }
+function save(){ plMove(); const jobs=getJSON("sdp-jobs",{}); J.updated=new Date().toISOString(); jobs[J.id]=J; LS.setItem("sdp-jobs",JSON.stringify(jobs)); LS.setItem("sdp-current",J.id); $("status").textContent="Saved"; drawSaved(); $("phSub").innerHTML=phText(); }
 function phText(){ const t=(TYPES[J.sys].find(x=>x[0]===J.type)||[])[1]; return [[J.client,J.site].filter(Boolean).map(esc).join(" · "), [t,J.council,J.ref?"Ref "+esc(J.ref):""].filter(Boolean).join(" · ")].filter(Boolean).join("<br>"); }
 function drawSaved(){
   const jobs=Object.values(getJSON("sdp-jobs",{})).sort((a,b)=>(b.updated||"").localeCompare(a.updated||""));

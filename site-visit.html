@@ -230,6 +230,34 @@ details.sec[open]{padding-bottom:14px}
 <div id="print"></div>
 
 <script>
+/* Move a tracker card forward when something happens in another tool. Never moves backwards or out of Lost. */
+const SD_STAGES = ["Enquiry","Quoted","Appointed","Survey","Concept","Drawings","Submitted","Decision","Complete","Lost"];
+function sdCard(find, to, next, days, extra){
+  try {
+    const P = JSON.parse(localStorage.getItem("sdt-projects")) || [], p = P.find(find);
+    if (!p) return null;
+    const before = JSON.stringify(p);
+    Object.assign(p, extra || {});
+    let moved = false;
+    if (to && p.stage !== "Lost" && SD_STAGES.indexOf(to) > SD_STAGES.indexOf(p.stage || "Enquiry")) {
+      p.stage = to; moved = true;
+      p.moved = {to, at: new Date().toISOString()};
+    }
+    if (next && (moved || !to)) { p.next = next; p.nextDate = days == null ? "" : new Date(Date.now()+days*864e5).toISOString().slice(0,10); }
+    if (next === "" && moved) { p.next = ""; p.nextDate = ""; }
+    if (JSON.stringify(p) === before) return p;
+    p.updated = new Date().toISOString();
+    localStorage.setItem("sdt-projects", JSON.stringify(P));
+    if (moved) sdToast(`${p.client || "Project"} moved to ${to} on your tracker`);
+    return p;
+  } catch(e) { return null; }
+}
+function sdToast(msg){
+  let t = document.getElementById("sdToast");
+  if (!t) { t = document.createElement("div"); t.id = "sdToast"; t.style.cssText = "position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:60;background:#4F6B6E;color:#F2EEE6;font:14px Karla,sans-serif;padding:9px 16px;border-radius:99px;width:max-content;max-width:90vw;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.15);transition:opacity .3s"; document.body.appendChild(t); }
+  t.textContent = msg; t.style.opacity = 1; clearTimeout(t._h); t._h = setTimeout(()=>t.style.opacity = 0, 3500);
+}
+
 const $ = id => document.getElementById(id);
 const esc = s => String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmtDate = d => d ? new Date(d+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}) : "";
@@ -286,7 +314,7 @@ function fill(){
   drawYN(); drawRooms(); drawPhotos(); drawSketches();
 }
 let saveT;
-function touch(){ clearTimeout(saveT); $("status").textContent="Saving…"; saveT=setTimeout(async()=>{ V.updated=new Date().toISOString(); try{ await putV(V); LS.setItem("sdv-current",V.id); $("status").textContent="Saved on this device"; drawSaved(); }catch(e){ $("status").textContent="Couldn't save: storage may be full"; } },400); }
+function touch(){ clearTimeout(saveT); $("status").textContent="Saving…"; saveT=setTimeout(async()=>{ V.updated=new Date().toISOString(); try{ await putV(V); LS.setItem("sdv-current",V.id); $("status").textContent="Saved on this device"; drawSaved(); svMove(); }catch(e){ $("status").textContent="Couldn't save: storage may be full"; } },400); }
 
 async function drawSaved(){
   const all = (await allV()).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
@@ -361,7 +389,8 @@ $("skIn").onchange = async e=>{ const f=e.target.files[0]; e.target.value=""; if
 $("photoIn").onchange = e=>{ addPhotos([...e.target.files]); e.target.value=""; };
 $("pdfBtn").onclick = ()=>{ buildPrint(); setTimeout(()=>window.print(), 300); };
 $("newBtn").onclick = async ()=>{ const b=$("newBtn"); if(!b.dataset.arm){ b.dataset.arm=1; b.textContent="Tap again to start"; setTimeout(()=>{delete b.dataset.arm;b.textContent="New visit";},3000); return; } delete b.dataset.arm; b.textContent="New visit"; V=blank(); fill(); await putV(V); LS.setItem("sdv-current",V.id); drawSaved(); window.scrollTo(0,0); };
-window.addEventListener("beforeprint", ()=>{ buildPrint(); document.title=`Studio Duchas site visit ${V.date}${V.client?" - "+V.client:""}`; });
+function svMove(force){ if (!V.projectId || !(force || V.photos.length)) return; sdCard(p=>p.id===V.projectId, "Concept", "Start the concept design", 7, {surveyed: V.date}); }
+window.addEventListener("beforeprint", ()=>{ svMove(true); buildPrint(); document.title=`Studio Duchas site visit ${V.date}${V.client?" - "+V.client:""}`; });
 window.addEventListener("afterprint", ()=>{ document.title="Site visit | Studio Dúchas"; });
 
 (async()=>{

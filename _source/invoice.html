@@ -107,6 +107,7 @@ details.me summary{cursor:pointer;font-weight:600;color:var(--slate)}
 </div></div>
 
 <script>
+/*STAGE*/
 /*JOBPICK*/
 let LS; try { LS = window.localStorage; LS.getItem("x"); } catch(e) { LS = {getItem(){return null}, setItem(){}}; }
 const $ = id => document.getElementById(id);
@@ -233,6 +234,19 @@ function usePick(q){ quote=q;
   $("client").value=q.client||""; $("email").value=q.email||""; $("addr").value=q.addr||""; $("project").value=q.project||""; $("qref").value=q.ref||"";
   if(q.offCash) document.querySelector('input[name=fo][value="10"]').checked=true; else if(q.offFull) document.querySelector('input[name=fo][value="5"]').checked=true;
   linesFromQuote(); render(); }
+$("paid").addEventListener("change", ()=>{
+  if (!$("paid").checked) return;
+  const s = state(), when = s.paidOn || today(), pid = quote && quote.pid;
+  const find = p => (pid && p.id===pid) || (s.qref && p.qref===s.qref);
+  saveInvoice();
+  if (s.type === "dep") sdCard(find, "Survey", "Book and do the survey visit", 7, {depPaid: when});
+  else if (s.type === "bal" || s.type === "full") {
+    const p = sdCard(find, s.type==="full" ? "Survey" : null, null, null, {balPaid: when});
+    if (p && p.handover) sdCard(find, "Complete", "", null);
+    else if (p && s.type === "bal") sdCard(find, null, "Send the handover pack", 3);
+    else if (p && s.type === "full" && p.stage === "Survey") sdCard(find, null, "Book and do the survey visit", 7);
+  }
+});
 $("addLine").onclick=()=>{ lines.push({desc:"",amt:""}); drawLines(); render(); };
 $("pdfBtn").onclick=()=>{ saveInvoice(); window.print(); };
 $("emailBtn").onclick=emailText;
