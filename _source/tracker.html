@@ -41,6 +41,20 @@ body{background:var(--lime)}
 .money div{background:#fff;border-radius:6px;padding:8px 10px}
 .money b{display:block;font-size:17px}
 .inv{font-size:12.5px;color:#4a4740;margin:4px 0 0}
+.views{display:flex;gap:6px;padding:14px 20px 0}
+.views button{font:inherit;font-size:13.5px;border:1px solid var(--slate);background:#fff;color:var(--slate);border-radius:99px;padding:6px 14px;cursor:pointer}
+.views button.on{background:var(--slate);color:var(--lime)}
+.holdlist{padding:4px 20px 30px;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;align-items:start}
+.pc.held{border-left-color:#B9B4AA;opacity:.92}
+.pc .tag{display:inline-block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;padding:1px 6px;border-radius:3px;background:#e6e3dd;color:#4a4740;margin-right:4px}
+.pc .tag.hold{background:#f3e6c9;color:#7a5a17}
+.pc .why{font-size:12px;color:#8b867c;margin-top:4px}
+.lostwhy{font-size:13px;line-height:1.5}
+.box{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:10px 0}
+.lsum{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px}
+.lsum h3{font-size:18px;margin:0 0 8px}
+.lsum .bar{display:flex;align-items:center;gap:8px;font-size:13.5px;margin:4px 0}
+.lsum .bar i{display:block;height:9px;background:#B9B4AA;border-radius:5px}
 .empty-note{color:#6b665d;font-size:13px;padding:6px 2px}
 @media (max-width:860px){.board{flex-direction:column}.col{flex:none;width:100%;min-height:0}.col h2{margin-bottom:2px}.top{position:static}.money{grid-template-columns:1fr 1fr 1fr}}
 </style>
@@ -63,8 +77,11 @@ body{background:var(--lime)}
     <a class="btn ghost small" href="contacts-book.html">Contacts</a>
   </div>
 </div>
+<div class="views" id="views"></div>
 <div class="stats" id="stats"></div>
 <div class="board" id="board"></div>
+<div class="holdlist" id="holdlist" style="display:none"></div>
+<div id="lostview" style="display:none;padding:4px 20px 30px"></div>
 
 <div id="ed"><div class="card">
   <h2 style="font-size:22px;margin-bottom:4px" id="edTitle">Project</h2>
@@ -75,6 +92,13 @@ body{background:var(--lime)}
   <div class="row2"><div><label class="f">Quote reference</label><input type="text" id="e_qref" placeholder="SD-2026-001"></div><div><label class="f">Fixed fee (£)</label><input type="number" id="e_fee" min="0" step="0.01"></div></div>
   <div class="money" id="e_money"></div>
   <div class="row2"><div><label class="f">Next action</label><input type="text" id="e_next" placeholder="e.g. Chase planning officer"></div><div><label class="f">By</label><input type="date" id="e_nextDate"></div></div>
+  <div class="box" id="lostBox" style="display:none">
+    <div class="row2"><div><label class="f">Why was it lost?</label><select id="e_lostWhy" style="width:100%;padding:7px;font:inherit;border:1px solid var(--stone);border-radius:6px"><option value="">Choose a reason</option><option>Price</option><option>Went with someone else</option><option>Project shelved</option><option>No reply</option><option>Not the right fit</option><option>Other</option></select></div><div><label class="f">Note (optional)</label><input type="text" id="e_lostNote" placeholder="e.g. Went with a local builder's designer"></div></div>
+  </div>
+  <div class="box">
+    <label class="chk" style="padding:0"><input type="checkbox" id="e_hold"> <span><b>On hold</b> <span class="sub">Moves the job off the board until you restart it. It keeps its stage.</span></span></label>
+    <div class="row2" id="holdRow" style="display:none"><div><label class="f">Check back on</label><input type="date" id="e_holdUntil"></div><div><label class="f">Why (optional)</label><input type="text" id="e_holdNote" placeholder="e.g. Waiting on mortgage approval"></div></div>
+  </div>
   <label class="f">Notes</label><textarea id="e_notes"></textarea>
   <div class="actions" style="position:static;border:0;background:none">
     <button type="button" class="btn" id="saveP">Save</button>
@@ -96,7 +120,8 @@ const fmtShort = d => d ? new Date(d+"T12:00").toLocaleDateString("en-GB",{day:"
 const today = () => new Date().toISOString().slice(0,10);
 function getJSON(k, d){ try { return JSON.parse(LS.getItem(k)) ?? d; } catch(e){ return d; } }
 const STAGES = ["Enquiry","Quoted","Appointed","Survey","Concept","Drawings","Submitted","Decision","Complete","Lost"];
-const FIELDS = ["client","email","phone","project","site","stage","qref","fee","next","nextDate","notes"];
+const FIELDS = ["client","email","phone","project","site","stage","qref","fee","next","nextDate","notes","lostWhy","lostNote","holdUntil","holdNote"];
+let view = "board";
 let P = getJSON("sdt-projects", []), editing = null;
 const save = () => LS.setItem("sdt-projects", JSON.stringify(P));
 
@@ -107,10 +132,25 @@ function money(p){
   const fee = +p.fee||0;
   return {inv, paid, billed, fee, owed: Math.max(0, fee-paid)};
 }
-const isLate = p => p.next && p.nextDate && p.nextDate < today() && !["Complete","Lost"].includes(p.stage);
+const isLate = p => p.hold ? !!(p.holdUntil && p.holdUntil <= today()) : (p.next && p.nextDate && p.nextDate < today() && !["Complete","Lost"].includes(p.stage));
+const LOST = ["Price","Went with someone else","Project shelved","No reply","Not the right fit","Other"];
 
 function render(){
-  const active = P.filter(p=>!["Complete","Lost"].includes(p.stage) && p.stage!=="Enquiry" && p.stage!=="Quoted");
+  const held = P.filter(p=>p.hold && !["Complete","Lost"].includes(p.stage)).sort((a,b)=>(a.holdUntil||"9")<(b.holdUntil||"9")?-1:1);
+  const due = held.filter(isLate).length;
+  $("views").innerHTML = `<button type="button" data-v="board" class="${view==="board"?"on":""}">Board</button><button type="button" data-v="hold" class="${view==="hold"?"on":""}">On hold (${held.length})${due?` · ${due} to check`:""}</button><button type="button" data-v="lost" class="${view==="lost"?"on":""}">Lost (${P.filter(p=>p.stage==="Lost").length})</button>`;
+  $("board").style.display = view==="board" ? "" : "none";
+  $("holdlist").style.display = view==="hold" ? "" : "none";
+  $("lostview").style.display = view==="lost" ? "" : "none";
+  $("holdlist").innerHTML = held.length ? held.map(card).join("") : `<p class="empty-note">No jobs on hold. Open a project and tick On hold to park it here.</p>`;
+  const lost = P.filter(p=>p.stage==="Lost"), whyC = {}; lost.forEach(p=>{ const w=p.lostWhy||"No reason given"; whyC[w]=(whyC[w]||0)+1; });
+  const max = Math.max(1, ...Object.values(whyC)), lostVal = lost.reduce((a,p)=>a+(+p.fee||0),0);
+  const lostS = [...lost].sort((a,b)=>(b.lostOn||b.updated||"")>(a.lostOn||a.updated||"")?1:-1);
+  $("lostview").innerHTML = lost.length ? `<div class="lsum"><h3>Why jobs were lost</h3>${Object.entries(whyC).sort((a,b)=>b[1]-a[1]).map(([w,n])=>`<div class="bar"><span style="width:170px">${esc(w)}</span><i style="width:${Math.round(n/max*160)}px"></i><b>${n}</b></div>`).join("")}
+    <p class="sub" style="margin:8px 0 0">${lost.length} lost job${lost.length>1?"s":""}${lostVal?`, ${gbp(lostVal)} in quoted fees`:""}. These are left out of all the money totals on the board.</p>
+    <button type="button" class="btn ghost small" id="lostCsv" style="margin-top:10px">Download as a spreadsheet (CSV)</button></div>
+    <div class="holdlist" style="padding:0">${lostS.map(card).join("")}</div>` : `<p class="empty-note">No lost jobs. When you move a project to Lost, it appears here with the reason.</p>`;
+  const active = P.filter(p=>!p.hold && !["Complete","Lost"].includes(p.stage) && p.stage!=="Enquiry" && p.stage!=="Quoted");
   const won = P.filter(p=>!["Enquiry","Quoted","Lost"].includes(p.stage));
   let fees=0, paid=0; won.forEach(p=>{const m=money(p); fees+=m.fee; paid+=m.paid;});
   const pipeline = P.filter(p=>p.stage==="Quoted").reduce((a,p)=>a+(+p.fee||0),0);
@@ -121,27 +161,33 @@ function render(){
    <div class="stat"><div class="k">Fees won</div><b>${gbp(fees)}</b></div>
    <div class="stat"><div class="k">Paid</div><b>${gbp(paid)}</b></div>
    <div class="stat ${fees-paid>0?"warn":""}"><div class="k">Still owed</div><b>${gbp(Math.max(0,fees-paid))}</b></div>
-   <div class="stat ${late?"warn":""}"><div class="k">Overdue actions</div><b>${late}</b></div>`;
-  $("board").innerHTML = STAGES.map(s=>{
-    const items = P.filter(p=>p.stage===s).sort((a,b)=>(a.nextDate||"9")<(b.nextDate||"9")?-1:1);
+   <div class="stat ${late?"warn":""}"><div class="k">Overdue actions</div><b>${late}</b></div>
+`;
+  $("board").innerHTML = STAGES.filter(s=>s!=="Lost").map(s=>{
+    const items = P.filter(p=>p.stage===s && !(p.hold && !["Complete","Lost"].includes(s))).sort((a,b)=>(a.nextDate||"9")<(b.nextDate||"9")?-1:1);
     return `<div class="col" data-col="${s}"><h2>${s}<span>${items.length}</span></h2>${items.map(card).join("") || (s==="Enquiry"?'<p class="empty-note">Add a project to start.</p>':"")}</div>`;
   }).join("");
 }
 function card(p){
   const m = money(p);
-  return `<div class="pc ${p.stage==="Lost"?"lost":p.stage==="Complete"?"done":""}" draggable="true" data-id="${p.id}">
+  const H = p.hold && !["Complete","Lost"].includes(p.stage);
+  return `<div class="pc ${p.stage==="Lost"?"lost":p.stage==="Complete"?"done":""} ${H?"held":""}" draggable="${H?"false":"true"}" data-id="${p.id}">
+    ${H?`<div><span class="tag">${esc(p.stage)}</span><span class="tag hold">On hold</span></div>`:""}
     <div class="c">${esc(p.client)||"New client"}</div><div class="p">${esc(p.project)}</div>
-    ${m.fee?`<div class="m"><span>Fee <b>${gbp(m.fee)}</b></span>${!["Enquiry","Quoted","Lost"].includes(p.stage)?`<span class="${m.owed?"owe":""}">${m.owed?"Owes "+gbp(m.owed):"Paid in full"}</span>`:""}</div>`:""}
+    ${m.fee&&p.stage!=="Lost"?`<div class="m"><span>Fee <b>${gbp(m.fee)}</b></span>${!["Enquiry","Quoted","Lost"].includes(p.stage)?`<span class="${m.owed?"owe":""}">${m.owed?"Owes "+gbp(m.owed):"Paid in full"}</span>`:""}</div>`:""}
     ${p.moved&&p.moved.to===p.stage&&Date.now()-new Date(p.moved.at)<3*864e5?`<div class="auto" style="font-size:11.5px;color:#4F6B6E;margin-top:4px">↻ Moved here automatically</div>`:""}
-    ${p.next?`<div class="na ${isLate(p)?"late":""}">${isLate(p)?"Overdue: ":""}${esc(p.next)}${p.nextDate?" · "+fmtShort(p.nextDate):""}</div>`:""}
+    ${H ? `<div class="na ${isLate(p)?"late":""}">${p.holdUntil?(isLate(p)?"Check back now: ":"Check back ")+fmtShort(p.holdUntil):"No check-back date"}${p.holdNote?" · "+esc(p.holdNote):""}</div><button type="button" class="btn ghost small" data-restart="${p.id}" style="margin-top:8px">Restart job</button>`
+      : p.next&&p.stage!=="Lost"?`<div class="na ${isLate(p)?"late":""}">${isLate(p)?"Overdue: ":""}${esc(p.next)}${p.nextDate?" · "+fmtShort(p.nextDate):""}</div>`:""}
+    ${p.stage==="Lost"?`<div class="why">${p.lostWhy?"<b>"+esc(p.lostWhy)+"</b>"+(p.lostNote?": "+esc(p.lostNote):""):"No reason given"}<br>Lost ${p.lostOn?fmtShort(p.lostOn):""}${p.lostFrom?" at "+esc(p.lostFrom):""}${p.fee?" · quoted "+gbp(p.fee):""}</div><button type="button" class="btn ghost small" data-reopen="${p.id}" style="margin-top:8px">Reopen</button>`:""}
   </div>`;
 }
 
 function open(p){
-  editing = p;
+  editing = p; p._prev = p.stage;
   $("edTitle").textContent = p.client ? p.client : "New project";
   $("e_stage").innerHTML = STAGES.map(s=>`<option${s===p.stage?" selected":""}>${s}</option>`).join("");
   FIELDS.forEach(k=>{ if(k!=="stage") $("e_"+k).value = p[k]||""; });
+  $("e_hold").checked = !!p.hold; edShow();
   const cq = getJSON("sdq-current", null);
   $("toQ").textContent = cq && (cq.pid===p.id || (p.qref && cq.ref===p.qref)) ? "Open quote" : p.qref ? "New quote" : "Create quote";
   drawMoney(); $("delP").textContent="Delete"; delete $("delP").dataset.arm;
@@ -152,8 +198,14 @@ function drawMoney(){
   $("e_money").innerHTML = `<div>Fee<b>${gbp(m.fee)}</b></div><div>Paid<b>${gbp(m.paid)}</b></div><div>Still owed<b>${gbp(m.owed)}</b></div>` +
     `<p class="inv" style="grid-column:1/-1">${m.inv.length ? "Invoices: " + m.inv.map(i=>`${esc(i.num)} ${gbp(i.total)} ${i.paid?"(paid)":"(unpaid)"}`).join(" · ") : "No invoices with this quote reference yet. Paid amounts come from invoices marked paid in the invoice builder."}</p>`;
 }
+function edShow(){ $("holdRow").style.display = $("e_hold").checked ? "" : "none"; $("lostBox").style.display = $("e_stage").value==="Lost" ? "" : "none"; }
 function commit(){
   FIELDS.forEach(k=>editing[k]=$("e_"+k).value);
+  const wasHold = !!editing.hold; editing.hold = $("e_hold").checked;
+  if (editing.stage === "Lost" && editing._prev !== "Lost") { editing.lostOn = today(); editing.lostFrom = editing._prev || ""; editing.hold = false; }
+  delete editing._prev;
+  if (editing.hold && !wasHold) editing.heldOn = today();
+  if (editing.stage !== "Lost") { editing.lostWhy = ""; editing.lostNote = ""; }
   editing.updated = new Date().toISOString();
   if(!P.includes(editing)) P.push(editing);
   save(); $("ed").classList.remove("on"); render();
@@ -179,13 +231,28 @@ $("prevS").onclick = ()=>{ const i=STAGES.indexOf($("e_stage").value); if(i>0) $
 $("nextS").onclick = ()=>{ const i=STAGES.indexOf($("e_stage").value); if(i<STAGES.length-1) $("e_stage").value=STAGES[i+1]; };
 $("delP").onclick = ()=>{ const b=$("delP"); if(!b.dataset.arm){ b.dataset.arm=1; b.textContent="Tap again to delete"; return; } P=P.filter(p=>p!==editing); save(); $("ed").classList.remove("on"); render(); };
 ["e_qref","e_fee"].forEach(id=>$(id).addEventListener("input", drawMoney));
+["e_hold","e_stage"].forEach(id=>$(id).addEventListener("change", edShow));
+$("prevS").addEventListener("click", edShow); $("nextS").addEventListener("click", edShow);
+$("e_hold").addEventListener("change", ()=>{ if($("e_hold").checked && !$("e_holdUntil").value) $("e_holdUntil").value = new Date(Date.now()+30*864e5).toISOString().slice(0,10); });
+$("views").addEventListener("click", e=>{ if(e.target.dataset.v){ view=e.target.dataset.v; render(); } });
+$("lostview").addEventListener("click", e=>{
+  if (e.target.id === "lostCsv") { const q = v => `"${String(v??"").replace(/"/g,'""')}"`;
+    const rows = [["Client","Project","Lost on","Stage reached","Quoted fee","Reason","Note"], ...P.filter(p=>p.stage==="Lost").map(p=>[p.client,p.project,p.lostOn||"",p.lostFrom||"",p.fee||"",p.lostWhy||"",p.lostNote||""])];
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([rows.map(r=>r.map(q).join(",")).join("\n")],{type:"text/csv"})); a.download = `studio-duchas-lost-jobs-${today()}.csv`; a.click(); return; }
+  const r = e.target.dataset.reopen;
+  if (r) { const p=P.find(x=>x.id===r); if(p){ p.stage = p.lostFrom && p.lostFrom!=="Lost" ? p.lostFrom : "Quoted"; p.lostWhy=""; p.lostNote=""; p.lostOn=""; p.next="Get back in touch"; p.nextDate=today(); p.updated=new Date().toISOString(); save(); view="board"; render(); } return; }
+  const c=e.target.closest(".pc"); if(c) open(P.find(p=>p.id===c.dataset.id)); });
+$("holdlist").addEventListener("click", e=>{
+  const r = e.target.dataset.restart;
+  if (r) { const p=P.find(x=>x.id===r); if(p){ p.hold=false; p.next = p.next || "Pick the job back up"; p.nextDate = today(); p.updated=new Date().toISOString(); save(); render(); } return; }
+  const c=e.target.closest(".pc"); if(c) open(P.find(p=>p.id===c.dataset.id)); });
 $("ed").addEventListener("click", e=>{ if(e.target.id==="ed") $("ed").classList.remove("on"); });
 
 $("board").addEventListener("click", e=>{ const c=e.target.closest(".pc"); if(c) open(P.find(p=>p.id===c.dataset.id)); });
 $("board").addEventListener("dragstart", e=>{ const c=e.target.closest(".pc"); if(c) e.dataTransfer.setData("text/plain", c.dataset.id); });
 $("board").addEventListener("dragover", e=>{ const col=e.target.closest(".col"); if(col){ e.preventDefault(); document.querySelectorAll(".col.over").forEach(x=>x!==col&&x.classList.remove("over")); col.classList.add("over"); } });
 $("board").addEventListener("drop", e=>{ const col=e.target.closest(".col"); document.querySelectorAll(".col.over").forEach(x=>x.classList.remove("over")); if(!col) return; e.preventDefault();
-  const p=P.find(x=>x.id===e.dataTransfer.getData("text/plain")); if(p){ p.stage=col.dataset.col; p.updated=new Date().toISOString(); save(); render(); } });
+  const p=P.find(x=>x.id===e.dataTransfer.getData("text/plain")); if(p){ p.stage=col.dataset.col; p.updated=new Date().toISOString(); save(); render(); if(p.stage==="Lost" && !p.lostWhy){ open(p); $("e_lostWhy").focus(); } } });
 
 $("exp").onclick = ()=>{
   const data = {exported:new Date().toISOString(), projects:P, quotes:{current:getJSON("sdq-current",null), summary:getJSON("sdq-summary",null)}, invoices:getJSON("sdi-all",{}), appointment:getJSON("sda-current",null)};
