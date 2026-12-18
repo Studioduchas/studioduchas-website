@@ -40,6 +40,7 @@ details.me summary{cursor:pointer;font-weight:600;color:var(--slate)}
     <label class="f">Liability cap (match your professional indemnity cover)</label><input type="text" id="me_cap" value="£250,000">
   </details>
 
+  <div id="lockNote"></div>
   <fieldset><legend>Choose the job</legend>
     <div id="jobPick"></div>
     <p class="sub" id="qinfo" style="margin:8px 0 0"></p>
@@ -67,8 +68,16 @@ details.me summary{cursor:pointer;font-weight:600;color:var(--slate)}
     <button type="button" class="btn ghost small" id="saveClient" style="margin-top:8px">Save client to Contacts</button>
   </fieldset>
 
+  <fieldset class="keep"><legend>Saved letters</legend>
+    <p class="sub" style="margin-top:0">Letters are saved as you work. Once issued, a letter is locked; use Copy to make a revised version.</p>
+    <div class="qsaved" id="asaved"></div>
+    <button type="button" class="btn ghost small" id="newLetter" style="margin-top:8px">New letter</button>
+  </fieldset>
+
   <div class="actions">
-    <button type="button" class="btn" onclick="window.print()">Save as PDF</button>
+    <p id="issued" style="flex-basis:100%;margin:0"></p>
+    <button type="button" class="btn" id="issueBtn">Issue letter</button>
+    <button type="button" class="btn ghost" onclick="window.print()">Save as PDF</button>
     <button type="button" class="btn ghost" id="emailBtn">Email text</button>
     <button type="button" class="btn" id="signedBtn">Mark signed</button>
     <p class="sub" id="signedInfo" style="flex-basis:100%;margin:4px 0 0"></p>
@@ -111,12 +120,12 @@ const fmtDate = d => d ? new Date(d+"T12:00").toLocaleDateString("en-GB",{day:"n
 function getJSON(k, d){ try { return JSON.parse(LS.getItem(k)) ?? d; } catch(e){ return d; } }
 const ME = ["me_name","me_addr","me_email","me_cap"];
 const FIELDS = ["client","email","addr","project","site","date","qref","brief","revs","time","upfront"];
-let quote = null, signed = "";
+let quote = null, signed = "", issued = "", rev = "";
 
 function loadMe(){ const me=getJSON("sdi-me",{}); ME.forEach(k=>{ if(me[k]!==undefined && me[k]!=="") $(k).value=me[k]; }); if(!me.me_name) $("meBox").open=true; }
 function saveMe(){ const me=getJSON("sdi-me",{}); ME.forEach(k=>me[k]=$(k).value); LS.setItem("sdi-me", JSON.stringify(me)); }
-function state(){ const s={quote, recs:RECS_SEL, signed}; FIELDS.forEach(k=>s[k]=$(k).value); return s; }
-function load(s){ quote=s.quote||null; signed=s.signed||""; FIELDS.forEach(k=>{ if(s[k]!==undefined) $(k).value=s[k]; }); }
+function state(){ const s={quote, recs:RECS_SEL, signed, issued, rev}; FIELDS.forEach(k=>s[k]=$(k).value); return s; }
+function load(s){ quote=s.quote||null; signed=s.signed||""; issued=s.issued||""; rev=s.rev||""; FIELDS.forEach(k=>{ if(s[k]!==undefined) $(k).value=s[k]; }); }
 
 const NOT_INCLUDED = ["Council planning fees, paid directly to the council","Structural engineering and calculations","Topographical, drainage, tree, bat or other specialist surveys or reports","Building Regulations drawings and building control fees","Neighbour, party wall or landlord agreements, and legal title or boundary checks","Tendering, contract administration or site inspections during the building work"];
 
@@ -178,7 +187,7 @@ function render(){
   saveMe();
   const s = state(), me = getJSON("sdi-me",{});
   $("qinfo").textContent = quote ? `Fee from quote ${quote.ref}: ${gbp(quote.total)}` : "";
-  const ref = s.qref ? "AP-" + s.qref.replace(/^SD-/,"") : "";
+  const ref = s.qref ? "AP-" + s.qref.replace(/^SD-/,"") + (s.rev ? "-" + s.rev : "") : "";
   const up = Math.min(100,Math.max(0,+s.upfront||0));
   const total = quote ? quote.total : 0;
   let rows = quote ? quote.lines.map(l=>`<tr><td>${esc(l.name)}</td><td class="a">${gbp(l.amt)}</td></tr>`).join("") + (quote.disc||[]).map(d=>`<tr class="disc"><td>${esc(d.name)}</td><td class="a">${gbp(d.amt)}</td></tr>`).join("") : `<tr><td class="empty" colspan="2">Import a quote to fill in the fee.</td></tr>`;
@@ -242,6 +251,7 @@ function render(){
   </div>
   <div class="foot"><span>Studio Dúchas is the trading name of ${me.me_name?esc(me.me_name):"[your name]"}${me.me_addr?", "+esc(me.me_addr):""}.</span><span>${esc(ref)}</span></div>`;
   LS.setItem("sda-current", JSON.stringify(s));
+  keepLetter(s, ref);
   return {s, ref, total, up, me};
 }
 
@@ -303,12 +313,63 @@ ${me.me_email||"hello@studioduchas.com"}`;
 }
 
 $("f").addEventListener("input", render);
-function usePick(q){ if(q.ref!==$("qref").value){ signed=""; setTimeout(drawSigned); } quote=q;
+function usePick(q){
+  const ex = Object.values(getA()).filter(x=>x.qref===q.ref).sort((x,y)=>(y.updated||"")>(x.updated||"")?1:-1)[0];
+  if (ex && ex.ref !== curRef) { RECS_SEL = ex.state.recs||[]; load(ex.state); quote = q; recPicker($("recPick"), render); render(); drawSigned(); return; }
+  if(q.ref!==$("qref").value){ signed=""; issued=""; rev=""; setTimeout(drawSigned); } quote=q;
   $("client").value=q.client||""; $("email").value=q.email||""; $("addr").value=q.addr||""; $("project").value=q.project||""; $("site").value=q.site||""; $("qref").value=q.ref||""; $("upfront").value=q.upfront||50; render(); }
 $("emailBtn").onclick=()=>{ emKind = signed ? "sig" : "acc"; emailText(); };
 $("emKind").onclick=e=>{ if(e.target.dataset.k){ emKind=e.target.dataset.k; emailText(); } };
+/* ---------- saved letters ---------- */
+const getA = () => getJSON("sda-all", {});
+const fmtS = d => d ? new Date(d+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}) : "";
+let lastA = "", curRef = "";
+function keepLetter(s, ref){
+  curRef = ref;
+  if (ref && (s.client || quote)) {
+    const rec = {ref, client:s.client, project:s.project, qref:s.qref, total: quote ? quote.total : 0, issued, signed, state:s};
+    const sig = JSON.stringify(rec);
+    if (sig !== lastA) { lastA = sig; const all = getA(); all[ref] = {...rec, updated:new Date().toISOString()}; LS.setItem("sda-all", JSON.stringify(all)); }
+  }
+  drawLetters();
+}
+function drawLetters(){
+  const all = Object.values(getA()).sort((x,y)=>(y.updated||"")>(x.updated||"")?1:-1);
+  $("asaved").innerHTML = all.length ? all.map(x=>`<div class="${x.ref===curRef?"cur":""}"><span><b>${esc(x.ref)}</b> ${esc(x.client||"No name")}${x.project?" · "+esc(x.project):""}<span class="st ${x.signed?"ac":x.issued?"is":""}">${x.signed?"Signed "+fmtS(x.signed):x.issued?"Issued "+fmtS(x.issued):"Draft"}</span></span>${x.ref===curRef?'<i class="sub">open</i>':`<button type="button" class="btn ghost small" data-aopen="${esc(x.ref)}">Open</button>`}<button type="button" class="btn ghost small" data-acopy="${esc(x.ref)}">Copy</button></div>`).join("") : `<p class="sub">Letters appear here once you choose a job.</p>`;
+  applyLock();
+}
+function applyLock(){
+  const on = !!issued;
+  $("f").classList.toggle("locked", on);
+  $("f").querySelectorAll("fieldset:not(.keep) input, fieldset:not(.keep) textarea, fieldset:not(.keep) select, fieldset:not(.keep) button").forEach(el=>el.disabled=on);
+  $("issueBtn").style.display = on ? "none" : "";
+  $("signedBtn").style.display = on && !signed ? "" : "none";
+  $("issued").innerHTML = signed ? "" : on ? `Issued on ${fmtDate(issued)}. When the signed letter comes back, tap <b>Mark signed</b>.` : "";
+  $("lockNote").innerHTML = on ? `<p class="locked-note"><b>Issued on ${fmtDate(issued)}. This letter is locked.</b> You can still save the PDF or email it. To change anything, tap <b>Copy</b> in Saved letters to make a revised version with a new reference.</p>` : "";
+}
+$("asaved").addEventListener("click", e=>{
+  const o = e.target.dataset.aopen, c = e.target.dataset.acopy;
+  if (o) { const x = getA()[o]; if (x) { RECS_SEL = x.state.recs||[]; load(x.state); recPicker($("recPick"), render); render(); drawSigned(); window.scrollTo(0,0); } }
+  if (c) { const x = getA()[c]; if (x) { const st = JSON.parse(JSON.stringify(x.state)); const used = Object.values(getA()).filter(y=>y.qref===st.qref).length;
+    st.rev = used ? String.fromCharCode(65+used) : ""; st.issued = ""; st.signed = ""; st.date = new Date().toISOString().slice(0,10);
+    RECS_SEL = st.recs||[]; load(st); recPicker($("recPick"), render); render(); drawSigned(); window.scrollTo(0,0); } }
+});
+$("newLetter").onclick=()=>{ const b=$("newLetter"); if(!b.dataset.arm){ b.dataset.arm=1; b.textContent="Tap again to start a blank letter"; setTimeout(()=>{delete b.dataset.arm; b.textContent="New letter";},3000); return; }
+  delete b.dataset.arm; b.textContent="New letter";
+  quote=null; signed=""; issued=""; rev=""; ["client","email","addr","project","site","qref","brief","time"].forEach(k=>$(k).value=""); $("date").value=new Date().toISOString().slice(0,10); $("upfront").value=50;
+  $("revs").value="Two layout options, then one round of changes at each stage"; RECS_SEL=[]; recPicker($("recPick"), render); $("jpJob").value=""; render(); drawSigned(); window.scrollTo(0,0); };
+$("issueBtn").onclick=()=>{
+  if (issued) return; const b=$("issueBtn");
+  if(!b.dataset.arm){ b.dataset.arm=1; b.textContent="Tap again to issue and lock"; setTimeout(()=>{delete b.dataset.arm; if(!issued) b.textContent="Issue letter";},3000); return; }
+  delete b.dataset.arm; b.textContent="Issue letter";
+  if (!quote || !$("client").value.trim()) { b.textContent="Choose the job first"; setTimeout(()=>b.textContent="Issue letter",2000); return; }
+  issued = new Date().toISOString().slice(0,10); render(); drawSigned();
+  try { const P = getJSON("sdt-projects", []); const p = cardFor(P);
+    if (p) { p.letter = issued; p.next = "Chase the signed letter of appointment"; p.nextDate = new Date(Date.now()+5*864e5).toISOString().slice(0,10); p.updated = new Date().toISOString(); LS.setItem("sdt-projects", JSON.stringify(P)); } } catch(e){}
+  emKind = "acc"; emailText();
+};
 function cardFor(P){ const pidQ = quote && quote.pid; const q = $("qref").value; return P.find(p => (pidQ && p.id===pidQ) || (q && p.qref===q)); }
-function drawSigned(){ $("signedBtn").style.display = signed ? "none" : ""; $("signedInfo").innerHTML = signed ? `Signed letter received ${fmtDate(signed)}. Next: <a href="invoice-builder.html" style="color:#4F6B6E;font-weight:700">deposit invoice</a>.` : ""; }
+function drawSigned(){ applyLock(); $("signedInfo").innerHTML = signed ? `Signed letter received ${fmtDate(signed)}. Next: <a href="invoice-builder.html" style="color:#4F6B6E;font-weight:700">deposit invoice</a>.` : ""; }
 $("signedBtn").onclick=()=>{
   const b=$("signedBtn");
   if(!b.dataset.arm){ b.dataset.arm=1; b.textContent="Tap again: signed letter is back"; setTimeout(()=>{delete b.dataset.arm; b.textContent="Mark signed";},3000); return; }

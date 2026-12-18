@@ -7,7 +7,7 @@
   let ls; try { ls = window.localStorage; ls.getItem("x"); } catch(e) { return; }
   const REF = SB_URL.replace(/^https:\/\//,"").split(".")[0];
   const TOKEN = "sb-" + REF + "-auth-token";
-  const SYNC = /^(sda-current|sdc-contacts|sdh-current|sdi-all|sdi-current|sdi-me|sdi-n-\d{4}|sdp-current|sdp-jobs|sdq-all|sdq-current|sdq-n-\d{4}|sdq-summary|sdt-projects)$/;
+  const SYNC = /^(sda-all|sda-current|sdc-contacts|sdh-current|sdi-all|sdi-current|sdi-me|sdi-n-\d{4}|sdp-current|sdp-jobs|sdq-all|sdq-current|sdq-n-\d{4}|sdq-summary|sdt-projects)$/;
   const META = "sd-sync-meta";
   const getMeta = () => { try { return JSON.parse(ls.getItem(META)) || {}; } catch(e) { return {}; } };
   const origSet = Storage.prototype.setItem;
@@ -88,7 +88,7 @@ html:has(#emailBox.on) #sdPill{display:none}
       local.forEach(x => { const r = out.get(x.id); if (!r || stamp(x) >= stamp(r)) out.set(x.id, x); });
       return [...out.values()];
     }
-    if (key === "sdi-all" || key === "sdp-jobs" || key === "sdq-all") {
+    if (key === "sdi-all" || key === "sdp-jobs" || key === "sdq-all" || key === "sda-all") {
       const out = Object.assign({}, remote);
       for (const k in local) if (!out[k] || stamp(local[k]) >= stamp(out[k])) out[k] = local[k];
       return out;
