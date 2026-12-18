@@ -177,13 +177,14 @@ body{background:var(--lime)}
 <div class="board" id="board"></div>
 <div class="holdlist" id="holdlist" style="display:none"></div>
 <div id="lostview" style="display:none;padding:4px 20px 30px"></div>
+<div id="srcview" style="display:none;padding:4px 20px 30px"></div>
 
 <div id="ed"><div class="card">
   <h2 style="font-size:22px;margin-bottom:4px" id="edTitle">Project</h2>
   <div class="row2"><div><label class="f">Client name(s)</label><input type="text" id="e_client"></div><div><label class="f">Stage</label><select id="e_stage"></select></div></div>
   <div class="row2"><div><label class="f">Email</label><input type="email" id="e_email"></div><div><label class="f">Phone</label><input type="text" id="e_phone"></div></div>
   <label class="f">Project</label><input type="text" id="e_project">
-  <label class="f">Site address</label><input type="text" id="e_site">
+  <div class="row2"><div><label class="f">Site address</label><input type="text" id="e_site"></div><div><label class="f">How they found you</label><select id="e_found" style="width:100%;padding:7px;font:inherit;border:1px solid var(--stone);border-radius:6px"><option value="">Not known</option><option>Instagram</option><option>Facebook</option><option>Google search</option><option>Recommended by someone</option><option>A builder or trade partner</option><option>Saw my work or a sign</option><option>Other</option></select></div></div>
   <div class="row2"><div><label class="f">Quote reference</label><input type="text" id="e_qref" placeholder="SD-2026-001"></div><div><label class="f">Fixed fee (£)</label><input type="number" id="e_fee" min="0" step="0.01"></div></div>
   <div class="money" id="e_money"></div>
   <div class="row2"><div><label class="f">Next action</label><input type="text" id="e_next" placeholder="e.g. Chase planning officer"></div><div><label class="f">By</label><input type="date" id="e_nextDate"></div></div>
@@ -229,7 +230,8 @@ const fmtShort = d => d ? new Date(d+"T12:00").toLocaleDateString("en-GB",{day:"
 const today = () => new Date().toISOString().slice(0,10);
 function getJSON(k, d){ try { return JSON.parse(LS.getItem(k)) ?? d; } catch(e){ return d; } }
 const STAGES = ["Enquiry","Quoted","Appointed","Survey","Concept","Drawings","Submitted","Decision","Complete","Lost"];
-const FIELDS = ["client","email","phone","project","site","stage","qref","fee","next","nextDate","notes","lostWhy","lostNote","holdUntil","holdNote","theirWhy","theirNote"];
+const FIELDS = ["client","email","phone","project","site","stage","qref","fee","next","nextDate","notes","lostWhy","lostNote","holdUntil","holdNote","theirWhy","theirNote","found"];
+const FOUND = ['Instagram', 'Facebook', 'Google search', 'Recommended by someone', 'A builder or trade partner', 'Saw my work or a sign', 'Other'];
 const THEIR = ['The price', 'I went with another designer', 'The project is on hold or cancelled', "The timing didn't suit", "I wasn't sure it was the right fit", 'Something else'];
 const FB_URL = "https://studioduchas.com/feedback.html";
 let view = "board";
@@ -261,7 +263,9 @@ const LOST = ["Price","Went with someone else","Project shelved","No reply","Not
 function render(){
   const held = P.filter(p=>p.hold && !["Complete","Lost"].includes(p.stage)).sort((a,b)=>(a.holdUntil||"9")<(b.holdUntil||"9")?-1:1);
   const due = held.filter(isLate).length;
-  $("views").innerHTML = `<button type="button" data-v="board" class="${view==="board"?"on":""}">Board</button><button type="button" data-v="hold" class="${view==="hold"?"on":""}">On hold (${held.length})${due?` · ${due} to check`:""}</button><button type="button" data-v="lost" class="${view==="lost"?"on":""}">Lost (${P.filter(p=>p.stage==="Lost").length})</button>`;
+  $("views").innerHTML = `<button type="button" data-v="board" class="${view==="board"?"on":""}">Board</button><button type="button" data-v="hold" class="${view==="hold"?"on":""}">On hold (${held.length})${due?` · ${due} to check`:""}</button><button type="button" data-v="lost" class="${view==="lost"?"on":""}">Lost (${P.filter(p=>p.stage==="Lost").length})</button><button type="button" data-v="src" class="${view==="src"?"on":""}">Where jobs come from</button>`;
+  $("srcview").style.display = view==="src" ? "" : "none";
+  if (view==="src") drawSources();
   $("board").style.display = view==="board" ? "" : "none";
   $("holdlist").style.display = view==="hold" ? "" : "none";
   $("lostview").style.display = view==="lost" ? "" : "none";
@@ -294,6 +298,16 @@ function render(){
     const items = P.filter(p=>p.stage===s && !(p.hold && !["Complete","Lost"].includes(s))).sort((a,b)=>(a.nextDate||"9")<(b.nextDate||"9")?-1:1);
     return `<div class="col" data-col="${s}"><h2>${s}<span>${items.length}</span></h2>${items.map(card).join("") || (s==="Enquiry"?'<p class="empty-note">Add a project to start.</p>':"")}</div>`;
   }).join("");
+}
+function drawSources(){
+  const WON = p => !["Enquiry","Quoted","Lost"].includes(p.stage);
+  const rows = [...FOUND, ""].map(f=>{ const L = P.filter(p=>(p.found||"")===f); if(!L.length) return null;
+    const won = L.filter(WON), lost = L.filter(p=>p.stage==="Lost"), decided = won.length + lost.length;
+    return {f: f || "Not known", n: L.length, won: won.length, lost: lost.length, rate: decided ? Math.round(won.length/decided*100)+"%" : "–", fees: won.reduce((a,p)=>a+(+p.fee||0),0)}; }).filter(Boolean).sort((a,b)=>b.n-a.n);
+  $("srcview").innerHTML = rows.length ? `<div class="lsum"><h3>Where jobs come from</h3>
+    <table style="width:100%;border-collapse:collapse;font-size:14px"><tr style="text-align:left;color:#8A6E4B;font-size:11px;letter-spacing:.1em;text-transform:uppercase"><th style="padding:6px 4px">Source</th><th>Enquiries</th><th>Won</th><th>Lost</th><th>Win rate</th><th>Fees won</th></tr>
+    ${rows.map(r=>`<tr style="border-top:1px solid #eee"><td style="padding:8px 4px"><b>${esc(r.f)}</b></td><td>${r.n}</td><td>${r.won}</td><td>${r.lost}</td><td>${r.rate}</td><td>${gbp(r.fees)}</td></tr>`).join("")}</table>
+    <p class="sub" style="margin:10px 0 0">Win rate counts only jobs that are won or lost, not ones still open. Website enquiries fill this in when the client answers; pick it on the card for everyone else.</p></div>` : `<p class="empty-note">No projects yet.</p>`;
 }
 function card(p){
   const m = money(p);
@@ -460,7 +474,8 @@ if (window.sdCloud) sdCloud.ready.then(async c=>{
   const {data, error} = await c.from("enquiries").select("*").eq("status","new").order("created_at");
   if (error || !data || !data.length) return;
   data.forEach(q=>{ if (P.some(p=>p.enq===q.id)) return;
-    P.push(blank({enq:q.id, client:[q.first_name,q.last_name].filter(Boolean).join(" "), email:q.email, project:(q.interests||[]).join(", ")||"Website enquiry",
+    const fm = (q.message||"").match(/\n\nFound us via: (.+)$/); if (fm) q.message = q.message.slice(0, fm.index);
+    P.push(blank({enq:q.id, found: fm ? fm[1].trim() : "", client:[q.first_name,q.last_name].filter(Boolean).join(" "), email:q.email, project:(q.interests||[]).join(", ")||"Website enquiry",
       notes:(q.message||"")+(q.wants_news?"\n\nWould like news and new work.":""), next:"Reply to website enquiry", nextDate:q.created_at.slice(0,10), created:q.created_at, updated:new Date().toISOString()})); });
   save(); render();
   await c.from("enquiries").update({status:"tracked"}).in("id", data.map(q=>q.id));

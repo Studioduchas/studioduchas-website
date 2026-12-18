@@ -239,6 +239,7 @@ contact = f'''
     <label for="email">Email<input id="email" type="email" name="email" required autocomplete="email"></label>
     <fieldset class="opts"><legend>What are you interested in? <span>(tick any)</span></legend><div class="opt-grid"><label class="check"><input type="checkbox" name="Interested in: Planning drawings: new home" value="Yes"><span>Planning drawings: new home</span></label><label class="check"><input type="checkbox" name="Interested in: Planning drawings: extension or alteration" value="Yes"><span>Planning drawings: extension or alteration</span></label><label class="check"><input type="checkbox" name="Interested in: Certificate of Lawfulness" value="Yes"><span>Certificate of Lawfulness</span></label><label class="check"><input type="checkbox" name="Interested in: Concept design" value="Yes"><span>Concept design</span></label><label class="check"><input type="checkbox" name="Interested in: Architectural visuals" value="Yes"><span>Architectural visuals</span></label><label class="check"><input type="checkbox" name="Interested in: Design consultation" value="Yes"><span>Design consultation</span></label><label class="check"><input type="checkbox" name="Interested in: Not sure yet" value="Yes"><span>Not sure yet</span></label></div></fieldset>
     <label for="message">Message<textarea id="message" name="Message" required placeholder="Where is the site, and what would you like to do?"></textarea></label>
+    <label for="found"><span style="font-weight:600">How did you hear about us? <span class="muted" style="font-weight:400">(optional)</span></span><select id="found" name="How they found us" style="font:inherit;font-weight:400;color:var(--oak);background:var(--paper);border:1.5px solid var(--stone);border-radius:8px;padding:12px 14px;width:100%;margin-top:6px"><option value="">Choose one</option><option>Instagram</option><option>Facebook</option><option>Google search</option><option>Recommended by someone</option><option>A builder or trade partner</option><option>Saw my work or a sign</option><option>Other</option></select></label>
     <label class="check" for="news"><input id="news" type="checkbox" name="News and new work" value="Yes"><span>Send me occasional news and new work</span></label>
     <p class="muted" style="font-size:14px">By sending this form you agree to the <a href="privacy.html">Privacy Statement</a>.</p>
     <button class="btn" type="submit" style="justify-self:start">Send enquiry</button>
@@ -253,7 +254,7 @@ document.querySelector("form.form").addEventListener("submit", function(e){{
     fetch("{SB_URL}/rest/v1/enquiries", {{ method: "POST", keepalive: true,
       headers: {{ "apikey": "{SB_KEY}", "Content-Type": "application/json", "Prefer": "return=minimal" }},
       body: JSON.stringify({{ first_name: el["First name"].value.slice(0,100), last_name: el["Last name"].value.slice(0,100), email: el.email.value.slice(0,200),
-        interests: ints, message: el.Message.value.slice(0,5000), wants_news: el["News and new work"].checked }}) }}).catch(function(){{}});
+        interests: ints, message: (el.Message.value + (el["How they found us"].value ? "\\n\\nFound us via: " + el["How they found us"].value : "")).slice(0,5000), wants_news: el["News and new work"].checked }}) }}).catch(function(){{}});
   }} catch(x) {{}}
 }});
 </script>'''
