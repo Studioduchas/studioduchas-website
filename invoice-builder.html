@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <script src="supabase.js"></script>
 <script src="cloud.js"></script>
+<script src="nav.js"></script>
 <title>Invoice builder | Studio Dúchas</title>
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <style>
@@ -292,6 +293,9 @@ const JP = (() => {
     sj.onchange = () => { drawVers(); pick(); };
     sv.onchange = pick;
     drawVers(cur); status();
+    /* Opened from a project page (#job=): choose that job */
+    const want = window.sdJobFromLink && sdJobFromLink();
+    if (want && J.some(j => j.key === "p:"+want) && sj.value !== "p:"+want) { sj.value = "p:"+want; drawVers(); pick(); }
   }
   return {mount, jobs};
 })();

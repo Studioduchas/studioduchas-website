@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <script src="supabase.js"></script>
 <script src="cloud.js"></script>
+<script src="nav.js"></script>
 <meta name="theme-color" content="#4F6B6E">
 <title>Site visit | Studio Dúchas</title>
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
@@ -511,7 +512,16 @@ window.addEventListener("afterprint", ()=>{ document.title="Site visit | Studio 
 
 (async()=>{
   const id = LS.getItem("sdv-current"); V = id ? await getV(id) : null; if(!V){ V=blank(); }
+  /* Opened from a project page (#job=): open that job's latest visit, or start one for it */
+  const want = window.sdJobFromLink && sdJobFromLink();
+  if (want && V.projectId !== want) {
+    const mine = (await allV()).filter(v=>v.projectId===want).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+    const p = getJSON("sdt-projects",[]).find(x=>x.id===want);
+    if (mine.length) { V = mine[0]; LS.setItem("sdv-current", V.id); }
+    else if (p) { V = blank(); Object.assign(V, {client:p.client||"", site:p.site||"", project:p.project||"", projectId:p.id}); }
+  }
   fill(); drawPick(); drawSaved();
+  if (V.projectId && [...$("pick").options].some(o=>o.value===V.projectId)) $("pick").value = V.projectId;
   if ("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").then(()=>$("status").textContent ||= "Ready to use offline").catch(()=>{});
 })();
 </script>

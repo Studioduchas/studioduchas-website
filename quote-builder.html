@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <script src="supabase.js"></script>
 <script src="cloud.js"></script>
+<script src="nav.js"></script>
 <title>Quote builder | Studio Dúchas</title>
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <style>
@@ -481,10 +482,11 @@ const saved = LS.getItem("sdq-current");
 if (!(location.hash.includes("from=project") && startFromProject())) {
   if (saved) { try{ load(JSON.parse(saved)); }catch(e){ fresh(); } } else fresh();
 }
-const copyM = location.hash.match(/copy=([^&]+)/);
+const copyM = location.hash.match(/copy=([^&]+)/), openM = location.hash.match(/open=([^&]+)/);
 history.replaceState(null, "", location.pathname);
 render();
 if (copyM) { const r = decodeURIComponent(copyM[1]); if (getAll()[r]) document.querySelector(`[data-qcopy="${r}"]`)?.click(); }
+if (openM) { const r = decodeURIComponent(openM[1]); if (getAll()[r] && (JSON.parse(LS.getItem("sdq-current")||"null")||{}).ref !== r) document.querySelector(`[data-qopen="${r}"]`)?.click(); }
 </script>
 </body>
 </html>

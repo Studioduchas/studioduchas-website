@@ -809,6 +809,14 @@ if os.environ.get("QUOTE_BUILDER", "1") == "1":
     ml = open(os.path.join(HERE, "mailing.html"), encoding="utf-8").read().replace("/*STYLE*/", _style)
     open(os.path.join(OUT, "mailing-list.html"), "w", encoding="utf-8").write(ml)
     print("built mailing-list.html")
+    # One shared menu on every private tool (Dec 2026)
+    _sh.copy(os.path.join(HERE, "nav.js"), os.path.join(OUT, "nav.js"))
+    for _f in ["quote-builder.html","invoice-builder.html","appointment-builder.html","projects-tracker.html","site-visit.html","planning-checklist.html","handover-pack.html","expenses-log.html","contacts-book.html","mailing-list.html"]:
+        _pth = os.path.join(OUT, _f); _h = open(_pth, encoding="utf-8").read()
+        _t = '<meta name="robots" content="noindex, nofollow">'
+        assert _t in _h, _f
+        open(_pth, "w", encoding="utf-8").write(_h.replace(_t, _t + '\n<script src="nav.js"></script>', 1))
+    print("added the studio menu to the private tools")
     if SB_URL and SB_KEY:
         _cl = open(os.path.join(HERE, "cloud.js"), encoding="utf-8").read().replace("__SB_URL__", SB_URL).replace("__SB_KEY__", SB_KEY)
         open(os.path.join(OUT, "cloud.js"), "w", encoding="utf-8").write(_cl)

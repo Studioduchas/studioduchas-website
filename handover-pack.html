@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <script src="supabase.js"></script>
 <script src="cloud.js"></script>
+<script src="nav.js"></script>
 <title>Handover pack | Studio Dúchas</title>
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <style>
@@ -387,6 +388,18 @@ window.addEventListener("afterprint", ()=>{ document.title="Handover pack | Stud
 
 RECS_SEL = H.recs||[]; recPicker($("recPick"), render);
 drawPick(); fill(); render();
+/* Opened from a project page (#job=): load that job's planning details */
+(()=>{ const want = window.sdJobFromLink && sdJobFromLink(); if (!want || H.projectId===want) return;
+  const pj = Object.values(getJSON("sdp-jobs",{})).filter(j=>j.projectId===want).sort((a,b)=>(b.updated||"").localeCompare(a.updated||""))[0];
+  const p = getJSON("sdt-projects",[]).find(x=>x.id===want); if (!p) return;
+  const load = () => { if (pj) { $("pick").value = pj.id; $("pick").onchange(); } else { Object.assign(H, {client:p.client||"", site:p.site||"", desc:p.project||"", email:p.email||"", projectId:p.id}); fill(); render(); } };
+  const empty = !H.client && !H.projectId;
+  if (empty) return load();
+  const n = document.createElement("div");
+  n.style.cssText = "background:#f3e6c9;color:#5a4410;border-radius:8px;padding:10px 12px;margin:0 0 12px;font-size:14px";
+  n.innerHTML = `This pack is for <b>${esc(H.client||"another job")}</b>. <button type="button" class="btn small" style="margin-left:6px">Start a new pack for ${esc(p.client||"this job")}</button>`;
+  n.querySelector("button").onclick = () => { H = blank(); RECS_SEL = []; recPicker($("recPick"), render); fill(); render(); load(); n.remove(); };
+  $("pick").closest("fieldset").before(n); })();
 </script>
 </body>
 </html>

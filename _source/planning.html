@@ -250,7 +250,14 @@ window.addEventListener("beforeprint", ()=>{ document.title=`Studio Duchas plann
 window.addEventListener("afterprint", ()=>{ document.title="Planning checklist | Studio Dúchas"; });
 
 const cur=LS.getItem("sdp-current"); J = (cur && getJSON("sdp-jobs",{})[cur]) || blank();
+/* Opened from a project page (#job=): open that job's checklist, or start one for it */
+(()=>{ const want = window.sdJobFromLink && sdJobFromLink(); if (!want || J.projectId===want) return;
+  const mine = Object.values(getJSON("sdp-jobs",{})).filter(j=>j.projectId===want).sort((a,b)=>(b.updated||"").localeCompare(a.updated||""));
+  const p = getJSON("sdt-projects",[]).find(x=>x.id===want);
+  if (mine.length) { J = mine[0]; LS.setItem("sdp-current", J.id); }
+  else if (p) { J = blank(); Object.assign(J, {client:p.client||"", site:p.site||"", desc:p.project||"", projectId:p.id}); } })();
 drawPick(); all();
+if (J.projectId && [...$("pick").options].some(o=>o.value===J.projectId)) $("pick").value = J.projectId;
 </script>
 </body>
 </html>

@@ -55,6 +55,9 @@ const JP = (() => {
     sj.onchange = () => { drawVers(); pick(); };
     sv.onchange = pick;
     drawVers(cur); status();
+    /* Opened from a project page (#job=): choose that job */
+    const want = window.sdJobFromLink && sdJobFromLink();
+    if (want && J.some(j => j.key === "p:"+want) && sj.value !== "p:"+want) { sj.value = "p:"+want; drawVers(); pick(); }
   }
   return {mount, jobs};
 })();

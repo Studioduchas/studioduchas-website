@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <script src="supabase.js"></script>
 <script src="cloud.js"></script>
+<script src="nav.js"></script>
 <title>Projects | Studio Dúchas</title>
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <style>
@@ -155,6 +156,66 @@ body{background:var(--lime)}
 .call{font-size:11.5px;color:#4F6B6E;margin-top:5px;padding:3px 7px;border-radius:6px;background:rgba(79,107,110,.09);display:inline-block}
 .call.x{color:#8a6e4b;background:rgba(138,110,75,.1);text-decoration:line-through}
 .call.paid{color:#2B2A27;background:rgba(138,110,75,.14)}
+
+/* ---------- list view + project page (Dec 2026) ---------- */
+.views{flex-wrap:wrap}.views button{white-space:nowrap}
+@media (max-width:860px){.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{min-width:0;padding:8px 10px}.stat .k{font-size:9.5px;letter-spacing:.08em}.stat b{font-size:19px}.top .btns .ghost{font-size:12px}}
+body.onjob .top,body.onjob #views,body.onjob #stats,body.onjob #board,body.onjob #listview,body.onjob #holdlist,body.onjob #lostview,body.onjob #srcview{display:none!important}
+.lrow{display:grid;grid-template-columns:minmax(160px,1.3fr) minmax(200px,1.4fr) minmax(180px,1.4fr) 110px;gap:6px 18px;align-items:center;background:#fff;border-radius:8px;padding:11px 14px;margin-bottom:8px;box-shadow:0 1px 3px rgba(0,0,0,.07);cursor:pointer;font-size:14px;border-left:3px solid var(--slate)}
+.lrow:hover{box-shadow:0 2px 8px rgba(0,0,0,.14)}
+.lrow.late{border-left-color:#a4462f}
+.lrow .c{font-weight:700}.lrow .p{color:#6b665d;font-size:13px}
+.lrow .na{font-size:13.5px}.lrow .na.late{color:#a4462f;font-weight:700}.lrow .na .d{color:#6b665d;font-weight:400}
+.lrow .mo{text-align:right;font-size:13px;color:#6b665d}.lrow .mo.owe{color:#a4462f}
+.lhead{display:grid;grid-template-columns:minmax(160px,1.3fr) minmax(200px,1.4fr) minmax(180px,1.4fr) 110px;gap:18px;padding:0 17px 6px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--turf);font-weight:700}
+.lhead span:last-child{text-align:right}
+.lgrp{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--oak);margin:16px 2px 8px}
+.prog{display:flex;gap:3px;margin-bottom:4px}.prog i{flex:1;height:7px;border-radius:4px;background:#e3ded4}.prog i.d{background:var(--slate)}.prog i.n{background:#8FA6A8}
+.prog-l{font-size:12.5px;color:#4a4740}
+@media (max-width:860px){.lrow{grid-template-columns:1fr 1fr}.lrow .mo{text-align:left}.lhead{display:none}}
+#jobview{max-width:980px;margin:0 auto;padding:16px 20px 60px}
+.jback{display:inline-block;margin:0 0 12px;color:var(--slate);font-weight:700;text-decoration:none;font-size:14.5px;background:none;border:0;cursor:pointer;font-family:inherit;padding:0}
+.jhead{display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+.jhead h1{font-size:30px;line-height:1.15}
+.jhead .sub{margin:4px 0 0}
+.jhead .tag{display:inline-block;font-family:Karla,sans-serif;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;padding:2px 8px;border-radius:4px;vertical-align:middle;background:#e6e3dd}
+.jhead .tag.hold{background:#f3e6c9;color:#7a5a17}
+.jhead .btns{display:flex;gap:6px;flex-wrap:wrap}
+.steps{display:flex;background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 10px 10px;margin-bottom:14px;overflow-x:auto}
+.steps .s{flex:1;min-width:74px;text-align:center;position:relative;font-size:12px;color:#8b867c}
+.steps .s:before{content:"";position:absolute;top:10px;left:-50%;right:50%;height:3px;background:#e3ded4}
+.steps .s:first-child:before{display:none}
+.steps .s.d:before,.steps .s.c:before{background:var(--slate)}
+.steps .s b{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;width:23px;height:23px;margin:0 auto 5px;border-radius:50%;background:#e3ded4;color:#6b665d;font-size:11.5px}
+.steps .s.d b{background:var(--slate);color:#fff}
+.steps .s.c{color:var(--oak);font-weight:700}.steps .s.c b{background:#fff;color:var(--slate);box-shadow:0 0 0 3px var(--slate)}
+.jgrid{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;align-items:start}
+@media (max-width:860px){.jgrid{grid-template-columns:1fr}.jhead h1{font-size:25px}}
+.jbox{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.jbox h3{font-family:Karla,sans-serif;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--turf);margin:0 0 10px}
+.jnext{background:var(--slate);color:var(--lime);border:0}
+.jnext h3{color:#d9e2e2}
+.jnext .big{font-family:Fraunces,serif;font-size:22px;line-height:1.25;margin:0 0 10px}
+.jnext .btn{background:var(--lime);color:var(--oak);border-color:var(--lime)}
+.jnext .btn.ghost{background:transparent;color:var(--lime);border-color:var(--lime)}
+.jnext .rem{font-size:13.5px;margin-top:12px;padding-top:10px;border-top:1px solid rgba(242,238,230,.25)}
+.jnext .rem.late{color:#ffd9cc;font-weight:700}
+.ms{list-style:none;margin:0;padding:0}
+.ms li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid #f0ece4;font-size:14px}
+.ms li:first-child{border-top:0}
+.ms .ic{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--stone);margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff}
+.ms li.d .ic{background:var(--slate);border-color:var(--slate)}
+.ms li.x .ic{border-style:dashed}
+.ms li.now .ic{border-color:var(--slate);box-shadow:0 0 0 3px rgba(79,107,110,.2)}
+.ms .tx{flex:1}.ms .tx small{display:block;color:#6b665d;font-size:12.5px}
+.ms li.x .tx{color:#8b867c;text-decoration:line-through}
+.ms .ac{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.ms .lk{background:none;border:0;padding:0;font:inherit;font-size:12.5px;color:var(--slate);text-decoration:underline;cursor:pointer}
+.ms .grp{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--turf);font-weight:700;padding:12px 0 2px;border:0}
+.kv2{font-size:14px;line-height:1.7}.kv2 b{font-weight:700}
+.jtools{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.jtools a{font-size:13.5px;text-decoration:none;color:var(--oak);background:var(--lime);border-radius:6px;padding:8px 10px}
+.jtools a:hover{background:#e9e4da}
 </style>
 </head>
 <body>
@@ -165,20 +226,13 @@ body{background:var(--lime)}
     <button type="button" class="btn ghost small" id="fromQ">+ From latest quote</button>
     <button type="button" class="btn ghost small" id="exp">Export backup</button>
     <label class="btn ghost small" style="cursor:pointer">Import backup<input type="file" id="imp" accept=".json" hidden></label>
-    <a class="btn ghost small" href="quote-builder.html">Quotes</a>
-    <a class="btn ghost small" href="appointment-builder.html">Appointment</a>
-    <a class="btn ghost small" href="invoice-builder.html">Invoices</a>
-    <a class="btn ghost small" href="site-visit.html">Site visit</a>
-    <a class="btn ghost small" href="planning-checklist.html">Planning</a>
-    <a class="btn ghost small" href="handover-pack.html">Handover</a>
-    <a class="btn ghost small" href="expenses-log.html">Expenses</a>
-    <a class="btn ghost small" href="contacts-book.html">Contacts</a>
-    <a class="btn ghost small" href="mailing-list.html">Mailing list</a>
   </div>
 </div>
 <div class="views" id="views"></div>
 <div class="stats" id="stats"></div>
+<div id="listview" style="padding:4px 20px 30px"></div>
 <div class="board" id="board"></div>
+<div id="jobview" style="display:none"></div>
 <div class="holdlist" id="holdlist" style="display:none"></div>
 <div id="lostview" style="display:none;padding:4px 20px 30px"></div>
 <div id="srcview" style="display:none;padding:4px 20px 30px"></div>
@@ -206,8 +260,6 @@ body{background:var(--lime)}
     <button type="button" class="btn" id="saveP">Save</button>
     <button type="button" class="btn ghost" id="toQ">Create quote</button>
     <button type="button" class="btn ghost" id="toC">Save to Contacts</button>
-    <button type="button" class="btn ghost" id="prevS">◀ Stage</button>
-    <button type="button" class="btn ghost" id="nextS">Stage ▶</button>
     <button type="button" class="btn ghost" id="closeP">Cancel</button>
     <button type="button" class="btn ghost" id="delP" style="margin-left:auto;color:#a4462f;border-color:#a4462f">Delete</button>
   </div>
@@ -238,7 +290,7 @@ const FIELDS = ["client","email","phone","project","site","stage","qref","fee","
 const FOUND = ['Instagram', 'Facebook', 'Google search', 'Recommended by someone', 'A builder or trade partner', 'Saw my work or a sign', 'Other'];
 const THEIR = ['The price', 'I went with another designer', 'The project is on hold or cancelled', "The timing didn't suit", "I wasn't sure it was the right fit", 'Something else'];
 const FB_URL = "https://studioduchas.com/feedback.html";
-let view = "board";
+let view = LS.getItem("sdt-view") || "list";
 let P = getJSON("sdt-projects", []), editing = null;
 const save = () => LS.setItem("sdt-projects", JSON.stringify(P));
 
@@ -268,12 +320,18 @@ function expiry(p){
 const LOST = ["Price","Went with someone else","Project shelved","No reply","Not the right fit","Other"];
 
 function render(){
+  const jid = jobFromHash(), jp = jid && P.find(p=>p.id===jid);
+  document.body.classList.toggle("onjob", !!jp);
+  if (jp) { drawJob(jp); return; }
+  $("jobview").style.display = "none";
   const held = P.filter(p=>p.hold && !["Complete","Lost"].includes(p.stage)).sort((a,b)=>(a.holdUntil||"9")<(b.holdUntil||"9")?-1:1);
   const due = held.filter(isLate).length;
-  $("views").innerHTML = `<button type="button" data-v="board" class="${view==="board"?"on":""}">Board</button><button type="button" data-v="hold" class="${view==="hold"?"on":""}">On hold (${held.length})${due?` · ${due} to check`:""}</button><button type="button" data-v="lost" class="${view==="lost"?"on":""}">Lost (${P.filter(p=>p.stage==="Lost").length})</button><button type="button" data-v="src" class="${view==="src"?"on":""}">Where jobs come from</button>`;
+  $("views").innerHTML = `<button type="button" data-v="list" class="${view==="list"?"on":""}">List</button><button type="button" data-v="board" class="${view==="board"?"on":""}">Board</button><button type="button" data-v="hold" class="${view==="hold"?"on":""}">On hold (${held.length})${due?` · ${due} to check`:""}</button><button type="button" data-v="lost" class="${view==="lost"?"on":""}">Lost (${P.filter(p=>p.stage==="Lost").length})</button><button type="button" data-v="src" class="${view==="src"?"on":""}">Where jobs come from</button>`;
   $("srcview").style.display = view==="src" ? "" : "none";
   if (view==="src") drawSources();
   $("board").style.display = view==="board" ? "" : "none";
+  $("listview").style.display = view==="list" ? "" : "none";
+  if (view==="list") drawList();
   $("holdlist").style.display = view==="hold" ? "" : "none";
   $("lostview").style.display = view==="lost" ? "" : "none";
   $("holdlist").innerHTML = held.length ? held.map(card).join("") : `<p class="empty-note">No jobs on hold. Open a project and tick On hold to park it here.</p>`;
@@ -361,8 +419,8 @@ function commit(){
   if (editing.hold && !wasHold) editing.heldOn = today();
   if (editing.stage !== "Lost") { editing.lostWhy = ""; editing.lostNote = ""; }
   editing.updated = new Date().toISOString();
-  if(!P.includes(editing)) P.push(editing);
-  save(); $("ed").classList.remove("on"); render();
+  const isNew = !P.includes(editing); if(isNew) P.push(editing);
+  save(); $("ed").classList.remove("on"); if (isNew) goJob(editing.id); else render();
 }
 function blank(extra){ return {id:"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6), stage:"Enquiry", created:new Date().toISOString(), ...extra}; }
 
@@ -381,14 +439,11 @@ $("toQ").onclick = ()=>{ commit();
   location.href = "quote-builder.html#from=project"; };
 $("toC").onclick = ()=>{ commit(); LS.setItem("sdc-pending", JSON.stringify({name:editing.client||"", email:editing.email||"", phone:editing.phone||"", town:editing.site||"", notes:[editing.project,editing.qref].filter(Boolean).join(" · ")})); location.href="contacts-book.html#new=client"; };
 $("closeP").onclick = ()=>$("ed").classList.remove("on");
-$("prevS").onclick = ()=>{ const i=STAGES.indexOf($("e_stage").value); if(i>0) $("e_stage").value=STAGES[i-1]; };
-$("nextS").onclick = ()=>{ const i=STAGES.indexOf($("e_stage").value); if(i<STAGES.length-1) $("e_stage").value=STAGES[i+1]; };
 $("delP").onclick = ()=>{ const b=$("delP"); if(!b.dataset.arm){ b.dataset.arm=1; b.textContent="Tap again to delete"; return; } P=P.filter(p=>p!==editing); save(); $("ed").classList.remove("on"); render(); };
 ["e_qref","e_fee"].forEach(id=>$(id).addEventListener("input", drawMoney));
 ["e_hold","e_stage"].forEach(id=>$(id).addEventListener("change", edShow));
-$("prevS").addEventListener("click", edShow); $("nextS").addEventListener("click", edShow);
 $("e_hold").addEventListener("change", ()=>{ if($("e_hold").checked && !$("e_holdUntil").value) $("e_holdUntil").value = new Date(Date.now()+30*864e5).toISOString().slice(0,10); });
-$("views").addEventListener("click", e=>{ if(e.target.dataset.v){ view=e.target.dataset.v; render(); } });
+$("views").addEventListener("click", e=>{ if(e.target.dataset.v){ view=e.target.dataset.v; LS.setItem("sdt-view", view); render(); } });
 $("lostview").addEventListener("click", e=>{
   const w = e.target.dataset.why;
   if (w) { const p=P.find(x=>x.id===w); if(p){ if(!p.fbToken){ const a=new Uint8Array(9); crypto.getRandomValues(a); p.fbToken=[...a].map(x=>x.toString(36).padStart(2,"0")).join("").slice(0,14); p.updated=new Date().toISOString(); save(); } fuOpen(p,"why"); } return; }
@@ -397,11 +452,11 @@ $("lostview").addEventListener("click", e=>{
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([rows.map(r=>r.map(q).join(",")).join("\n")],{type:"text/csv"})); a.download = `studio-duchas-lost-jobs-${today()}.csv`; a.click(); return; }
   const r = e.target.dataset.reopen;
   if (r) { const p=P.find(x=>x.id===r); if(p){ p.stage = p.lostFrom && p.lostFrom!=="Lost" ? p.lostFrom : "Quoted"; p.lostWhy=""; p.lostNote=""; p.lostOn=""; p.next="Get back in touch"; p.nextDate=today(); p.updated=new Date().toISOString(); save(); view="board"; render(); } return; }
-  if (e.target.closest("button")) return; const c=e.target.closest(".pc"); if(c) open(P.find(p=>p.id===c.dataset.id)); });
+  if (e.target.closest("button")) return; const c=e.target.closest(".pc"); if(c) goJob(c.dataset.id); });
 $("holdlist").addEventListener("click", e=>{
   const r = e.target.dataset.restart;
   if (r) { const p=P.find(x=>x.id===r); if(p){ p.hold=false; p.next = p.next || "Pick the job back up"; p.nextDate = today(); p.updated=new Date().toISOString(); save(); render(); } return; }
-  const c=e.target.closest(".pc"); if(c) open(P.find(p=>p.id===c.dataset.id)); });
+  const c=e.target.closest(".pc"); if(c) goJob(c.dataset.id); });
 $("ed").addEventListener("click", e=>{ if(e.target.id==="ed") $("ed").classList.remove("on"); });
 
 const FN = () => { try { const m = JSON.parse(LS.getItem("sdi-me"))||{}; return (m.me_first||(m.me_name||"").trim().split(/\s+/)[0]||"").trim(); } catch(e){ return ""; } };
@@ -445,7 +500,7 @@ $("board").addEventListener("click", e=>{
   if (t.newq) { e.stopPropagation(); location.href = "quote-builder.html#copy=" + encodeURIComponent(get(t.newq).qref); return; }
   if (t.lost) { e.stopPropagation(); const p = get(t.lost); open(p); $("e_stage").value = "Lost"; $("e_lostWhy").value = "No reply"; edShow(); return; }
 });
-$("board").addEventListener("click", e=>{ if (e.target.closest("button")) return; const c=e.target.closest(".pc"); if(c) open(P.find(p=>p.id===c.dataset.id)); });
+$("board").addEventListener("click", e=>{ if (e.target.closest("button")) return; const c=e.target.closest(".pc"); if(c) goJob(c.dataset.id); });
 $("board").addEventListener("dragstart", e=>{ const c=e.target.closest(".pc"); if(c) e.dataTransfer.setData("text/plain", c.dataset.id); });
 $("board").addEventListener("dragover", e=>{ const col=e.target.closest(".col"); if(col){ e.preventDefault(); document.querySelectorAll(".col.over").forEach(x=>x!==col&&x.classList.remove("over")); col.classList.add("over"); } });
 $("board").addEventListener("drop", e=>{ const col=e.target.closest(".col"); document.querySelectorAll(".col.over").forEach(x=>x.classList.remove("over")); if(!col) return; e.preventDefault();
@@ -467,6 +522,133 @@ $("imp").onchange = async e=>{
   e.target.value="";
 };
 function alertBox(t){ $("stats").insertAdjacentHTML("afterbegin", `<div class="stat warn"><div class="k">Import</div><b style="font-size:15px">${esc(t)}</b></div>`); }
+
+/* ---------- project page and list view (Dec 2026) ---------- */
+const jobFromHash = () => { const m = location.hash.match(/job=([^&]+)/); return m ? decodeURIComponent(m[1]) : null; };
+function goJob(id){ if (!id) return; sessionStorage.setItem("sd-job", id); location.hash = "job=" + encodeURIComponent(id); window.scrollTo(0,0); }
+window.addEventListener("hashchange", ()=>{ if (!jobFromHash()) sessionStorage.removeItem("sd-job"); render(); window.scrollTo(0,0); });
+const WORK = STAGES.filter(s=>s!=="Lost");                    // the 9 steps a job goes through
+const STEP_NEXT = {Enquiry:"Send a quote", Quoted:"Hear back on the quote", Appointed:"Get the letter signed and the deposit paid", Survey:"Do the site visit and survey", Concept:"Agree the concept with the client", Drawings:"Finish the drawings and submit planning", Submitted:"Wait for the planning decision", Decision:"Send the handover pack and balance invoice", Complete:""};
+const qOf = p => p.qref ? getJSON("sdq-all",{})[p.qref] : null;
+const toolLink = (page, p) => `${page}#job=${encodeURIComponent(p.id)}`;
+/* Each milestone: the stage it belongs to, how we know it's done, where to do it, and where the job moves once it is */
+const MS = [
+  {k:"created", st:"Enquiry", t:"Enquiry received", when:p=>p.created||true},
+  {k:"issued", st:"Enquiry", t:"Quote sent", move:"Quoted", when:p=>(qOf(p)||{}).issued||p.issued, go:"quote", how:"Issue the quote in the quote builder"},
+  {k:"accepted", st:"Quoted", t:"Client accepted the quote", move:"Appointed", when:p=>(qOf(p)||{}).accepted||p.accepted, go:"quote", how:"Tap Mark accepted in the quote builder"},
+  {k:"letter", st:"Appointed", t:"Letter of appointment sent", when:p=>p.letter, go:"appointment-builder.html"},
+  {k:"signed", st:"Appointed", t:"Letter signed", when:p=>p.signed, go:"appointment-builder.html"},
+  {k:"depPaid", st:"Appointed", t:"Deposit paid", move:"Survey", when:p=>p.depPaid, go:"invoice-builder.html", how:"Mark the deposit invoice paid"},
+  {k:"surveyed", st:"Survey", t:"Site visit and survey done", move:"Concept", when:p=>p.surveyed, go:"site-visit.html"},
+  {k:"conceptDone", st:"Concept", t:"Concept agreed with the client", move:"Drawings", when:p=>p.conceptDone},
+  {k:"drawingsDone", st:"Drawings", t:"Drawings finished", when:p=>p.drawingsDone},
+  {k:"submitted", st:"Drawings", t:"Planning application submitted", move:"Submitted", when:p=>p.submitted, go:"planning-checklist.html", how:"Add the submitted date in the planning checklist"},
+  {k:"decided", st:"Submitted", t:"Planning decision", move:"Decision", when:p=>p.decided, extra:p=>p.outcome, go:"planning-checklist.html", how:"Add the decision in the planning checklist"},
+  {k:"handover", st:"Decision", t:"Handover pack sent", when:p=>p.handover, go:"handover-pack.html"},
+  {k:"balPaid", st:"Decision", t:"Balance paid", when:p=>p.balPaid, go:"invoice-builder.html", how:"Mark the balance invoice paid"}
+];
+const TOOLNAME = {"quote":"Open the quote builder","appointment-builder.html":"Open the appointment letter","invoice-builder.html":"Open invoices","site-visit.html":"Open the site visit","planning-checklist.html":"Open the planning checklist","handover-pack.html":"Open the handover pack"};
+function msState(p, m){
+  const w = m.when(p);
+  if (w) return {s:"d", on: typeof w === "string" ? w.slice(0,10) : ""};
+  if ((p.skip||{})[m.k]) return {s:"x"};
+  if (WORK.indexOf(p.stage) > WORK.indexOf(m.st) && !(m.k==="handover"||m.k==="balPaid") ) return {s:"d", on:""};   // job has moved past it
+  if (p.stage==="Complete") return {s:"d", on:""};
+  return {s:"o"};
+}
+const nextMs = p => MS.find(m => msState(p, m).s === "o");
+function stepOf(p){ return Math.max(0, WORK.indexOf(p.stage||"Enquiry")); }
+function progBar(p){ const i = stepOf(p); return `<div class="prog">${WORK.map((s,j)=>`<i class="${j<i||p.stage==="Complete"?"d":j===i?"n":""}"></i>`).join("")}</div><div class="prog-l">Step ${i+1} of ${WORK.length} · <b>${esc(p.stage||"Enquiry")}</b></div>`; }
+function nextText(p){
+  if (p.next) return {t:p.next, d:p.nextDate, late:isLate(p)};
+  const m = nextMs(p); return m ? {t:m.t.replace(/^Quote sent$/,"Send the quote"), d:"", late:false, auto:true} : {t:"", d:""};
+}
+function drawList(){
+  const live = P.filter(p=>!p.hold && !["Complete","Lost"].includes(p.stage));
+  const order = (a,b)=> (isLate(b)-isLate(a)) || ((a.nextDate||"9")<(b.nextDate||"9")?-1:(a.nextDate||"9")>(b.nextDate||"9")?1:0) || (stepOf(b)-stepOf(a));
+  const win = live.filter(p=>!["Enquiry","Quoted"].includes(p.stage)).sort(order), lead = live.filter(p=>["Enquiry","Quoted"].includes(p.stage)).sort(order);
+  const done = P.filter(p=>p.stage==="Complete").sort((a,b)=>(b.updated||"")>(a.updated||"")?1:-1).slice(0,5);
+  const row = p => { const m = money(p), n = nextText(p), won = !["Enquiry","Quoted","Lost"].includes(p.stage);
+    return `<div class="lrow ${n.late?"late":""}" data-job="${p.id}"><div><div class="c">${esc(p.client)||"New client"}</div><div class="p">${esc(p.project)}</div></div>
+      <div>${progBar(p)}</div>
+      <div class="na ${n.late?"late":""}">${n.t?`${n.late?"Overdue: ":""}${esc(n.t)}${n.d?` <span class="d">· ${fmtShort(n.d)}</span>`:""}`:`<span class="d">No next step set</span>`}</div>
+      <div class="mo ${won&&m.owed?"owe":""}">${m.fee?(won?(m.owed?"Owes "+gbp(m.owed):"Paid in full"):"Fee "+gbp(m.fee)):""}</div></div>`; };
+  const head = `<div class="lhead"><span>Client</span><span>Stage</span><span>Next step</span><span>Money</span></div>`;
+  $("listview").innerHTML = !live.length && !done.length ? `<p class="empty-note">No projects yet. Tap <b>+ New project</b> to add one, or new website enquiries and Cal.com bookings will appear here by themselves.</p>` :
+    (win.length?`<div class="lgrp">Jobs in progress (${win.length})</div>${head}${win.map(row).join("")}`:"") +
+    (lead.length?`<div class="lgrp">Enquiries and quotes (${lead.length})</div>${win.length?"":head}${lead.map(row).join("")}`:"") +
+    (done.length?`<div class="lgrp">Recently completed</div>${done.map(row).join("")}`:"");
+}
+$("listview").addEventListener("click", e=>{ const r = e.target.closest("[data-job]"); if (r) goJob(r.dataset.job); });
+function quoteFor(p, how){
+  const q = qOf(p);
+  if (how !== "new" && q) { location.href = "quote-builder.html#open=" + encodeURIComponent(p.qref) + "&job=" + encodeURIComponent(p.id); return; }
+  const m = (p.notes||"").split("\n\nWould like news")[0];
+  LS.setItem("sdq-from", JSON.stringify({pid:p.id, qref:how==="new"?"":(p.qref||""), client:p.client||"", email:p.email||"", project:p.project||"", site:p.site||"", message: p.enq ? m : "", interests:(p.interests||(p.enq?(p.project||"").split(", "):[]))}));
+  location.href = "quote-builder.html#from=project&job=" + encodeURIComponent(p.id);
+}
+function moveTo(p, to, why){
+  if (!to || p.stage==="Lost") return false;
+  if (WORK.indexOf(to) <= WORK.indexOf(p.stage||"Enquiry")) return false;
+  p.stage = to; p.moved = {to, at:new Date().toISOString()}; p.next = STEP_NEXT[to] || ""; p.nextDate = p.next ? addD(today(), 7) : "";
+  return true;
+}
+function drawJob(p){
+  $("jobview").style.display = "";
+  const i = stepOf(p), m = money(p), won = !["Enquiry","Quoted","Lost"].includes(p.stage), nm = nextMs(p), q = qOf(p);
+  const steps = `<div class="steps">${WORK.map((s,j)=>`<div class="s ${p.stage==="Complete"||j<i?"d":j===i?"c":""}"><b>${p.stage==="Complete"||j<i?"✓":j+1}</b>${s}</div>`).join("")}</div>`;
+  const badge = p.stage==="Lost" ? `<span class="tag" style="background:#f6dfd8;color:#a4462f">Lost</span>` : p.hold ? `<span class="tag hold">On hold${p.holdUntil?" until "+fmtShort(p.holdUntil):""}</span>` : "";
+  const btnFor = (mm, cls) => mm.go==="quote" ? `<button type="button" class="btn small ${cls||""}" data-q="1">${q?"Open the quote":"Create a quote"}</button>` : mm.go ? `<a class="btn small ${cls||""}" href="${toolLink(mm.go,p)}">${TOOLNAME[mm.go]}</a>` : `<button type="button" class="btn small ${cls||""}" data-tick="${mm.k}">Mark done</button>`;
+  const rem = p.next && p.stage!=="Lost" ? `<div class="rem ${isLate(p)?"late":""}">${isLate(p)?"Overdue reminder":"Your reminder"}: ${esc(p.next)}${p.nextDate?" · "+fmtShort(p.nextDate):""}</div>` : "";
+  const nextBox = p.stage==="Lost" ? `<div class="jbox"><h3>Lost</h3><p style="margin:0 0 10px">${p.lostWhy?esc(p.lostWhy):"No reason given"}${p.lostOn?" · "+fmtShort(p.lostOn):""}</p><button type="button" class="btn small" data-reopen1="1">Reopen job</button></div>`
+    : p.stage==="Complete" ? `<div class="jbox jnext"><h3>Next step</h3><p class="big">Job complete. Nice work.</p>${m.owed?`<p style="margin:0">Still owed: <b>${gbp(m.owed)}</b></p>`:""}</div>`
+    : nm ? `<div class="jbox jnext"><h3>Next step</h3><p class="big">${esc(nm.t==="Quote sent"?"Send the quote":nm.t)}</p>${nm.how?`<p style="margin:-4px 0 12px;font-size:14px;opacity:.85">${esc(nm.how)}.</p>`:""}<div style="display:flex;gap:8px;flex-wrap:wrap">${btnFor(nm)}${nm.go&&nm.k!=="created"?`<button type="button" class="btn small ghost" data-tick="${nm.k}">Already done</button>`:""}<button type="button" class="btn small ghost" data-skip="${nm.k}">Not needed</button></div>${rem}</div>`
+    : `<div class="jbox jnext"><h3>Next step</h3><p class="big">Everything's ticked off.</p><button type="button" class="btn small" data-adv="1">Mark job complete</button>${rem}</div>`;
+  let lastSt = "";
+  const list = MS.map(mm => { const x = msState(p, mm); let g = "";
+    if (mm.st !== lastSt) { lastSt = mm.st; g = `<li class="grp">${esc(mm.st)}</li>`; }
+    const extra = mm.extra && mm.extra(p);
+    return g + `<li class="${x.s} ${nm===mm?"now":""}"><span class="ic">${x.s==="d"?"✓":""}</span><span class="tx">${esc(mm.t)}${extra?`: <b>${esc(extra)}</b>`:""}<small>${x.s==="d"?(x.on?fmtShort(x.on):"Done"):x.s==="x"?"Not needed":""}</small></span>
+      <span class="ac">${x.s==="o"&&mm.k!=="created"?(mm.go?`${mm.go==="quote"?`<button type="button" class="lk" data-q="1">Open</button>`:`<a class="lk" href="${toolLink(mm.go,p)}">Open</a>`}`:"")+`<button type="button" class="lk" data-tick="${mm.k}">Tick off</button><button type="button" class="lk" data-skip="${mm.k}">Not needed</button>`:x.s==="x"||(x.s==="d"&&(p[mm.k]&&["conceptDone","drawingsDone"].includes(mm.k)||(p.manual||{})[mm.k]))?`<button type="button" class="lk" data-untick="${mm.k}">Undo</button>`:""}</span></li>`; }).join("");
+  const calls = (p.calls||[]).filter(x=>x.start).sort((a,z)=>a.start<z.start?-1:1);
+  const inv = m.inv.length ? m.inv.map(v=>`${esc(v.num)} ${gbp(Math.abs(v.total))}${v.type==="cn"?" credit":""} ${v.paid?"✓ paid":"unpaid"}`).join("<br>") : "No invoices yet";
+  $("jobview").innerHTML = `<button type="button" class="jback" data-back="1">← All projects</button>
+   <div class="jhead"><div><h1>${esc(p.client)||"New client"} ${badge}</h1><p class="sub">${[p.project,p.site].filter(Boolean).map(esc).join(" · ")||"No project details yet"}</p></div>
+     <div class="btns"><button type="button" class="btn ghost small" data-edit="1">Edit details</button>${p.stage!=="Lost"&&p.stage!=="Complete"?`<button type="button" class="btn ghost small" data-back1="1">◀ Back a stage</button><button type="button" class="btn ghost small" data-adv="1">Next stage ▶</button>`:""}</div></div>
+   ${steps}
+   <div class="jgrid"><div>${nextBox}<div class="jbox"><h3>Checklist</h3><ul class="ms">${list}</ul></div></div>
+   <div>
+    <div class="jbox"><h3>Money</h3><div class="kv2">Fee <b>${gbp(m.fee)}</b><br>Paid <b>${gbp(m.paid)}</b><br>${won||m.paid?`Still owed <b style="color:${m.owed?"#a4462f":"inherit"}">${gbp(m.owed)}</b><br>`:""}${p.qref?`Quote <b>${esc(p.qref)}</b>${q&&q.accepted?" (accepted)":q&&q.issued?" (sent)":" (draft)"}<br>`:""}</div><p class="inv">${inv}</p>${p.consultPaid?`<p class="inv"><b>Consultation paid ${gbp(p.consultPaid.amount)}</b>: take it off the first invoice</p>`:""}</div>
+    <div class="jbox"><h3>Client</h3><div class="kv2">${p.email?`<a href="mailto:${esc(p.email)}">${esc(p.email)}</a><br>`:""}${p.phone?`<a href="tel:${esc(p.phone)}">${esc(p.phone)}</a><br>`:""}${p.found?`Found you via ${esc(p.found)}<br>`:""}${!p.email&&!p.phone?`<span class="sub">No contact details yet</span>`:""}</div>${calls.length?`<div style="margin-top:6px">${calls.map(x=>`<div class="call ${x.status==="cancelled"?"x":""}">${esc(x.kind)} · ${callWhen(x.start)}${x.paid?" · paid":""}</div>`).join(" ")}</div>`:""}</div>
+    <div class="jbox"><h3>Tools for this job</h3><div class="jtools"><a href="#" data-q="1">Quote</a><a href="${toolLink("appointment-builder.html",p)}">Appointment</a><a href="${toolLink("invoice-builder.html",p)}">Invoices</a><a href="${toolLink("site-visit.html",p)}">Site visit</a><a href="${toolLink("planning-checklist.html",p)}">Planning</a><a href="${toolLink("handover-pack.html",p)}">Handover</a></div></div>
+    ${p.notes?`<div class="jbox"><h3>Notes</h3><div style="white-space:pre-wrap;font-size:14px">${esc(p.notes)}</div></div>`:""}
+   </div></div>`;
+}
+$("jobview").addEventListener("click", e=>{
+  const t = e.target.closest("[data-back],[data-edit],[data-adv],[data-back1],[data-q],[data-tick],[data-untick],[data-skip],[data-reopen1]"); if (!t) return;
+  const p = P.find(x=>x.id===jobFromHash()); if (!p) return;
+  const d = t.dataset, stamp = () => { p.updated = new Date().toISOString(); save(); render(); };
+  if (d.back) { location.hash = ""; return; }
+  if (d.edit) return open(p);
+  if (d.q) { e.preventDefault(); return quoteFor(p); }
+  if (d.adv) { const i = WORK.indexOf(p.stage||"Enquiry"); if (i < WORK.length-1) { moveTo(p, WORK[i+1]); sdToastT(`Moved to ${p.stage}`); } return stamp(); }
+  if (d.back1) { const i = WORK.indexOf(p.stage||"Enquiry"); if (i > 0) { p.stage = WORK[i-1]; p.moved = null; sdToastT(`Moved back to ${p.stage}`); } return stamp(); }
+  if (d.reopen1) { p.stage = p.lostFrom && p.lostFrom!=="Lost" ? p.lostFrom : "Quoted"; p.lostWhy=""; p.lostNote=""; p.lostOn=""; p.next="Get back in touch"; p.nextDate=today(); return stamp(); }
+  const mm = MS.find(x=>x.k===(d.tick||d.untick||d.skip)); if (!mm) return;
+  if (d.skip) { p.skip = {...(p.skip||{}), [mm.k]: true}; }
+  else if (d.untick) { if (p.skip) delete p.skip[mm.k]; if ((p.manual||{})[mm.k] || ["conceptDone","drawingsDone"].includes(mm.k)) { delete p[mm.k]; if (p.manual) delete p.manual[mm.k]; } }
+  else if (d.tick) { if (!mm.when(p)) { p[mm.k] = today(); if (mm.go) p.manual = {...(p.manual||{}), [mm.k]: true}; } }
+  /* A ticked or skipped milestone moves the job on, as the tools do (forward only) */
+  if (d.tick || d.skip) {
+    let moved = false;
+    if (mm.move) moved = moveTo(p, mm.move);
+    if ((mm.k==="handover"||mm.k==="balPaid") && ["handover","balPaid"].every(k=>msState(p, MS.find(x=>x.k===k)).s!=="o")) moved = moveTo(p, "Complete") || moved;
+    const n = nextMs(p); if (!moved && n && p.next && /^(Send a quote|Hear back|Get the letter|Do the site|Agree the concept|Finish the drawings|Wait for the planning|Send the handover)/.test(p.next)) { p.next = STEP_NEXT[p.stage]||""; }
+    if (moved) sdToastT(`${p.client||"Job"} moved to ${p.stage}`);
+  }
+  stamp();
+});
+function sdToastT(msg){ let t = $("trkToast"); if (!t) { t = document.createElement("div"); t.id = "trkToast"; t.style.cssText = "position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:60;background:#4F6B6E;color:#F2EEE6;font:14px Karla,sans-serif;padding:9px 16px;border-radius:99px;box-shadow:0 2px 8px rgba(0,0,0,.15);transition:opacity .3s"; document.body.appendChild(t); } t.textContent = msg; t.style.opacity = 1; clearTimeout(t._h); t._h = setTimeout(()=>t.style.opacity = 0, 3000); }
 
 render();
 /* Answers from the feedback page fill in the lost job */
