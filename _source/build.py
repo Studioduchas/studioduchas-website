@@ -189,7 +189,7 @@ def page(fname, title, desc, body):
     <div><div class="foot-h">Get in touch</div><ul class="foot-list">
       <li><a href="mailto:{EMAIL}">{EMAIL}</a></li>
       <li><a href="{ACUITY}"{BOOK_ATTR}>Book a free intro call</a></li>
-      <li><a href="{CONSULT}" target="_blank" rel="noopener">Book a consultation (£95)</a></li>
+      <li><a href="{CONSULT}" target="_blank" rel="noopener">Book a design consultation</a></li>
       <li><a href="{INSTAGRAM}" target="_blank" rel="noopener">Instagram @studio_duchas</a></li></ul></div>
     <div><div class="foot-h">Studio</div><ul class="foot-list">
       <li><a href="about.html">About Us</a></li><li><a href="services.html">Services</a></li><li><a href="pricing.html">Pricing</a></li><li><a href="projects.html">Projects</a></li><li><a href="journal.html">Journal</a></li><li><a href="trade.html">Trade &amp; Partners</a></li><li><a href="contact.html">Contact</a></li><li><a href="legal.html">Legal</a></li></ul></div>
@@ -288,8 +288,8 @@ services = f'''
 {service("visuals","03","Architectural Visuals","See your project before it's built. Concept visuals and photoreal images that help you make decisions, win approval or market a property.",["Single images or sets of three","Interior or exterior views","Hand-drawn perspective sketches","One round of changes"],"Homeowners, self-builders, developers, estate agents, and planning or funding bids.")}
 </div></section>
 <section class="band-paper" style="padding-block:56px"><div class="wrap grid-2">
-  <p class="lead">Not sure which you need? Start with a free 30-minute intro call, or book a focused 1-hour design consultation for £95.</p>
-  <div class="btn-row"><a class="btn" href="{ACUITY}"{BOOK_ATTR}>Book a free intro call</a><a class="btn ghost" href="{CONSULT}" target="_blank" rel="noopener">Book a 1-hour consultation, £95</a><a class="btn ghost" href="pricing.html">View pricing</a></div>
+  <p class="lead">Not sure which you need? Start with a free 30-minute intro call, or book a focused 1-hour design consultation.</p>
+  <div class="btn-row"><a class="btn" href="{ACUITY}"{BOOK_ATTR}>Book a free intro call</a><a class="btn ghost" href="{CONSULT}" target="_blank" rel="noopener">Book a design consultation</a><a class="btn ghost" href="pricing.html">View pricing</a></div>
 </div></section>'''
 
 about = f'''
@@ -324,7 +324,7 @@ contact = f'''
     <p class="muted">{AREA_LINE}</p>
     <div class="aside-card" id="book"><span class="eyebrow">Prefer to talk?</span><h3>Book a free 30-minute intro call</h3><p>A relaxed chat about your site and your ideas, what's possible, and which service fits best.</p>
       <a class="btn light" style="justify-self:start" href="{ACUITY if ACUITY_EXTERNAL else 'mailto:' + EMAIL + '?subject=Intro%20call'}"{BOOK_ATTR}>Book a call</a></div>
-    <div class="aside-card" style="background:var(--oak)"><span class="eyebrow">Ready to start?</span><h3>Design consultation · 1 hour · £95</h3><p>A focused hour on your project, by video or on site. We'll look at your site, brief and budget, sketch out options together and agree clear next steps.</p>
+    <div class="aside-card" style="background:var(--oak)"><span class="eyebrow">Ready to start?</span><h3>Design consultation · 1 hour</h3><p>A focused hour on your project, by video or on site. We'll look at your site, brief and budget, sketch out options together and agree clear next steps.</p><p style="font-size:14px;opacity:.85">£95, taken off your first invoice if you go ahead.</p>
       <a class="btn light" style="justify-self:start" href="{CONSULT}" target="_blank" rel="noopener">Book a consultation</a></div>
     <p class="muted">Or email <a href="mailto:{EMAIL}">{EMAIL}</a></p>
   </div>
