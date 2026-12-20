@@ -94,7 +94,7 @@ LD_BIZ = {"@context": "https://schema.org", "@type": "ProfessionalService", "@id
   "knowsAbout": ["Planning drawings", "Concept design", "Architectural visualisation", "House extensions", "One-off houses", "Certificate of Lawfulness"],
   "makesOffer": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": n}} for n in ("Concept design", "Planning drawings", "Architectural visuals")]}
 FAQS = [
- ("Is there anything to pay on top of the fee?", f"Your quote is fixed. Every planning application needs a licensed Ordnance Survey map for the site location plan, which is £{OS_MAP} and shown on your quote. The council's own planning fee is paid directly to the council."),
+ ("What else might I need to pay for?", f"Your quote lists everything I charge, including the £{OS_MAP} Ordnance Survey map on planning jobs and any travel beyond 15 miles. Depending on the project, you may also pay others directly: the council's planning fee, and sometimes a structural engineer, a site survey, specialist reports or building control fees. I'll tell you early on which of these your project is likely to need."),
  ("Do I need planning permission for my extension?", "Not always. In Northern Ireland many smaller extensions are permitted development. A Certificate of Lawfulness from the council confirms that in writing, which is useful when you sell. I'll tell you at the first call which route your project needs."),
  ("How long does planning take in Northern Ireland?", "Councils aim to decide local applications within 15 weeks of a valid application. Simple householder applications are often quicker; anything needing consultees can take longer."),
  ("How long does planning take in Donegal?", "Donegal County Council normally decides within 8 weeks of a valid application, unless it asks for further information. You'll need a newspaper notice and a site notice before you apply, which I'll prepare with you."),
@@ -472,12 +472,17 @@ pricing = f'''
     {prow("Set of three photoreal stills", "Three views of the same project, ideal for marketing or approval.", "595", "800")}
   </div>
 </div></section>
-<section class="band-paper"><div class="wrap grid-2" style="align-items:start">
-  <div class="stack"><span class="eyebrow">Good to know</span><h2>What's included, and what isn't</h2>
-    <ul class="ticks"><li>A fixed quote in writing before work starts</li><li>One round of changes on each stage</li><li>Drawings sent as PDF, ready to submit or print</li><li>Travel free within 15 miles of Derry, then 45p a mile</li><li>One free concept visual of your design with every planning drawings job</li><li>Ordnance Survey map and licence for your site location plan: £{OS_MAP} on each planning application</li><li>Extra work beyond the quote at £40 an hour, always agreed first</li></ul></div>
-  <div class="stack"><h3 style="margin-top:44px">Not included</h3>
-    <ul class="ticks no"><li>Council planning fees, paid directly to the council (currently about £347 for a householder application and £307 for a Certificate of Lawfulness; for outline, full or reserved matters on a new home the fee depends on the application and site, and your quote will show it)</li><li>Structural engineer, topographical survey or specialist reports</li><li>Building Regulations drawings as standard. These can be discussed and quoted case by case</li></ul>
-    <p class="muted" style="font-size:14px">Payment: 50% to start, 50% on delivery. No VAT is charged. Prices are starting points; your written quote is fixed.</p></div>
+<section class="band-paper" id="costs"><div class="wrap">
+  <div class="stack" style="max-width:640px"><span class="eyebrow">Good to know</span><h2>What your fee covers, and what else to budget for</h2></div>
+  <div class="costs">
+    <div class="stack-sm"><h3>Included in the fee</h3>
+      <ul class="ticks"><li>A fixed quote in writing before work starts</li><li>One round of changes on each stage</li><li>Drawings sent as PDF, ready to submit or print</li><li>Travel within 15 miles of Derry</li><li>One free concept visual of your design with every planning drawings job</li></ul></div>
+    <div class="stack-sm"><h3>Added to your quote if needed</h3>
+      <ul class="ticks"><li>Ordnance Survey map and licence for the site location plan: £{OS_MAP} on every planning application</li><li>Travel beyond 15 miles of Derry: 45p a mile</li><li>Extra work beyond the quote: £40 an hour, always agreed with you first</li><li>Building Regulations drawings, if you want them: discussed and quoted case by case</li></ul></div>
+    <div class="stack-sm"><h3>Paid separately, to others</h3>
+      <ul class="ticks no"><li>The council's planning fee, paid to the council: about £347 for a householder application and £307 for a Certificate of Lawfulness. For a new home it depends on the application and site</li><li>A structural engineer, if the design needs one</li><li>Surveys and reports the site may need, such as a topographical, tree, bat or drainage survey</li><li>Building control fees, if your project needs Building Regulations approval</li></ul></div>
+  </div>
+  <p class="muted" style="font-size:14px;margin-top:28px">Everything I charge is listed on your written quote, and the quote is fixed. I'll tell you early on which of the "paid separately" costs your project is likely to need. Payment: 50% to start, 50% on delivery. No VAT is charged.</p>
 </div></section>
 <section id="faq"><div class="wrap" style="max-width:820px">
   <div class="stack"><span class="eyebrow">Questions</span><h2>Common questions</h2></div>

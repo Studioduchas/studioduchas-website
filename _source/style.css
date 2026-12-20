@@ -267,3 +267,6 @@ details.stages .pp .now{font-size:22px}
 .stars input{position:absolute;opacity:0;width:1px;height:1px}
 .stars label.on{color:var(--turf)}
 .jbody p{margin:0 0 14px}
+.costs{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(24px,4vw,48px);margin-top:28px;align-items:start}
+.costs h3{font-size:22px;margin:0 0 10px}
+@media (max-width:900px){.costs{grid-template-columns:1fr}}
