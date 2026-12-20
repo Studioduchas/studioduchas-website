@@ -408,7 +408,7 @@ pricing = f'''
   <p class="lead">Every project gets a written, fixed-fee quote before any work starts. Prices below are starting points, so you know what to expect before we talk. Larger or more complex projects are quoted individually.</p>{FEE_LINK}
 </div></section>
 <section style="padding-top:8px;padding-bottom:8px"><div class="wrap">
-  <div class="founding"><span class="eyebrow">Launch prices</span><p><strong>The studio is new, so launch prices apply while it gets started,</strong> shown below. Every planning drawings job also includes one free concept visual of your design.</p></div>
+  <div class="founding"><span class="eyebrow">2027 launch offer</span><p><strong>The studio is new, so every project booked in 2027 gets launch prices,</strong> shown below. Every planning drawings job also includes one free concept visual of your design.</p></div>
 </div></section>
 <section><div class="wrap">
   <div class="pgroup" id="consult"><span class="eyebrow">Start here</span><h2>Consultations</h2>
@@ -669,7 +669,7 @@ if os.environ.get("QUOTE_BUILDER", "1") == "1":
     def pkg(pid, name):
         return {"id": pid, "name": name, "stages": [{"name": n, "f": a, "s": b, "inc": inc} for n, a, b, inc in PK[pid][3]]}
     qdata = {"rate": 40,
-     "tierNote": {"f": "Launch prices apply. One free concept visual of your design is included with planning drawings.", "s": ""},
+     "tierNote": {"f": "2027 launch prices apply. One free concept visual of your design is included with planning drawings.", "s": ""},
      "notIncluded": ["Council planning fees, paid directly to the council (about £347 for a householder application, £307 for a Certificate of Lawfulness; for a new home it depends on the application and site)",
                      "Structural engineering and calculations", "Topographical, drainage, tree, bat or other specialist surveys",
                      "Building Regulations drawings (can be discussed and quoted separately, case by case) and building control fees", "Travel beyond 15 miles of Derry, unless listed above"],
