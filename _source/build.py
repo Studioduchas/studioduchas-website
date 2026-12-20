@@ -14,6 +14,9 @@ GOATCOUNTER = os.environ.get("GOATCOUNTER", "studioduchas")
 REVIEWS = []
 # Ordnance Survey map and licence, charged on every planning job (Brian, 20 Dec 2026)
 OS_MAP = 60
+# Measured survey (Brian, 20 Dec 2026) and fee for arranging a topographical survey on new homes
+SURVEY = (195, 300)
+TOPO_FEE = 95
 # Booking link (Cal.com).
 FORM_KEY = os.environ.get("FORM_KEY", "9590b66d-44b4-4c16-988c-ec7a45e43f5b")
 # Supabase (publishable key is safe to publish; row level security protects the data)
@@ -91,8 +94,8 @@ LD_BIZ = {"@context": "https://schema.org", "@type": "ProfessionalService", "@id
   "address": {"@type": "PostalAddress", "addressLocality": "Derry", "addressRegion": "Northern Ireland", "addressCountry": "GB"},
   "areaServed": [{"@type": "City", "name": a} for a in AREAS_NW] + [{"@type": "AdministrativeArea", "name": "County Donegal"}] + [{"@type": "Place", "name": a} for a in AREAS_DL],
   "sameAs": [INSTAGRAM, "https://www.facebook.com/studioduchas"],
-  "knowsAbout": ["Planning drawings", "Concept design", "Architectural visualisation", "House extensions", "One-off houses", "Certificate of Lawfulness"],
-  "makesOffer": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": n}} for n in ("Concept design", "Planning drawings", "Architectural visuals")]}
+  "knowsAbout": ["Planning drawings", "Concept design", "Architectural visualisation", "House extensions", "One-off houses", "Certificate of Lawfulness", "Measured building surveys"],
+  "makesOffer": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": n}} for n in ("Concept design", "Planning drawings", "Architectural visuals", "Measured surveys")]}
 FAQS = [
  ("What else might I need to pay for?", f"Your quote lists everything I charge, including the £{OS_MAP} Ordnance Survey map on planning jobs and any travel beyond 15 miles. Depending on the project, you may also pay others directly: the council's planning fee, and sometimes a structural engineer, a site survey, specialist reports or building control fees. I'll tell you early on which of these your project is likely to need."),
  ("Do I need planning permission for my extension?", "Not always. In Northern Ireland many smaller extensions are permitted development. A Certificate of Lawfulness from the council confirms that in writing, which is useful when you sell. I'll tell you at the first call which route your project needs."),
@@ -280,12 +283,13 @@ def service(id_, num, title, intro, includes, suited, flip=False):
 services = f'''
 <section class="hero" style="padding-bottom:24px"><div class="wrap stack">
   <span class="eyebrow">Services</span><h1 style="max-width:16ch">Each one can stand alone, or work together</h1>
-  <p class="lead">Concept design, planning drawings and architectural visuals for homes and small projects across Derry, the North West and Donegal. Every project starts with a conversation about your site, your ideas and your budget. <a href="pricing.html">See guide prices</a>.</p>
+  <p class="lead">Concept design, planning drawings, architectural visuals and surveys for homes and small projects across Derry, the North West and Donegal. Every project starts with a conversation about your site, your ideas and your budget. <a href="pricing.html">See guide prices</a>.</p>
 </div></section>
 <section style="padding-top:24px"><div class="wrap">
 {service("concept","01","Concept Design","Turn an idea into a clear direction. I study your site and how you want to use the space, then develop layout options through hand sketches.",["Site visit and brief","Hand-sketched layout options","A preferred layout, ready to develop","A short design summary"],"Extensions, renovations, new homes, and anyone not sure what's possible yet.")}
 {service("planning","02","Planning Drawings","Drawings ready to submit to your council. I prepare clear, accurate plans, elevations and sections, and guide you through what the application needs.",["Measured survey of the existing building","Existing and proposed plans, elevations and sections","Site and location plans","A design statement where needed"],"Single-storey and two-storey extensions, dormers, new and replacement homes and Certificates of Lawfulness, in Northern Ireland and Donegal. Building Regulations drawings can be discussed case by case.",flip=True)}
 {service("visuals","03","Architectural Visuals","See your project before it's built. Concept visuals and photoreal images that help you make decisions, win approval or market a property.",["Single images or sets of three","Interior or exterior views","Hand-drawn perspective sketches","One round of changes"],"Homeowners, self-builders, developers, estate agents, and planning or funding bids.")}
+{service("surveys","04","Surveys","Accurate drawings of what's there now. I measure your house and draw it up, and for new homes I can arrange the site survey the council needs.",["Measured survey of an existing house","Existing floor plans and elevations as PDF","Topographical site surveys arranged with a local surveyor for new homes","Survey drawings checked and used as the base for your design"],"Homeowners planning work, builders and kitchen or interior companies who need existing drawings, sellers, and self-builders who need a site survey.",flip=True)}
 </div></section>
 <section class="band-paper" style="padding-block:56px"><div class="wrap grid-2">
   <p class="lead">Not sure which you need? Start with a free 30-minute intro call, or book a focused 1-hour design consultation.</p>
@@ -337,7 +341,7 @@ contact = f'''
     <div class="two"><label for="first">First name<input id="first" type="text" name="First name" required autocomplete="given-name"></label>
     <label for="last">Last name<input id="last" type="text" name="Last name" required autocomplete="family-name"></label></div>
     <label for="email">Email<input id="email" type="email" name="email" required autocomplete="email"></label>
-    <fieldset class="opts"><legend>What are you interested in? <span>(tick any)</span></legend><div class="opt-grid"><label class="check"><input type="checkbox" name="Interested in: Planning drawings: new home" value="Yes"><span>Planning drawings: new home</span></label><label class="check"><input type="checkbox" name="Interested in: Planning drawings: extension or alteration" value="Yes"><span>Planning drawings: extension or alteration</span></label><label class="check"><input type="checkbox" name="Interested in: Certificate of Lawfulness" value="Yes"><span>Certificate of Lawfulness</span></label><label class="check"><input type="checkbox" name="Interested in: Concept design" value="Yes"><span>Concept design</span></label><label class="check"><input type="checkbox" name="Interested in: Architectural visuals" value="Yes"><span>Architectural visuals</span></label><label class="check"><input type="checkbox" name="Interested in: Design consultation" value="Yes"><span>Design consultation</span></label><label class="check"><input type="checkbox" name="Interested in: Not sure yet" value="Yes"><span>Not sure yet</span></label></div></fieldset>
+    <fieldset class="opts"><legend>What are you interested in? <span>(tick any)</span></legend><div class="opt-grid"><label class="check"><input type="checkbox" name="Interested in: Planning drawings: new home" value="Yes"><span>Planning drawings: new home</span></label><label class="check"><input type="checkbox" name="Interested in: Planning drawings: extension or alteration" value="Yes"><span>Planning drawings: extension or alteration</span></label><label class="check"><input type="checkbox" name="Interested in: Certificate of Lawfulness" value="Yes"><span>Certificate of Lawfulness</span></label><label class="check"><input type="checkbox" name="Interested in: Concept design" value="Yes"><span>Concept design</span></label><label class="check"><input type="checkbox" name="Interested in: Architectural visuals" value="Yes"><span>Architectural visuals</span></label><label class="check"><input type="checkbox" name="Interested in: Measured or site survey" value="Yes"><span>Measured or site survey</span></label><label class="check"><input type="checkbox" name="Interested in: Design consultation" value="Yes"><span>Design consultation</span></label><label class="check"><input type="checkbox" name="Interested in: Not sure yet" value="Yes"><span>Not sure yet</span></label></div></fieldset>
     <label for="message">Message<textarea id="message" name="Message" required placeholder="Where is the site, and what would you like to do?"></textarea></label>
     <label for="found"><span style="font-weight:600">How did you hear about us? <span class="muted" style="font-weight:400">(optional)</span></span><select id="found" name="How they found us" style="font:inherit;font-weight:400;color:var(--oak);background:var(--paper);border:1.5px solid var(--stone);border-radius:8px;padding:12px 14px;width:100%;margin-top:6px"><option value="">Choose one</option><option>Instagram</option><option>Facebook</option><option>Google search</option><option>Recommended by someone</option><option>A builder or trade partner</option><option>Saw my work or a sign</option><option>Other</option></select></label>
     <label class="check" for="news"><input id="news" type="checkbox" name="News and new work" value="Yes"><span>Send me occasional news and new work</span></label>
@@ -459,6 +463,7 @@ pricing = f'''
   <div class="pgroup" id="planning"><span class="eyebrow">02 · Planning Drawings</span><h2>New Homes</h2>
     {prow("Outline planning", "Site location and layout plans with an indicative design, to establish the principle of a house on the site.", "395", "650")}
     {prow("Full planning: one new or replacement house", "Survey of any existing building, full plans, elevations, sections, site layout and a design statement, for homes up to about 200 m².", "1,595", "2,450")}
+    <div class="prow"><div><h3>Full planning with site survey</h3><p class="muted">Everything in full planning above, plus a topographical survey of the site by a local surveyor. I arrange, brief and check the survey, so you deal with one person from start to finish. The surveyor's price is passed on at cost, plus £{TOPO_FEE} for arranging it.</p></div><div class="pp"><span class="from">from</span><span class="now">£{1595+TOPO_FEE:,}</span><span class="was">plus the survey at cost</span></div></div>
     {prow("Reserved matters", "Detailed design drawings after outline permission is granted.", "1,295", "1,950")}
   </div>
   <div class="pgroup" id="extensions"><span class="eyebrow">02 · Planning Drawings</span><h2>Extensions and alterations</h2>
@@ -471,6 +476,10 @@ pricing = f'''
     {prow("Photoreal still", "One high-quality interior or exterior image.", "245", "325")}
     {prow("Set of three photoreal stills", "Three views of the same project, ideal for marketing or approval.", "595", "800")}
   </div>
+  <div class="pgroup" id="surveys"><span class="eyebrow">04</span><h2>Surveys</h2>
+    {prow("Measured survey of a house", "A site visit to measure your house, drawn up as existing floor plans and elevations, sent as PDF. For a typical house up to about 150 m². Already included in every extension and Certificate of Lawfulness job.", SURVEY[0], SURVEY[1])}
+    <div class="prow"><div><h3>Topographical survey, arranged for you</h3><p class="muted">For a new home, I arrange a site survey with a local surveyor, brief them, and check the results before drawing on them. The surveyor's price is passed on at cost.</p></div><div class="pp"><span class="now">£{TOPO_FEE}</span><span class="was">plus the survey at cost</span></div></div>
+  </div>
 </div></section>
 <section class="band-paper" id="costs"><div class="wrap">
   <div class="stack" style="max-width:640px"><span class="eyebrow">Good to know</span><h2>What your fee covers, and what else to budget for</h2></div>
@@ -480,7 +489,7 @@ pricing = f'''
     <div class="stack-sm"><h3>Added to your quote if needed</h3>
       <ul class="ticks"><li>Ordnance Survey map and licence for the site location plan: £{OS_MAP} on every planning application</li><li>Travel beyond 15 miles of Derry: 45p a mile</li><li>Extra work beyond the quote: £40 an hour, always agreed with you first</li><li>Building Regulations drawings, if you want them: discussed and quoted case by case</li></ul></div>
     <div class="stack-sm"><h3>Paid separately, to others</h3>
-      <ul class="ticks no"><li>The council's planning fee, paid to the council: about £347 for a householder application and £307 for a Certificate of Lawfulness. For a new home it depends on the application and site</li><li>A structural engineer, if the design needs one</li><li>Surveys and reports the site may need, such as a topographical, tree, bat or drainage survey</li><li>Building control fees, if your project needs Building Regulations approval</li></ul></div>
+      <ul class="ticks no"><li>The council's planning fee, paid to the council: about £347 for a householder application and £307 for a Certificate of Lawfulness. For a new home it depends on the application and site</li><li>A structural engineer, if the design needs one</li><li>Surveys and reports the site may need, such as a tree, bat or drainage survey. A topographical survey can be arranged through me instead</li><li>Building control fees, if your project needs Building Regulations approval</li></ul></div>
   </div>
   <p class="muted" style="font-size:14px;margin-top:28px">Everything I charge is listed on your written quote, and the quote is fixed. I'll tell you early on which of the "paid separately" costs your project is likely to need. Payment: 50% to start, 50% on delivery. No VAT is charged.</p>
 </div></section>
@@ -768,7 +777,10 @@ if os.environ.get("QUOTE_BUILDER", "1") == "1":
       {"name": "Architectural visuals (enter how many)", "items": [
         {"id": "vconcept", "name": "Concept visual", "f": 125, "s": 175, "qty": 1, "inc": "A single clear image to test an idea or explain a design"},
         {"id": "vphoto", "name": "Photoreal still", "f": 245, "s": 325, "qty": 1, "inc": "One high-quality interior or exterior image"},
-        {"id": "vset", "name": "Set of three photoreal stills", "f": 595, "s": 800, "qty": 1, "inc": "Three views of the same project"}]}]}
+        {"id": "vset", "name": "Set of three photoreal stills", "f": 595, "s": 800, "qty": 1, "inc": "Three views of the same project"}]},
+      {"name": "Surveys", "items": [
+        {"id": "msurvey", "name": "Measured survey of a house", "f": SURVEY[0], "s": SURVEY[1], "inc": "Site visit and measured survey, drawn up as existing floor plans and elevations (PDF)"},
+        {"id": "topo", "name": "Arranging a topographical survey", "f": TOPO_FEE, "s": TOPO_FEE, "inc": "Finding, briefing and checking a local surveyor's topographical survey. The surveyor's own price is added separately at cost"}]}]}
     q = open(os.path.join(HERE, "quote.html"), encoding="utf-8").read().replace("/*DATA*/", json.dumps(qdata, ensure_ascii=False))
     open(os.path.join(OUT, "quote-builder.html"), "w", encoding="utf-8").write(q)
     print("built quote-builder.html")
