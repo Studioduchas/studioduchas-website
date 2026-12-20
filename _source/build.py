@@ -289,7 +289,7 @@ services = f'''
 {service("concept","01","Concept Design","Turn an idea into a clear direction. I study your site and how you want to use the space, then develop layout options through hand sketches.",["Site visit and brief","Hand-sketched layout options","A preferred layout, ready to develop","A short design summary"],"Extensions, renovations, new homes, and anyone not sure what's possible yet.")}
 {service("planning","02","Planning Drawings","Drawings ready to submit to your council. I prepare clear, accurate plans, elevations and sections, and guide you through what the application needs.",["Measured survey of the existing building","Existing and proposed plans, elevations and sections","Site and location plans","A design statement where needed"],"Single-storey and two-storey extensions, dormers, new and replacement homes and Certificates of Lawfulness, in Northern Ireland and Donegal. Building Regulations drawings can be discussed case by case.",flip=True)}
 {service("visuals","03","Architectural Visuals","See your project before it's built. Concept visuals and photoreal images that help you make decisions, win approval or market a property.",["Single images or sets of three","Interior or exterior views","Hand-drawn perspective sketches","One round of changes"],"Homeowners, self-builders, developers, estate agents, and planning or funding bids.")}
-{service("surveys","04","Surveys","Accurate drawings of what's there now. I measure your house and draw it up, and for new homes I can arrange the site survey the council needs.",["Measured survey of an existing house","Existing floor plans and elevations as PDF","Topographical site surveys arranged with a local surveyor for new homes","Survey drawings checked and used as the base for your design"],"Homeowners planning work, builders and kitchen or interior companies who need existing drawings, sellers, and self-builders who need a site survey.",flip=True)}
+{service("surveys","04","Surveys","Accurate drawings of what's there now. I measure your house and draw it up, and for new homes I can arrange the site survey the council needs.",["Measured survey of an existing house","Existing floor plans and elevations as PDF","Topographical site surveys sourced through the studio for new homes","Survey drawings checked and used as the base for your design"],"Homeowners planning work, builders and kitchen or interior companies who need existing drawings, sellers, and self-builders who need a site survey.",flip=True)}
 </div></section>
 <section class="band-paper" style="padding-block:56px"><div class="wrap grid-2">
   <p class="lead">Not sure which you need? Start with a free 30-minute intro call, or book a focused 1-hour design consultation.</p>
@@ -463,7 +463,7 @@ pricing = f'''
   <div class="pgroup" id="planning"><span class="eyebrow">02 · Planning Drawings</span><h2>New Homes</h2>
     {prow("Outline planning", "Site location and layout plans with an indicative design, to establish the principle of a house on the site.", "395", "650")}
     {prow("Full planning: one new or replacement house", "Survey of any existing building, full plans, elevations, sections, site layout and a design statement, for homes up to about 200 m².", "1,595", "2,450")}
-    <div class="prow"><div><h3>Full planning with site survey</h3><p class="muted">Everything in full planning above, plus a topographical survey of the site by a local surveyor. I arrange, brief and check the survey, so you deal with one person from start to finish. The surveyor's price is passed on at cost, plus £{TOPO_FEE} for arranging it.</p></div><div class="pp"><span class="from">from</span><span class="now">£{1595+TOPO_FEE:,}</span><span class="was">plus the survey at cost</span></div></div>
+    <div class="prow"><div><h3>Full planning with site survey</h3><p class="muted">Everything in full planning above, plus a topographical survey of the site, sourced through the studio from a trusted local surveyor and checked before it's used, so you deal with one person from start to finish. The survey cost depends on the site and is confirmed in your quote.</p></div><div class="pp"><span class="from">from</span><span class="now">£1,595</span><span class="was">plus survey, priced at quote</span></div></div>
     {prow("Reserved matters", "Detailed design drawings after outline permission is granted.", "1,295", "1,950")}
   </div>
   <div class="pgroup" id="extensions"><span class="eyebrow">02 · Planning Drawings</span><h2>Extensions and alterations</h2>
@@ -478,7 +478,7 @@ pricing = f'''
   </div>
   <div class="pgroup" id="surveys"><span class="eyebrow">04</span><h2>Surveys</h2>
     {prow("Measured survey of a house", "A site visit to measure your house, drawn up as existing floor plans and elevations, sent as PDF. For a typical house up to about 150 m². Already included in every extension and Certificate of Lawfulness job.", SURVEY[0], SURVEY[1])}
-    <div class="prow"><div><h3>Topographical survey, arranged for you</h3><p class="muted">For a new home, I arrange a site survey with a local surveyor, brief them, and check the results before drawing on them. The surveyor's price is passed on at cost.</p></div><div class="pp"><span class="now">£{TOPO_FEE}</span><span class="was">plus the survey at cost</span></div></div>
+    <div class="prow"><div><h3>Topographical survey</h3><p class="muted">For a new home or a larger site, a site survey sourced through the studio from a trusted local surveyor, and checked before it's used as the base for your design. The price depends on the size and nature of the site.</p></div><div class="pp"><span class="now" style="font-size:22px">Priced at quote</span></div></div>
   </div>
 </div></section>
 <section class="band-paper" id="costs"><div class="wrap">
@@ -489,7 +489,7 @@ pricing = f'''
     <div class="stack-sm"><h3>Added to your quote if needed</h3>
       <ul class="ticks"><li>Ordnance Survey map and licence for the site location plan: £{OS_MAP} on every planning application</li><li>Travel beyond 15 miles of Derry: 45p a mile</li><li>Extra work beyond the quote: £40 an hour, always agreed with you first</li><li>Building Regulations drawings, if you want them: discussed and quoted case by case</li></ul></div>
     <div class="stack-sm"><h3>Paid separately, to others</h3>
-      <ul class="ticks no"><li>The council's planning fee, paid to the council: about £347 for a householder application and £307 for a Certificate of Lawfulness. For a new home it depends on the application and site</li><li>A structural engineer, if the design needs one</li><li>Surveys and reports the site may need, such as a tree, bat or drainage survey. A topographical survey can be arranged through me instead</li><li>Building control fees, if your project needs Building Regulations approval</li></ul></div>
+      <ul class="ticks no"><li>The council's planning fee, paid to the council: about £347 for a householder application and £307 for a Certificate of Lawfulness. For a new home it depends on the application and site</li><li>A structural engineer, if the design needs one</li><li>Surveys and reports the site may need, such as a tree, bat or drainage survey. A topographical survey can be sourced through the studio instead, priced in your quote</li><li>Building control fees, if your project needs Building Regulations approval</li></ul></div>
   </div>
   <p class="muted" style="font-size:14px;margin-top:28px">Everything I charge is listed on your written quote, and the quote is fixed. I'll tell you early on which of the "paid separately" costs your project is likely to need. Payment: 50% to start, 50% on delivery. No VAT is charged.</p>
 </div></section>
@@ -780,7 +780,7 @@ if os.environ.get("QUOTE_BUILDER", "1") == "1":
         {"id": "vset", "name": "Set of three photoreal stills", "f": 595, "s": 800, "qty": 1, "inc": "Three views of the same project"}]},
       {"name": "Surveys", "items": [
         {"id": "msurvey", "name": "Measured survey of a house", "f": SURVEY[0], "s": SURVEY[1], "inc": "Site visit and measured survey, drawn up as existing floor plans and elevations (PDF)"},
-        {"id": "topo", "name": "Arranging a topographical survey", "f": TOPO_FEE, "s": TOPO_FEE, "inc": "Finding, briefing and checking a local surveyor's topographical survey. The surveyor's own price is added separately at cost"}]}]}
+        {"id": "topo", "name": "Topographical survey (sourcing and checking)", "f": TOPO_FEE, "s": TOPO_FEE, "inc": "Topographical survey sourced through the studio, briefed and checked before use"}]}]}
     q = open(os.path.join(HERE, "quote.html"), encoding="utf-8").read().replace("/*DATA*/", json.dumps(qdata, ensure_ascii=False))
     open(os.path.join(OUT, "quote-builder.html"), "w", encoding="utf-8").write(q)
     print("built quote-builder.html")
