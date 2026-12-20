@@ -123,6 +123,7 @@ ul.ni{margin:4px 0;padding-left:18px;font-size:13px;color:#4a4740}
     <label class="chk">Travel miles beyond 15 miles of Derry (45p/mile, return trips) <input class="qty" type="number" min="0" id="miles" value="0"></label>
     <label class="chk"><input type="checkbox" id="osMap"> Ordnance Survey map and licence (£<span id="osP"></span>, ticked for planning jobs)</label>
     <label class="chk"><input type="checkbox" id="consultCredit"> Deduct £95 consultation already paid</label>
+    <label class="chk"><input type="checkbox" id="repeat"> Trade repeat work: 10% off planning drawings (third job or later within 12 months)</label>
   </fieldset>
 
   <fieldset><legend>Ad-hoc charges and discounts</legend>
@@ -217,7 +218,7 @@ function state(){
   const st = {tier, adhoc, sel:{}, stg:{}, q:{}, pid, fromMsg, issued, accepted, replacedBy};
   ["client","email","addr","project","site","date","ref","note","hours","miles","upfront","valid"].forEach(k=>st[k]=$(k).value);
   st.osMap = $("osMap").checked; st.osTouched = osTouched;
-  st.consultCredit = $("consultCredit").checked; st.offFull = $("offFull").checked; st.offCash = $("offCash").checked;
+  st.repeat = $("repeat").checked; st.consultCredit = $("consultCredit").checked; st.offFull = $("offFull").checked; st.offCash = $("offCash").checked;
   document.querySelectorAll("[data-s]").forEach(c=>st.sel[c.dataset.s]=c.checked);
   document.querySelectorAll("[data-st]").forEach(c=>st.stg[c.dataset.st]=c.checked);
   document.querySelectorAll("[data-q]").forEach(c=>st.q[c.dataset.q]=c.value);
@@ -227,7 +228,7 @@ function load(st){
   tier = st.tier||"f"; adhoc = st.adhoc||[]; pid = st.pid||null; fromMsg = st.fromMsg||""; issued = st.issued||""; accepted = st.accepted||""; replacedBy = st.replacedBy||"";
   ["client","email","addr","project","site","date","ref","note","hours","miles","upfront","valid"].forEach(k=>{ if(st[k]!==undefined) $(k).value=st[k]; });
   $("osMap").checked = !!st.osMap; osTouched = !!st.osTouched;
-  $("consultCredit").checked = !!st.consultCredit; $("offFull").checked = !!st.offFull; $("offCash").checked = !!st.offCash;
+  $("repeat").checked = !!st.repeat; $("consultCredit").checked = !!st.consultCredit; $("offFull").checked = !!st.offFull; $("offCash").checked = !!st.offCash;
   document.querySelectorAll("[data-s]").forEach(c=>c.checked=!!(st.sel||{})[c.dataset.s]);
   document.querySelectorAll("[data-st]").forEach(c=>c.checked=(st.stg||{})[c.dataset.st]!==false);
   document.querySelectorAll("[data-q]").forEach(c=>c.value=(st.q||{})[c.dataset.q]||0);
@@ -264,6 +265,7 @@ function calc(){
     if (raw.endsWith("%")) v = sub*parseFloat(raw)/100; else v=parseFloat(raw);
     if (v) disc.push({name:(a.desc||"Discount")+(raw.endsWith("%")?` (${raw})`:""), amt:-Math.abs(v)});
   });
+  if (st.repeat) { const pd = lines.filter(l=>l.stages).reduce((a,l)=>a+l.amt,0); if (pd) disc.push({name:"Trade repeat work: 10% off planning drawings", amt:-Math.round(pd*10)/100}); }
   if (st.consultCredit) disc.push({name:"Design consultation already paid", amt:-95});
   const total = Math.max(0, sub + disc.reduce((a,d)=>a+d.amt,0));
   return {st, lines, disc, sub, total};
