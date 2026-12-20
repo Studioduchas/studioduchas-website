@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<script src="supabase.js"></script>
+<script src="cloud.js"></script>
+<title>Mailing list | Studio Dúchas</title>
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<style>
+
+@font-face{font-family:Fraunces;src:url(fonts/fraunces.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:Karla;src:url(fonts/karla.woff2) format("woff2");font-weight:200 800}
+:root{--slate:#4F6B6E;--lime:#F2EEE6;--oak:#2B2A27;--turf:#8A6E4B;--stone:#B9B4AA;--line:#d9d3c7}
+*{box-sizing:border-box}
+body{margin:0;font-family:Karla,system-ui,sans-serif;color:var(--oak);background:#e9e4da;font-size:15px;line-height:1.45}
+h1,h2,h3{font-family:Fraunces,serif;font-weight:400;margin:0}
+.app{display:grid;grid-template-columns:minmax(340px,440px) 1fr;min-height:100vh}
+.panel{background:var(--lime);border-right:1px solid var(--line);padding:20px 20px 80px;overflow:auto;max-height:100vh;position:sticky;top:0}
+.panel h1{font-size:26px;margin-bottom:4px}
+.panel .sub{color:#6b665d;font-size:13px;margin:0 0 14px}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:14px 0}
+legend{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--turf);font-weight:700;padding:0 0 8px}
+label.f{display:block;font-size:12px;color:#6b665d;margin:8px 0 3px}
+input[type=text],input[type=email],input[type=date],input[type=number],textarea{width:100%;font:inherit;padding:7px 9px;border:1px solid var(--stone);border-radius:6px;background:#fff}
+textarea{min-height:70px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chk{display:flex;gap:8px;align-items:flex-start;padding:5px 0;cursor:pointer}
+.chk input{margin-top:3px;flex:none;accent-color:var(--slate)}
+.chk .p{margin-left:auto;white-space:nowrap;color:var(--slate);font-weight:600}
+.stages{margin:0 0 6px 24px;padding-left:10px;border-left:2px solid var(--line);display:none}
+.pkg.on .stages{display:block}
+.stages .chk{font-size:13px;padding:2px 0}
+.qty{width:58px!important;padding:3px 6px!important;margin-left:auto}
+.toggle{display:flex;border:1px solid var(--slate);border-radius:999px;overflow:hidden;margin-top:4px}
+.toggle button{flex:1;border:0;background:transparent;font:inherit;padding:7px;cursor:pointer;color:var(--slate)}
+.toggle button.on{background:var(--slate);color:var(--lime)}
+.adhoc{display:grid;grid-template-columns:1fr 92px 28px;gap:6px;margin-bottom:6px}
+.adhoc select{font:inherit;border:1px solid var(--stone);border-radius:6px}
+.x{border:0;background:none;font-size:18px;color:var(--turf);cursor:pointer}
+.btn{display:inline-block;border:1px solid var(--slate);background:var(--slate);color:var(--lime);font:inherit;font-weight:600;padding:9px 16px;border-radius:999px;cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--slate)}
+.btn.small{padding:5px 12px;font-size:13px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;position:sticky;bottom:0;background:var(--lime);padding:12px 0;border-top:1px solid var(--line);margin-top:10px}
+.view{padding:28px;overflow:auto}
+.sheet{background:#fff;max-width:794px;margin:0 auto;padding:56px 60px;box-shadow:0 2px 18px rgba(0,0,0,.08);min-height:1123px}
+.qhead{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--slate);padding-bottom:18px}
+.qhead img{width:120px;background:var(--slate);padding:12px 14px;border-radius:4px}
+.qhead .meta{text-align:right;font-size:13px;color:#6b665d}
+.qhead .meta b{display:block;font-family:Fraunces,serif;font-weight:400;font-size:28px;color:var(--oak);margin-bottom:6px}
+.to{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:22px 0;font-size:14px}
+.to .k{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--turf);font-weight:700;margin-bottom:3px}
+.note{white-space:pre-wrap;font-size:14.5px;margin:0 0 18px}
+.sheet h2{font-size:20px;margin:22px 0 8px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--turf);border-bottom:1px solid var(--line);padding:6px 0}
+td{padding:8px 0;border-bottom:1px solid #eee;vertical-align:top}
+td.a,th.a{text-align:right;white-space:nowrap;padding-left:16px}
+td .inc{display:block;color:#6b665d;font-size:12.5px;margin-top:2px}
+td.sub{padding-left:16px;color:#4a4740}
+tr.disc td{color:var(--turf)}
+.offer{background:var(--lime);border-left:3px solid var(--turf);padding:12px 16px;margin:14px 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.offer .k{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--turf);font-weight:700}
+.offer td{border-bottom:1px solid var(--line)}
+tr.tot td{border-top:2px solid var(--oak);border-bottom:0;font-weight:700;font-size:16px;padding-top:10px}
+tr.tot td.a{font-family:Fraunces,serif;font-weight:400;font-size:24px}
+.small{font-size:12.5px;color:#6b665d}
+.btn.small{color:var(--lime)}.btn.ghost.small{color:var(--slate)}
+ul.ni{margin:4px 0;padding-left:18px;font-size:13px;color:#4a4740}
+.sign{margin-top:28px;font-size:14px}
+.foot{margin-top:34px;border-top:1px solid var(--line);padding-top:10px;font-size:11.5px;color:#6b665d;display:flex;justify-content:space-between}
+.empty{color:#999;font-style:italic}
+#emailBox{display:none;position:fixed;inset:0;background:rgba(43,42,39,.45);align-items:center;justify-content:center;padding:20px;z-index:9}
+#emailBox.on{display:flex}
+#emailBox .card{background:var(--lime);border-radius:10px;max-width:640px;width:100%;padding:20px}
+#emailBox textarea{min-height:300px;font-size:14px}
+@media (max-width:860px){.app{grid-template-columns:1fr}.panel{max-height:none;position:static}.view{padding:10px}.sheet{padding:26px 20px;min-height:0}.to{grid-template-columns:1fr}}
+@media print{
+ @page{size:A4;margin:14mm}
+ body{background:#fff}.panel,#emailBox{display:none!important}.app{display:block}.view{padding:0}
+ .sheet{box-shadow:none;padding:0;max-width:none;min-height:0}
+ .qhead img{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ tr{break-inside:avoid}
+}
+.qsaved{font-size:13px;max-height:240px;overflow:auto}
+.qsaved div{display:flex;gap:6px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
+.qsaved span{flex:1;min-width:0}
+.qsaved .st{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;padding:1px 5px;border-radius:3px;background:#eee;color:#4a4740;margin-left:4px}
+.qsaved .st.is{background:#dbe8df;color:#2f5a3b}
+.qsaved .st.ac{background:#2f5a3b;color:#fff}
+.qsaved .st.rp{background:#e6e3dd;color:#8b867c;text-decoration:line-through}
+.qsaved .cur{background:#fff}
+#issued{font-size:13px;margin:0 0 8px}
+#issued a{color:#4F6B6E;font-weight:700}
+.locked-note{background:#dbe8df;color:#2f5a3b;border-radius:6px;padding:8px 10px;font-size:13px;margin:0 0 10px}
+#f.locked fieldset:not(.keep){opacity:.6}
+
+body{background:var(--lime)}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:3}
+.top h1{font-size:26px}
+.top .btns{display:flex;flex-wrap:wrap;gap:6px}
+.wrapm{max-width:980px;margin:0 auto;padding:18px 20px 110px;display:grid;gap:18px}
+.box{background:#fff;border-radius:10px;padding:18px 20px;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+.box h2{font-size:22px;margin:0 0 4px}
+.stats{display:flex;flex-wrap:wrap;gap:22px;margin:8px 0 4px}
+.stats div{font-size:13px;color:#6b665d}.stats b{display:block;font-family:Fraunces,serif;font-weight:400;font-size:30px;color:var(--oak)}
+.row{display:grid;grid-template-columns:1.3fr 1.6fr 1fr .9fr auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #eee;font-size:14px}
+.row .d{color:#6b665d;font-size:12.5px}
+.row.off{opacity:.55}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f2 label,.fl{display:block;font-size:13px;color:#4a4740;margin:8px 0 4px}
+input[type=text],input[type=email],textarea,select{width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:9px 10px;border:1px solid var(--stone);border-radius:6px;background:#fff}
+textarea{min-height:220px;line-height:1.5}
+.ck{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:10px 0}
+.hint{font-size:12.5px;color:#6b665d;margin:6px 0 0}
+.warn{background:#f3e7d3;border-radius:6px;padding:8px 10px;font-size:13.5px;margin:10px 0}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.sent{font-size:14px;border-top:1px solid #eee;padding:8px 0;display:flex;justify-content:space-between;gap:10px}
+details summary{cursor:pointer;font-size:14px;color:var(--slate);margin-top:10px}
+.toast{position:fixed;right:14px;bottom:14px;background:var(--oak);color:var(--lime);padding:9px 14px;border-radius:8px;font-size:14px;display:none;z-index:20}
+.toast.on{display:block}
+@media (max-width:700px){.row{grid-template-columns:1fr auto}.row .hide{display:none}.f2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div><h1>Mailing list</h1><p class="sub" style="margin:0">Private page. People who asked for occasional news, and the emails you send them.</p></div>
+  <div class="btns"><a class="btn ghost small" href="projects-tracker.html">Projects</a><a class="btn ghost small" href="contacts-book.html">Contacts</a></div>
+</div>
+<div class="wrapm">
+  <section class="box">
+    <h2>Who's on the list</h2>
+    <div class="stats"><div><b id="nOn">0</b>subscribed</div><div><b id="nNew">0</b>joined in the last 30 days</div><div><b id="nOff">0</b>unsubscribed</div></div>
+    <p class="hint" id="loadMsg">Loading the list from your studio cloud…</p>
+    <div id="list"></div>
+    <details><summary id="offSum">Unsubscribed</summary><div id="offList"></div></details>
+    <div class="btnrow"><button type="button" class="btn ghost small" id="csv">Download list (CSV)</button></div>
+  </section>
+
+  <section class="box">
+    <h2>Add someone</h2>
+    <p class="hint" style="margin-top:0">Only add people who've told you they'd like news, for example a client at handover. The website adds everyone else for you.</p>
+    <div class="f2"><div><label for="aName">Name</label><input type="text" id="aName"></div><div><label for="aEmail">Email</label><input type="email" id="aEmail"></div></div>
+    <label class="fl" for="aSrc">Where they asked</label>
+    <select id="aSrc"><option>Client, at handover</option><option>Client, during a project</option><option>In person</option><option>By email</option><option>Event or show</option><option>Other</option></select>
+    <label class="ck"><input type="checkbox" id="aOk"> <span>They told me they're happy to get occasional news emails.</span></label>
+    <div class="btnrow"><button type="button" class="btn small" id="aAdd">Add to list</button><span class="hint" id="aMsg"></span></div>
+  </section>
+
+  <section class="box">
+    <h2>Write a newsletter</h2>
+    <p class="hint" style="margin-top:0">Your draft is saved as you type. Everyone goes in BCC, so nobody sees anyone else's address.</p>
+    <label class="fl" for="nSubj">Subject</label><input type="text" id="nSubj" placeholder="e.g. New work: a cottage extension in the Sperrins">
+    <label class="fl" for="nBody">Email</label><textarea id="nBody"></textarea>
+    <p class="hint">The unsubscribe line at the bottom is required by law. Keep it in.</p>
+    <div class="btnrow"><button type="button" class="btn ghost small" id="nReset">Start a new newsletter</button><button type="button" class="btn ghost small" id="nCopy">Copy email text</button></div>
+    <h3 style="font-size:17px;margin:18px 0 4px">Send it</h3>
+    <p class="hint" style="margin-top:0">Opens your email app with the list in BCC. Gmail is happiest with batches of 50 or fewer, so bigger lists are split into batches.</p>
+    <div class="btnrow" id="batches"></div>
+    <div class="btnrow"><button type="button" class="btn small" id="nSent">Mark as sent</button></div>
+    <div id="sentList" style="margin-top:14px"></div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+let LS; try { LS = window.localStorage; LS.getItem("x"); } catch(e) { LS = {getItem(){return null}, setItem(){}}; }
+const $ = id => document.getElementById(id);
+const esc = s => String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmtD = d => d ? new Date(d).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}) : "";
+function getJSON(k, d){ try { return JSON.parse(LS.getItem(k)) ?? d; } catch(e){ return d; } }
+const FN = () => { const m = getJSON("sdi-me",{}); return (m.me_first||(m.me_name||"").trim().split(/\s+/)[0]||"").trim(); };
+const SIGNOFF = () => (FN()?FN()+"\n":"") + "Studio Dúchas";
+const toast = t => { const e=$("toast"); e.textContent=t; e.classList.add("on"); clearTimeout(e._t); e._t=setTimeout(()=>e.classList.remove("on"),2600); };
+const BATCH = 50, ME = "hello@studioduchas.com";
+let SUBS = [], client = null;
+
+/* ---------- the list ---------- */
+const on = () => SUBS.filter(s=>!s.unsubscribed_at);
+function draw(){
+  const a = on(), off = SUBS.filter(s=>s.unsubscribed_at), month = Date.now()-30*864e5;
+  $("nOn").textContent = a.length; $("nOff").textContent = off.length;
+  $("nNew").textContent = a.filter(s=>new Date(s.created_at)>month).length;
+  const row = (s, isOff) => `<div class="row${isOff?" off":""}"><span><b>${esc(s.name||"No name")}</b></span><span style="word-break:break-all">${esc(s.email)}</span><span class="d hide">${esc(s.source||"")}</span><span class="d hide">${isOff?"Left "+fmtD(s.unsubscribed_at):fmtD(s.created_at)}</span>
+    ${isOff?`<button type="button" class="btn ghost small" data-del="${s.id}">Delete</button>`:`<button type="button" class="btn ghost small" data-off="${s.id}">Unsubscribe</button>`}</div>`;
+  $("list").innerHTML = a.length ? a.map(s=>row(s,false)).join("") : '<p class="hint">Nobody yet. People who join in the website footer or tick "news" on the contact form appear here.</p>';
+  $("offSum").textContent = `Unsubscribed (${off.length})`;
+  $("offList").innerHTML = off.map(s=>row(s,true)).join("") || '<p class="hint">Nobody.</p>';
+  drawBatches();
+}
+async function load(){
+  if (!client) return;
+  const { data, error } = await client.from("subscribers").select("*").order("created_at", { ascending: false });
+  if (error) { $("loadMsg").textContent = "Couldn't load the list. Has the mailing list update been run in Supabase?"; return; }
+  SUBS = data || []; $("loadMsg").textContent = ""; draw();
+}
+document.addEventListener("click", async e=>{
+  const t = e.target;
+  if (t.dataset.off || t.dataset.del){
+    if (!t.dataset.arm){ t.dataset.arm=1; const was=t.textContent; t.textContent="Tap again"; setTimeout(()=>{ delete t.dataset.arm; t.textContent=was; },2500); return; }
+    const q = client.from("subscribers");
+    const { error } = t.dataset.off ? await q.update({ unsubscribed_at: new Date().toISOString() }).eq("id", t.dataset.off) : await q.delete().eq("id", t.dataset.del);
+    if (error) { toast("Couldn't save that. Check your signal."); return; }
+    toast(t.dataset.off ? "Unsubscribed" : "Deleted"); load();
+  }
+  if (t.dataset.batch !== undefined){
+    const b = +t.dataset.batch, list = on().slice(b*BATCH, (b+1)*BATCH).map(s=>s.email);
+    const url = `mailto:${ME}?bcc=${encodeURIComponent(list.join(","))}&subject=${encodeURIComponent($("nSubj").value)}&body=${encodeURIComponent($("nBody").value)}`;
+    t.classList.add("ghost"); t.textContent = t.textContent.replace(/^Open/, "Opened");
+    location.href = url;
+  }
+  if (t.dataset.copyaddr !== undefined){
+    const b = +t.dataset.copyaddr, list = on().slice(b*BATCH, (b+1)*BATCH).map(s=>s.email).join(", ");
+    try { await navigator.clipboard.writeText(list); toast("Addresses copied. Paste them into BCC."); } catch(x){ prompt("Copy these addresses:", list); }
+  }
+  if (t.dataset.again){
+    const n = getJSON("sdn-all",{})[t.dataset.again]; if (!n) return;
+    $("nSubj").value = n.subject; $("nBody").value = n.body; saveDraft(); window.scrollTo(0, $("nSubj").getBoundingClientRect().top + scrollY - 90); toast("Copied into the draft");
+  }
+});
+$("csv").onclick = ()=>{
+  const q = v => `"${String(v??"").replace(/"/g,'""')}"`;
+  const rows = [["Name","Email","Where they joined","Joined","Consent","Unsubscribed"], ...SUBS.map(s=>[s.name,s.email,s.source,(s.created_at||"").slice(0,10),s.consent,(s.unsubscribed_at||"").slice(0,10)])];
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([rows.map(r=>r.map(q).join(",")).join("\r\n")],{type:"text/csv"}));
+  a.download = `studio-duchas-mailing-list-${new Date().toISOString().slice(0,10)}.csv`; a.click();
+};
+
+/* ---------- add someone ---------- */
+$("aAdd").onclick = async ()=>{
+  const email = $("aEmail").value.trim(), m = $("aMsg");
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { m.textContent = "Check the email address."; $("aEmail").focus(); return; }
+  if (!$("aOk").checked) { m.textContent = "Tick to confirm they agreed. Without it, they can't go on the list."; return; }
+  if (!client) { m.textContent = "Not signed in to the cloud yet."; return; }
+  const { error } = await client.rpc("subscribe", { p_email: email, p_name: $("aName").value.trim(), p_source: $("aSrc").value });
+  if (error) { m.textContent = "Couldn't add them: " + error.message; return; }
+  m.textContent = ""; $("aName").value = $("aEmail").value = ""; $("aOk").checked = false; toast("Added to the list"); load();
+};
+
+/* ---------- newsletter draft ---------- */
+const template = () => `Hello,
+
+A short update from the studio.
+
+[What's new: a project, a drawing, an idea for your home. Two or three short paragraphs is plenty.]
+
+If you're thinking about a project of your own, just reply to this email or book a free 30-minute call at cal.com/studioduchas/30min.
+
+Kind regards,
+${SIGNOFF()}
+hello@studioduchas.com · studioduchas.com
+
+You're getting this because you asked for occasional news from Studio Dúchas. To stop, reply "unsubscribe" or visit studioduchas.com/unsubscribe.html`;
+function saveDraft(){ LS.setItem("sdn-current", JSON.stringify({ subject: $("nSubj").value, body: $("nBody").value, updated: new Date().toISOString() })); }
+function loadDraft(){ const d = getJSON("sdn-current", null); $("nSubj").value = d ? d.subject||"" : ""; $("nBody").value = d && d.body ? d.body : template(); }
+$("nSubj").oninput = $("nBody").oninput = saveDraft;
+$("nReset").onclick = ()=>{ const b=$("nReset"); if(!b.dataset.arm){ b.dataset.arm=1; b.textContent="Tap again to clear the draft"; setTimeout(()=>{ delete b.dataset.arm; b.textContent="Start a new newsletter"; },3000); return; } delete b.dataset.arm; b.textContent="Start a new newsletter"; $("nSubj").value=""; $("nBody").value=template(); saveDraft(); };
+$("nCopy").onclick = async ()=>{ try { await navigator.clipboard.writeText($("nBody").value); toast("Email text copied"); } catch(x){ $("nBody").select(); } };
+function drawBatches(){
+  const n = on().length, k = Math.ceil(n/BATCH);
+  if (!n) { $("batches").innerHTML = '<p class="hint">Nobody to send to yet.</p>'; return; }
+  $("batches").innerHTML = Array.from({length:k},(_,i)=>{ const a=i*BATCH+1, b=Math.min(n,(i+1)*BATCH), lbl = k>1 ? `batch ${i+1} (${a}–${b})` : `to all ${n}`;
+    return `<button type="button" class="btn small" data-batch="${i}">Open in email app, ${lbl}</button><button type="button" class="btn ghost small" data-copyaddr="${i}">Copy addresses${k>1?" "+(i+1):""}</button>`; }).join("");
+}
+$("nSent").onclick = ()=>{
+  const b=$("nSent"); if (!$("nSubj").value.trim()) { $("nSubj").focus(); toast("Add a subject first"); return; }
+  if(!b.dataset.arm){ b.dataset.arm=1; b.textContent="Tap again to log it as sent"; setTimeout(()=>{ delete b.dataset.arm; b.textContent="Mark as sent"; },3000); return; }
+  delete b.dataset.arm; b.textContent="Mark as sent";
+  const all = getJSON("sdn-all", {}), id = "n" + Date.now().toString(36), now = new Date().toISOString();
+  all[id] = { id, subject: $("nSubj").value.trim(), body: $("nBody").value, sentOn: now.slice(0,10), count: on().length, updated: now };
+  LS.setItem("sdn-all", JSON.stringify(all)); drawSent(); toast("Logged as sent");
+};
+function drawSent(){
+  const all = Object.values(getJSON("sdn-all", {})).sort((a,b)=>(b.sentOn||"").localeCompare(a.sentOn||""));
+  $("sentList").innerHTML = all.length ? `<h3 style="font-size:17px;margin:4px 0">Sent before</h3>` + all.map(n=>`<div class="sent"><span><b>${esc(n.subject)}</b><br><span class="hint">${fmtD(n.sentOn)} · ${n.count} people</span></span><button type="button" class="btn ghost small" data-again="${n.id}">Reuse</button></div>`).join("") : "";
+}
+loadDraft(); drawSent(); draw();
+if (window.sdCloud) sdCloud.ready.then(c=>{ client = c; load(); drawSent(); });
+else $("loadMsg").textContent = "The list lives in your studio cloud. Sign in to see it.";
+</script>
+</body>
+</html>

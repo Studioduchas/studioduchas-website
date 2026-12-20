@@ -98,6 +98,7 @@ select.s{width:100%;font:inherit;padding:8px;border:1px solid var(--stone);borde
 <div id="viewer" onclick="this.classList.remove('on')"><img id="viewImg" alt="Receipt"></div>
 
 <script>
+/*FILES*/
 let LS; try { LS = window.localStorage; LS.getItem("x"); } catch(e) { LS = {getItem(){return null}, setItem(){}}; }
 const $ = id => document.getElementById(id);
 const esc = s => String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -116,8 +117,10 @@ let TY = tyOf(today());
 // IndexedDB
 const dbp = new Promise((res,rej)=>{ const r=indexedDB.open("sd-expenses",1); r.onupgradeneeded=()=>r.result.createObjectStore("items",{keyPath:"id"}); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); });
 const tx = async (mode, fn) => { const db=await dbp; return new Promise((res,rej)=>{ const t=db.transaction("items",mode); const req=fn(t.objectStore("items")); t.oncomplete=()=>res(req&&req.result); t.onerror=()=>rej(t.error); }); };
-const put = v => tx("readwrite", s=>s.put(v));
-const del = id => tx("readwrite", s=>s.delete(id));
+const putRaw = v => tx("readwrite", s=>s.put(v));
+const delRaw = id => tx("readwrite", s=>s.delete(id));
+const put = async v => { v.updated = new Date().toISOString(); await putRaw(v); FS.changed(v.id); };
+const del = async id => { await delRaw(id); FS.removed(id); };
 const getAll = () => tx("readonly", s=>s.getAll());
 let ITEMS = [], photo = "";
 
@@ -160,6 +163,7 @@ function render(){
 }
 
 async function load(){ ITEMS = await getAll(); render(); }
+const FS = sdFileSync({kind:"sde", label:"receipts", all:getAll, get:id=>tx("readonly", s=>s.get(id)), put:putRaw, del:delRaw, onPulled: load});
 function resetTrip(){ $("t_date").value=today(); ["t_to","t_purpose","t_miles"].forEach(k=>$(k).value=""); $("t_bill").checked=false; }
 function resetExp(){ $("e_date").value=today(); ["e_amt","e_sup","e_note"].forEach(k=>$(k).value=""); photo=""; $("e_photoTxt").textContent=""; }
 

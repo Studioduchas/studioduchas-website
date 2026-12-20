@@ -152,6 +152,9 @@ body{background:var(--lime)}
 #fu textarea{min-height:260px}
 .empty-note{color:#6b665d;font-size:13px;padding:6px 2px}
 @media (max-width:860px){.board{flex-direction:column}.col{flex:none;width:100%;min-height:0}.col h2{margin-bottom:2px}.top{position:static}.money{grid-template-columns:1fr 1fr 1fr}}
+.call{font-size:11.5px;color:#4F6B6E;margin-top:5px;padding:3px 7px;border-radius:6px;background:rgba(79,107,110,.09);display:inline-block}
+.call.x{color:#8a6e4b;background:rgba(138,110,75,.1);text-decoration:line-through}
+.call.paid{color:#2B2A27;background:rgba(138,110,75,.14)}
 </style>
 </head>
 <body>
@@ -170,6 +173,7 @@ body{background:var(--lime)}
     <a class="btn ghost small" href="handover-pack.html">Handover</a>
     <a class="btn ghost small" href="expenses-log.html">Expenses</a>
     <a class="btn ghost small" href="contacts-book.html">Contacts</a>
+    <a class="btn ghost small" href="mailing-list.html">Mailing list</a>
   </div>
 </div>
 <div class="views" id="views"></div>
@@ -322,6 +326,8 @@ function card(p){
     ${(()=>{ const x = expiry(p); if (!x || x.left > 5) return "";
       if (x.left >= 0) return `<div class="exp">Quote expires ${x.left===0?"today":fmtShort(x.exp)}<br><button type="button" class="btn ghost small" data-fu="${p.id}">Follow-up email</button></div>`;
       return `<div class="exp gone">Quote expired ${fmtShort(x.exp)}<br><button type="button" class="btn ghost small" data-ext="${p.id}">Extend 30 days</button><button type="button" class="btn ghost small" data-newq="${p.id}">New quote</button><button type="button" class="btn ghost small" data-lost="${p.id}">Mark lost</button></div>`; })()}
+    ${(p.calls||[]).filter(x=>x.start && new Date(x.start) > new Date(Date.now()-864e5)).map(x=>`<div class="call ${x.status==="cancelled"?"x":""}">${x.status==="cancelled"?"Cancelled: ":x.status==="moved"?"Moved: ":""}${esc(x.kind)} · ${callWhen(x.start)}${x.paid?" · paid":""}</div>`).join("")}
+    ${p.consultPaid?`<div class="call paid">Consultation paid ${gbp(p.consultPaid.amount)}: take it off the first invoice</div>`:""}
     ${p.moved&&p.moved.to===p.stage&&Date.now()-new Date(p.moved.at)<3*864e5?`<div class="auto" style="font-size:11.5px;color:#4F6B6E;margin-top:4px">↻ Moved here automatically</div>`:""}
     ${H ? `<div class="na ${isLate(p)?"late":""}">${p.holdUntil?(isLate(p)?"Check back now: ":"Check back ")+fmtShort(p.holdUntil):"No check-back date"}${p.holdNote?" · "+esc(p.holdNote):""}</div><button type="button" class="btn ghost small" data-restart="${p.id}" style="margin-top:8px">Restart job</button>`
       : p.next&&p.stage!=="Lost"?`<div class="na ${isLate(p)?"late":""}">${isLate(p)?"Overdue: ":""}${esc(p.next)}${p.nextDate?" · "+fmtShort(p.nextDate):""}</div>`:""}
@@ -483,6 +489,49 @@ if (window.sdCloud) sdCloud.ready.then(async c=>{
   save(); render();
   await c.from("enquiries").update({status:"tracked"}).in("id", data.map(q=>q.id));
   $("stats").insertAdjacentHTML("afterbegin", `<div class="stat"><div class="k">Website</div><b style="font-size:16px">${data.length} new enquir${data.length>1?"ies":"y"}</b></div>`);
+});
+/* Cal.com bookings arrive via the cal-webhook function (fix 7): new or updated Enquiry cards */
+function callKind(b){ return /consult/i.test((b.event_type||"")+" "+(b.title||"")) ? "Design consultation" : "Intro call"; }
+function callWhen(iso){ if(!iso) return ""; const d=new Date(iso); return d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",timeZone:"Europe/London"})+" "+d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/London"}); }
+function applyBookings(rows){
+  let made = 0, upd = 0;
+  rows.forEach(b=>{
+    const em = (b.email||"").toLowerCase().trim();
+    let p = P.find(x=>(x.calls||[]).some(c=>c.uid===b.uid || (b.reschedule_of && c.uid===b.reschedule_of)))
+         || (em && P.find(x=>(x.email||"").toLowerCase().trim()===em && !["Lost","Complete"].includes(x.stage)));
+    const kind = callKind(b), now = new Date().toISOString();
+    if (!p) {
+      if (b.event === "BOOKING_CANCELLED") return;
+      p = blank({client:b.name||"", email:b.email||"", project:kind, found:"", notes:(b.notes?"From the booking: "+b.notes:""), created:b.created_at||now});
+      P.push(p); made++;
+    } else upd++;
+    p.calls = p.calls || [];
+    let c = p.calls.find(x=>x.uid===b.uid || (b.reschedule_of && x.uid===b.reschedule_of));
+    if (!c) { c = {uid:b.uid, kind}; p.calls.push(c); }
+    if (b.reschedule_of && c.uid===b.reschedule_of) c.uid = b.uid;
+    if (b.start_time) c.start = b.start_time;
+    if (b.location) c.where = b.location;
+    if (b.event === "BOOKING_CANCELLED") c.status = "cancelled";
+    else if (b.event === "BOOKING_RESCHEDULED") c.status = "moved";
+    else if (c.status !== "cancelled") c.status = c.status || "booked";
+    if (b.paid || b.event === "BOOKING_PAID") { c.paid = true; c.price = b.price || c.price || 95;
+      p.consultPaid = {amount:c.price, date:(b.created_at||now).slice(0,10), uid:b.uid}; }
+    if (b.notes && !(p.notes||"").includes(b.notes)) p.notes = ((p.notes||"") + (p.notes?"\n\n":"") + "From the booking: " + b.notes).trim();
+    const live = p.calls.filter(x=>x.status!=="cancelled" && x.start).sort((a,z)=>a.start<z.start?-1:1);
+    const nextCall = live.find(x=>new Date(x.start) > new Date(Date.now()-3*36e5));
+    if (b.event === "BOOKING_CANCELLED" && !nextCall) { p.next = kind + " cancelled: follow up"; p.nextDate = today(); }
+    else if (nextCall && ["Enquiry",""].includes(p.stage||"")) { p.next = nextCall.kind; p.nextDate = nextCall.start.slice(0,10); }
+    p.updated = now;
+  });
+  return {made, upd};
+}
+if (window.sdCloud) sdCloud.ready.then(async c=>{
+  const {data, error} = await c.from("bookings").select("*").eq("status","new").order("created_at");
+  if (error || !data || !data.length) return;
+  const r = applyBookings(data);
+  save(); render();
+  await c.from("bookings").update({status:"tracked"}).in("id", data.map(q=>q.id));
+  $("stats").insertAdjacentHTML("afterbegin", `<div class="stat"><div class="k">Cal.com</div><b style="font-size:16px">${data.length} booking update${data.length>1?"s":""}</b></div>`);
 });
 </script>
 </body>

@@ -121,7 +121,7 @@ details.sec[open]{padding-bottom:14px}
     <label class="f">External overall sizes and garden</label><textarea data-k="m_ext"></textarea>
   </details>
   <details class="sec"><summary>Photos</summary>
-    <p class="sub">Photos are shrunk to save space. Keep the originals on your phone too.</p>
+    <p class="sub">Photos are shrunk to save space and backed up to the cloud once you have signal. Keep the originals on your phone too.</p>
     <label class="btn small" style="cursor:pointer">+ Take or add photos<input type="file" id="photoIn" accept="image/*" capture="environment" multiple hidden></label>
     <div class="photos" id="photos"></div>
   </details>
@@ -143,6 +143,7 @@ details.sec[open]{padding-bottom:14px}
 
 <script>
 /*STAGE*/
+/*FILES*/
 const $ = id => document.getElementById(id);
 const esc = s => String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmtDate = d => d ? new Date(d+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}) : "";
@@ -199,7 +200,7 @@ function fill(){
   drawYN(); drawRooms(); drawPhotos(); drawSketches();
 }
 let saveT;
-function touch(){ clearTimeout(saveT); $("status").textContent="Saving…"; saveT=setTimeout(async()=>{ V.updated=new Date().toISOString(); try{ await putV(V); LS.setItem("sdv-current",V.id); $("status").textContent="Saved on this device"; drawSaved(); svMove(); }catch(e){ $("status").textContent="Couldn't save: storage may be full"; } },400); }
+function touch(){ clearTimeout(saveT); $("status").textContent="Saving…"; saveT=setTimeout(async()=>{ V.updated=new Date().toISOString(); try{ await putV(V); LS.setItem("sdv-current",V.id); $("status").textContent="Saved on this device"; drawSaved(); svMove(); FS.changed(V.id); }catch(e){ $("status").textContent="Couldn't save: storage may be full"; } },400); }
 
 async function drawSaved(){
   const all = (await allV()).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
@@ -274,6 +275,7 @@ $("skIn").onchange = async e=>{ const f=e.target.files[0]; e.target.value=""; if
 $("photoIn").onchange = e=>{ addPhotos([...e.target.files]); e.target.value=""; };
 $("pdfBtn").onclick = ()=>{ buildPrint(); setTimeout(()=>window.print(), 300); };
 $("newBtn").onclick = async ()=>{ const b=$("newBtn"); if(!b.dataset.arm){ b.dataset.arm=1; b.textContent="Tap again to start"; setTimeout(()=>{delete b.dataset.arm;b.textContent="New visit";},3000); return; } delete b.dataset.arm; b.textContent="New visit"; V=blank(); fill(); await putV(V); LS.setItem("sdv-current",V.id); drawSaved(); window.scrollTo(0,0); };
+const FS = sdFileSync({kind:"sdv", label:"site visit photos", all:allV, get:getV, put:putV, del:delV, onPulled: async ()=>{ const f = V && await getV(V.id); if (f && f.updated !== V.updated){ V=f; fill(); } else if (V && !f){ V=blank(); fill(); } drawSaved(); }});
 function svMove(force){ if (!V.projectId || !(force || V.photos.length)) return; sdCard(p=>p.id===V.projectId, "Concept", "Start the concept design", 7, {surveyed: V.date}); }
 window.addEventListener("beforeprint", ()=>{ svMove(true); buildPrint(); document.title=`Studio Duchas site visit ${V.date}${V.client?" - "+V.client:""}`; });
 window.addEventListener("afterprint", ()=>{ document.title="Site visit | Studio Dúchas"; });

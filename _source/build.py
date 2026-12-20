@@ -63,7 +63,46 @@ COTTAGE = '''<svg viewBox="0 0 900 780" fill="none" stroke="#2B2A27" stroke-line
 <text x="600" y="110">THATCH</text><text x="600" y="136">local, renewable, insulating</text></g>
 <path d="M330 478 L420 540 M120 700 L170 645 M680 700 L727 532 M595 118 L540 170" stroke="#4F6B6E" stroke-width="1"/></svg>'''
 
-NAV = [("index.html", "Home"), ("about.html", "About Us"), ("services.html", "Services"), ("projects.html", "Projects"), ("contact.html", "Contact"), ("legal.html", "Legal")]
+
+# ---------------- SEO (20 Dec 2026) ----------------
+import json as _json
+AREAS_NW = ["Derry", "Limavady", "Coleraine", "Dungiven", "Eglinton", "Claudy", "Portstewart", "Ballykelly"]
+AREAS_DL = ["Inishowen", "Buncrana", "Carndonagh", "Moville", "Letterkenny", "Lifford", "Ballybofey", "Ramelton", "Milford", "Dunfanaghy"]
+AREA_LINE = "Based in Derry, working across the North West and Donegal."
+TITLES = {
+ "index.html": "Studio Dúchas | Architectural Designer in Derry, the North West and Donegal",
+ "services.html": "Planning Drawings, Concept Design and Visuals in Derry and Donegal | Studio Dúchas",
+ "pricing.html": "Planning Drawings Cost in Northern Ireland and Donegal: Fixed Fees | Studio Dúchas",
+ "about.html": "About Studio Dúchas | Design Studio in Derry",
+ "projects.html": "Projects | Studio Dúchas, Derry",
+ "trade.html": "Planning Drawings and Visuals for Builders and Developers in Derry | Studio Dúchas",
+ "contact.html": "Contact Studio Dúchas | Architectural Design in Derry and Donegal",
+}
+LD_BIZ = {"@context": "https://schema.org", "@type": "ProfessionalService", "@id": SITE + "/#studio",
+  "name": "Studio Dúchas", "url": SITE + "/", "email": EMAIL, "logo": SITE + "/img/apple-touch-icon.png", "image": SITE + "/img/share.png",
+  "description": "Architectural design studio in Derry offering concept design, planning drawings and architectural visuals across the North West and Donegal.",
+  "address": {"@type": "PostalAddress", "addressLocality": "Derry", "addressRegion": "Northern Ireland", "addressCountry": "GB"},
+  "areaServed": [{"@type": "City", "name": a} for a in AREAS_NW] + [{"@type": "AdministrativeArea", "name": "County Donegal"}] + [{"@type": "Place", "name": a} for a in AREAS_DL],
+  "sameAs": [INSTAGRAM, "https://www.facebook.com/studioduchas"],
+  "knowsAbout": ["Planning drawings", "Concept design", "Architectural visualisation", "House extensions", "One-off houses", "Certificate of Lawfulness"],
+  "makesOffer": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": n}} for n in ("Concept design", "Planning drawings", "Architectural visuals")]}
+FAQS = [
+ ("Do I need planning permission for my extension?", "Not always. In Northern Ireland many smaller extensions are permitted development. A Certificate of Lawfulness from the council confirms that in writing, which is useful when you sell. I'll tell you at the first call which route your project needs."),
+ ("How long does planning take in Northern Ireland?", "Councils aim to decide local applications within 15 weeks of a valid application. Simple householder applications are often quicker; anything needing consultees can take longer."),
+ ("How long does planning take in Donegal?", "Donegal County Council normally decides within 8 weeks of a valid application, unless it asks for further information. You'll need a newspaper notice and a site notice before you apply, which I'll prepare with you."),
+ ("Do you work in Donegal as well as Northern Ireland?", "Yes. I work across Derry, the North West and Donegal, and I'm used to both planning systems."),
+ ("Do you do Building Regulations drawings?", "They're considered case by case. Tell me about your project and we can discuss whether Building Regulations drawings can be included, and I'll quote for them separately."),
+]
+LD_FAQ = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQS]}
+def ld(obj):
+    return '<script type="application/ld+json">' + _json.dumps(obj, ensure_ascii=False).replace("</", "<\\/") + '</script>'
+WHERE = f'''<section><div class="wrap grid-2" style="align-items:start">
+  <div class="stack"><span class="eyebrow">Where I work</span><h2>Derry, the North West and Donegal</h2></div>
+  <div class="stack"><p class="lead">Based in Derry, I work on homes and extensions across the North West and Donegal.</p>
+  <p class="muted">Planning works differently on each side of the border. I prepare applications for Northern Ireland councils and for Donegal County Council, and I'll explain what yours needs.</p></div>
+</div></section>'''
+
+NAV = [("index.html", "Home"), ("about.html", "About Us"), ("services.html", "Services"), ("projects.html", "Projects"), ("trade.html", "Trade"), ("contact.html", "Contact"), ("legal.html", "Legal")]
 LEGAL_PAGES = ("legal.html", "terms.html", "privacy.html", "accessibility.html")
 
 
@@ -71,7 +110,8 @@ def page(fname, title, desc, body):
     navlinks = "".join(
         f'<a href="{h}"{" aria-current=\"page\"" if (h == fname or (h == "legal.html" and fname in LEGAL_PAGES) or (h == "services.html" and fname in ("pricing.html", "fee-guide.html"))) else ""}>{t}</a>' for h, t in NAV)
     menulinks = "".join(f'<a href="{h}">{t}</a>' for h, t in NAV)
-    full_title = "Studio Dúchas | Architectural Design, Visuals & Planning Drawings" if fname == "index.html" else f"{title} | Studio Dúchas"
+    full_title = TITLES.get(fname) or f"{title} | Studio Dúchas"
+    lds = (ld(LD_BIZ) if fname in TITLES or fname in LEGAL_PAGES else "") + (ld(LD_FAQ) if fname == "pricing.html" else "")
     canon = SITE + "/" + ("" if fname == "index.html" else fname)
     return f'''<!doctype html>
 <html lang="en-GB">
@@ -80,17 +120,20 @@ def page(fname, title, desc, body):
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{full_title}</title>
 <meta name="claude:search" content="Website for Studio Dúchas, a small architectural design studio. Visitors read about its services, its heritage-led approach, and send an enquiry or book a call. Warm lime-wash pages, slate-blue panels and hand-style line drawings of cottages and houses.">
-<meta name="description" content="{desc}">{'<meta name="robots" content="noindex">' if fname in ("fee-guide.html", "feedback.html") else ""}
+<meta name="description" content="{desc}">{'<meta name="robots" content="noindex">' if fname in ("fee-guide.html", "feedback.html", "unsubscribe.html") else ""}
 <link rel="canonical" href="{canon}">
 <meta property="og:title" content="{full_title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:image" content="{SITE}/img/share.png">
 <meta property="og:type" content="website">
+<meta property="og:image:alt" content="Studio Dúchas logo: lime wordmark on slate">
+<meta property="og:locale" content="en_GB">
 <meta name="theme-color" content="#F2EEE6">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+{lds}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -108,6 +151,7 @@ def page(fname, title, desc, body):
       <img class="logo" src="img/logo-stacked-lime.svg" alt="Studio Dúchas" width="400" height="160">
       <p style="color:var(--stone);max-width:34ch;margin-top:10px">Architectural design, visuals and planning drawings. Rooted in heritage, designed for place.</p>
       <p style="color:var(--stone);font-size:14px">Dúchas (DOO-khas): Irish for heritage</p>
+      <p style="color:var(--stone);font-size:14px">{AREA_LINE}</p>
     </div>
     <div><div class="foot-h">Get in touch</div><ul class="foot-list">
       <li><a href="mailto:{EMAIL}">{EMAIL}</a></li>
@@ -117,6 +161,22 @@ def page(fname, title, desc, body):
     <div><div class="foot-h">Studio</div><ul class="foot-list">
       <li><a href="about.html">About Us</a></li><li><a href="services.html">Services</a></li><li><a href="projects.html">Projects</a></li><li><a href="contact.html">Contact</a></li><li><a href="legal.html">Legal</a></li></ul></div>
   </div>
+  <form class="foot-news" id="newsF" novalidate>
+    <div><div class="foot-h">Occasional news</div><p>New work, drawings and the odd idea for your home. A few emails a year, never shared.</p></div>
+    <div class="nf"><label for="newsE" class="sr">Your email</label><input id="newsE" type="email" autocomplete="email" placeholder="Your email" required><button class="btn" type="submit">Join</button></div>
+    <p class="nf-msg" id="newsM" role="status">Unsubscribe any time. See the <a href="privacy.html">Privacy Statement</a>.</p>
+  </form>
+  <script>
+  document.getElementById("newsF").addEventListener("submit", function(e){{
+    e.preventDefault(); var i = document.getElementById("newsE"), m = document.getElementById("newsM"), b = this.querySelector("button");
+    if (!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(i.value.trim())) {{ m.textContent = "Please check your email address."; i.focus(); return; }}
+    b.disabled = true; b.textContent = "Joining…";
+    fetch("{SB_URL}/rest/v1/rpc/subscribe", {{ method: "POST", headers: {{ "apikey": "{SB_KEY}", "Content-Type": "application/json" }},
+      body: JSON.stringify({{ p_email: i.value.trim().slice(0, 200), p_source: "Website footer" }}) }})
+    .then(function(r){{ if (!r.ok) throw 0; document.querySelector("#newsF .nf").style.display = "none"; m.textContent = "Thank you, you're on the list. Every email has an unsubscribe link."; }})
+    .catch(function(){{ b.disabled = false; b.textContent = "Join"; m.textContent = "Sorry, that didn't work. Please try again, or email {EMAIL}."; }});
+  }});
+  </script>
   <div class="foot-bot"><span>© 2026 Studio Dúchas</span><span><a href="terms.html">Terms and Conditions</a> · <a href="privacy.html">Privacy Statement</a> · <a href="accessibility.html">Accessibility</a></span></div>
 </div></footer>
 </body>
@@ -138,9 +198,9 @@ CTA = f'''<section class="band-slate"><div class="wrap grid-2">
 home = f'''
 <section class="hero"><div class="wrap grid-2">
   <div class="stack">
-    <span class="eyebrow">Studio Dúchas · Architectural design</span>
+    <span class="eyebrow">Studio Dúchas · Architectural design in Derry</span>
     <h1>Rooted in heritage. Designed for place.</h1>
-    <p class="lead">Architectural design, visuals and planning drawings for homes, extensions and the places people care about.</p>
+    <p class="lead">Architectural design, visuals and planning drawings for homes, extensions and the places people care about, across Derry, the North West and Donegal.</p>
     <div class="btn-row" style="margin-top:8px"><a class="btn" href="contact.html">Start a conversation</a><a class="btn ghost" href="services.html">See services</a></div>
   </div>
   <figure style="margin:0"><div class="ph" role="img" aria-label="Image coming soon"><img src="img/logo-stacked-lime.svg" alt=""></div></figure>
@@ -150,7 +210,7 @@ home = f'''
   <div class="stack" style="max-width:640px"><span class="eyebrow">What I do</span><h2>Three ways to move your project forward</h2></div>
   <div class="cards">
     <div class="card">{plate("concept")}<span class="num">01</span><h3>Concept Design</h3><p class="muted">Turn an idea into a clear direction, through site study, sketch options and a preferred layout.</p><a class="link" href="services.html#concept">Learn more</a></div>
-    <div class="card">{plate("planning")}<span class="num">02</span><h3>Planning Drawings</h3><p class="muted">Clear, accurate drawings ready to submit to your council, with guidance on what the application needs.</p><a class="link" href="services.html#planning">Learn more</a></div>
+    <div class="card">{plate("planning")}<span class="num">02</span><h3>Planning Drawings</h3><p class="muted">Clear, accurate drawings ready to submit to your council in Northern Ireland or Donegal, with guidance on what the application needs.</p><a class="link" href="services.html#planning">Learn more</a></div>
     <div class="card">{plate("visuals")}<span class="num">03</span><h3>Architectural Visuals</h3><p class="muted">See your project before it's built, with concept and photoreal images for decisions, approval or marketing.</p><a class="link" href="services.html#visuals">Learn more</a></div>
   </div>
 </div></section>
@@ -166,6 +226,7 @@ home = f'''
   <div class="grid-2" style="align-items:end"><div class="stack"><span class="eyebrow">Stay connected</span><h2>From the sketchbook</h2></div>
   <div class="stack"><p class="muted">Drawings, materials and the places that inspire the work. New posts most weeks on Instagram.</p><a class="btn ghost" style="justify-self:start" href="{INSTAGRAM}" target="_blank" rel="noopener">Follow on Instagram</a></div></div>
 </div></section>
+{WHERE}
 {CTA}'''
 
 
@@ -181,11 +242,11 @@ def service(id_, num, title, intro, includes, suited, flip=False):
 services = f'''
 <section class="hero" style="padding-bottom:24px"><div class="wrap stack">
   <span class="eyebrow">Services</span><h1 style="max-width:16ch">Each one can stand alone, or work together</h1>
-  <p class="lead">Every project is different. All of them start with a conversation about your site, your ideas and your budget. <a href="pricing.html">See guide prices</a>.</p>
+  <p class="lead">Concept design, planning drawings and architectural visuals for homes and small projects across Derry, the North West and Donegal. Every project starts with a conversation about your site, your ideas and your budget. <a href="pricing.html">See guide prices</a>.</p>
 </div></section>
 <section style="padding-top:24px"><div class="wrap">
 {service("concept","01","Concept Design","Turn an idea into a clear direction. I study your site and how you want to use the space, then develop layout options through hand sketches.",["Site visit and brief","Hand-sketched layout options","A preferred layout, ready to develop","A short design summary"],"Extensions, renovations, new homes, and anyone not sure what's possible yet.")}
-{service("planning","02","Planning Drawings","Drawings ready to submit to your council. I prepare clear, accurate plans, elevations and sections, and guide you through what the application needs.",["Measured survey of the existing building","Existing and proposed plans, elevations and sections","Site and location plans","A design statement where needed"],"Single-storey and two-storey extensions, dormers, replacement homes and Certificates of Lawfulness.",flip=True)}
+{service("planning","02","Planning Drawings","Drawings ready to submit to your council. I prepare clear, accurate plans, elevations and sections, and guide you through what the application needs.",["Measured survey of the existing building","Existing and proposed plans, elevations and sections","Site and location plans","A design statement where needed"],"Single-storey and two-storey extensions, dormers, new and replacement homes and Certificates of Lawfulness, in Northern Ireland and Donegal. Building Regulations drawings can be discussed case by case.",flip=True)}
 {service("visuals","03","Architectural Visuals","See your project before it's built. Concept visuals and photoreal images that help you make decisions, win approval or market a property.",["Single images or sets of three","Interior or exterior views","Hand-drawn perspective sketches","One round of changes"],"Homeowners, self-builders, developers, estate agents, and planning or funding bids.")}
 </div></section>
 <section class="band-paper" style="padding-block:56px"><div class="wrap grid-2">
@@ -203,7 +264,7 @@ about = f'''
 <section class="band-slate"><div class="wrap grid-2" style="align-items:start">
   <div class="stack"><span class="say">Dúchas · noun · DOO-khas</span><p class="meaning">Heritage, birthright, and a sense of belonging to a place.</p></div>
   <div class="stack"><p>Every project starts with listening. I want to understand the site, its history and materials, and the people who will live with the result. From there I develop ideas through hand sketches, careful drawings and clear visuals, so you can see and feel a design before a single decision is fixed.</p>
-  <p>I offer architectural visuals, concept design and planning drawings for homeowners, small businesses and community projects. The work is personal, considered and honest about what each stage involves.</p>
+  <p>Based in Derry, I offer architectural visuals, concept design and planning drawings for homeowners, small businesses and community projects across the North West and Donegal. The work is personal, considered and honest about what each stage involves.</p>
   <p>Good design should feel like it belongs. My aim is to create spaces that respect where they come from and are ready for what comes next.</p></div>
 </div></section>
 
@@ -222,6 +283,7 @@ contact = f'''
   <div class="stack">
     <span class="eyebrow">Contact</span><h1>Let's talk about your project</h1>
     <p class="lead">Tell me a little about your site and what you have in mind. I'll reply within two working days with how I can help and what the next steps would be.</p>
+    <p class="muted">{AREA_LINE}</p>
     <div class="aside-card" id="book"><span class="eyebrow">Prefer to talk?</span><h3>Book a free 30-minute intro call</h3><p>A relaxed chat about your site and your ideas, what's possible, and which service fits best.</p>
       <a class="btn light" style="justify-self:start" href="{ACUITY if ACUITY_EXTERNAL else 'mailto:' + EMAIL + '?subject=Intro%20call'}"{BOOK_ATTR}>Book a call</a></div>
     <div class="aside-card" style="background:var(--oak)"><span class="eyebrow">Ready to start?</span><h3>Design consultation · 1 hour · £95</h3><p>A focused hour on your project, by video or on site. We'll look at your site, brief and budget, sketch out options together and agree clear next steps.</p>
@@ -255,6 +317,9 @@ document.querySelector("form.form").addEventListener("submit", function(e){{
       headers: {{ "apikey": "{SB_KEY}", "Content-Type": "application/json", "Prefer": "return=minimal" }},
       body: JSON.stringify({{ first_name: el["First name"].value.slice(0,100), last_name: el["Last name"].value.slice(0,100), email: el.email.value.slice(0,200),
         interests: ints, message: (el.Message.value + (el["How they found us"].value ? "\\n\\nFound us via: " + el["How they found us"].value : "")).slice(0,5000), wants_news: el["News and new work"].checked }}) }}).catch(function(){{}});
+    if (el["News and new work"].checked) fetch("{SB_URL}/rest/v1/rpc/subscribe", {{ method: "POST", keepalive: true,
+      headers: {{ "apikey": "{SB_KEY}", "Content-Type": "application/json" }},
+      body: JSON.stringify({{ p_email: el.email.value.trim().slice(0,200), p_name: (el["First name"].value + " " + el["Last name"].value).trim().slice(0,100), p_source: "Contact form" }}) }}).catch(function(){{}});
   }} catch(x) {{}}
 }});
 </script>'''
@@ -285,9 +350,9 @@ terms = legal("Legal", "Terms and Conditions", "These terms cover your use of th
 
 privacy = legal("Legal", "Privacy Statement", "How Studio Dúchas collects, uses and looks after your personal data.", [
  ("Who I am", f"<p>Studio Dúchas is a design studio based in Northern Ireland, and is responsible for the personal data collected through this website. Contact: <a href=\"mailto:{EMAIL}\">{EMAIL}</a>.</p>"),
- ("What I collect", "<ul><li>Your name, email and message when you use the contact form</li><li>Your name, email, phone (if given) and appointment details when you book a call</li><li>Your email, if you tick the box for news and new work</li></ul>"),
- ("Why I use it", "<p>To reply to your enquiry, arrange and hold consultations, and prepare a quote if you ask for one. That's because you asked me to, or because it's needed to provide a service. News emails are sent only if you opt in, and you can unsubscribe at any time.</p>"),
- ("Who else handles it", "<p>Your data passes through the services that run this site: GitHub Pages (hosting), Web3Forms (delivering contact form messages by email), Supabase (storing enquiries and any feedback you choose to give, securely, in London), Cal.com (bookings), Stripe (consultation payments) and Google Workspace (email). Some of these may store data outside the UK under approved safeguards. I never sell your data or share it for marketing.</p>"),
+ ("What I collect", "<ul><li>Your name, email and message when you use the contact form</li><li>Your name, email, phone (if given) and appointment details when you book a call</li><li>Your email (and name, if given), if you join the mailing list in the website footer or tick the box for news and new work</li></ul>"),
+ ("Why I use it", "<p>To reply to your enquiry, arrange and hold consultations, and prepare a quote if you ask for one. That's because you asked me to, or because it's needed to provide a service. News emails are sent only if you opt in, a few times a year, and every one has an unsubscribe link. You can also unsubscribe at <a href=\"unsubscribe.html\">studioduchas.com/unsubscribe.html</a> or by replying to any email.</p>"),
+ ("Who else handles it", "<p>Your data passes through the services that run this site: GitHub Pages (hosting), Web3Forms (delivering contact form messages by email), Supabase (storing enquiries, the mailing list and any feedback you choose to give, securely, in London), Cal.com (bookings), Stripe (consultation payments) and Google Workspace (email). Some of these may store data outside the UK under approved safeguards. I never sell your data or share it for marketing.</p>"),
  ("How long I keep it", "<p>Enquiries that don't become projects are deleted after 12 months. Project records are kept for 6 years, for tax and insurance reasons. Mailing list details are kept until you unsubscribe.</p>"),
  ("Your rights", "<p>You can ask to see, correct or delete your data, or object to how it's used. Email me and I'll reply within one month. If you're unhappy with how I've handled your data, you can complain to the Information Commissioner's Office at <a href=\"https://ico.org.uk\" target=\"_blank\" rel=\"noopener\">ico.org.uk</a>.</p>"),
  ("Cookies", "<p>This website doesn't use cookies, analytics or tracking, and its fonts are hosted on the site itself. The booking pages, run by Cal.com, and the payment page, run by Stripe, may set their own essential cookies.</p>"),
@@ -314,16 +379,27 @@ INLINE_STAGES = os.environ.get("INLINE_STAGES", "1") == "1"
 STAGE_MAP = {"Outline planning": "outline", "Full planning: one new or replacement house": "newhome", "Reserved matters": "rm",
              "Single-storey extension or dormer": "ext1", "Two-storey extension": "ext2", "Certificate of Lawfulness": "clopud"}
 
+STAGE_NAMES = ["Brief and site visit", "Concept", "Planning drawings", "Submission and support"]
+STAGE_COVER = {"Concept pack": (1, 2), "Outline planning": (1, 3, 4), "Full planning: one new or replacement house": (1, 2, 3, 4),
+               "Reserved matters": (2, 3, 4), "Single-storey extension or dormer": (1, 2, 3, 4), "Two-storey extension": (1, 2, 3, 4),
+               "Certificate of Lawfulness": (1, 3, 4)}
+def stage_line(name):
+    cov = STAGE_COVER.get(name)
+    if not cov: return ""
+    items = "".join(f'<li class="{"on" if i in cov else "off"}{"" if (i in cov and (i + 1 in cov or i == 4)) else " gap"}"><span class="dot"></span><span class="lbl">{n}</span></li>' for i, n in enumerate(STAGE_NAMES, 1))
+    covered = ", ".join(STAGE_NAMES[i - 1] for i in cov)
+    return f'<ol class="sline" aria-label="Stages included: {covered}">{items}<li class="end"><span class="dot"></span><span class="lbl">Council decision</span></li></ol>'
+
 def stage_details(name):
     import feeguide
     pid = STAGE_MAP.get(name)
     if not (INLINE_STAGES and pid): return ""
     stages = next(p[3] for p in feeguide.PACKAGES if p[0] == pid)
-    rows = "".join(f'<div class="stg"><span class="sn">Stage {i}</span><div><h4>{n}</h4><ul>{"".join(f"<li>{x}</li>" for x in inc)}</ul></div><div class="pp"><span class="now">£{a:,}</span><span class="was">usually £{b:,}</span></div></div>' for i, (n, a, b, inc) in enumerate(stages, 1))
+    rows = "".join(f'<div class="stg"><span class="sn">Stage {i}</span><div><h4>{n}</h4><ul>{"".join(f"<li>{x}</li>" for x in inc)}</ul></div><div class="pp"><span class="now">£{a:,}</span><span class="was">standard £{b:,}</span></div></div>' for i, (n, a, b, inc) in enumerate(stages, 1))
     return f'<details class="stages"><summary>See the stage breakdown</summary>{rows}</details>'
 
 def prow(name, note, founding, standard):
-    return f'<div class="prow"><div><h3>{name}</h3><p class="muted">{note}</p></div><div class="pp"><span class="from">from</span><span class="now">£{founding}</span><span class="was">usually from £{standard}</span></div></div>' + stage_details(name)
+    return f'<div class="prow"><div><h3>{name}</h3><p class="muted">{note}</p>{stage_line(name)}</div><div class="pp"><span class="from">from</span><span class="now">£{founding}</span><span class="was">standard from £{standard}</span></div></div>' + stage_details(name)
 
 FEE_LINK = ("" if os.environ.get("INLINE_STAGES", "1") == "1" else '<p><a class="link" href="fee-guide.html">See what\'s included at each stage</a></p>') if os.environ.get("FEE_GUIDE", "1") == "1" else ""
 pricing = f'''
@@ -332,7 +408,7 @@ pricing = f'''
   <p class="lead">Every project gets a written, fixed-fee quote before any work starts. Prices below are starting points, so you know what to expect before we talk. Larger or more complex projects are quoted individually.</p>{FEE_LINK}
 </div></section>
 <section style="padding-top:8px;padding-bottom:8px"><div class="wrap">
-  <div class="founding"><span class="eyebrow">Founding client offer</span><p><strong>The studio is new, so the first 10 clients get founding prices,</strong> shown below. Standard prices apply after that.</p></div>
+  <div class="founding"><span class="eyebrow">Launch prices</span><p><strong>The studio is new, so launch prices apply while it gets started,</strong> shown below. Every planning drawings job also includes one free concept visual of your design.</p></div>
 </div></section>
 <section><div class="wrap">
   <div class="pgroup" id="consult"><span class="eyebrow">Start here</span><h2>Consultations</h2>
@@ -340,30 +416,34 @@ pricing = f'''
     <div class="prow"><div><h3>Design consultation · 1 hour</h3><p class="muted">A focused hour by video or on site: options sketched together and clear next steps. The fee comes off your first invoice if you go ahead with a project.</p></div><div class="pp"><span class="now">£95</span></div></div>
   </div>
   <div class="pgroup" id="concept"><span class="eyebrow">01</span><h2>Concept Design</h2>
-    {prow("Concept pack", "Site visit, brief, hand-sketched options and a preferred layout with a short design summary.", "450", "650")}
+    {prow("Concept pack", "Site visit, brief, hand-sketched options and a preferred layout with a short design summary.", "325", "450")}
   </div>
   <div class="pgroup" id="planning"><span class="eyebrow">02 · Planning Drawings</span><h2>New Homes</h2>
-    {prow("Outline planning", "Site location and layout plans with an indicative design, to establish the principle of a house on the site.", "650", "850")}
-    {prow("Full planning: one new or replacement house", "Survey of any existing building, full plans, elevations, sections, site layout and a design statement, for homes up to about 200 m².", "2,450", "3,350")}
-    {prow("Reserved matters", "Detailed design drawings after outline permission is granted.", "1,950", "2,750")}
+    {prow("Outline planning", "Site location and layout plans with an indicative design, to establish the principle of a house on the site.", "395", "650")}
+    {prow("Full planning: one new or replacement house", "Survey of any existing building, full plans, elevations, sections, site layout and a design statement, for homes up to about 200 m².", "1,595", "2,450")}
+    {prow("Reserved matters", "Detailed design drawings after outline permission is granted.", "1,295", "1,950")}
   </div>
   <div class="pgroup" id="extensions"><span class="eyebrow">02 · Planning Drawings</span><h2>Extensions and alterations</h2>
-    {prow("Single-storey extension or dormer", "Survey, existing and proposed plans, elevations and sections, site and location plans.", "950", "1,350")}
-    {prow("Two-storey extension", "As above, for larger or two-storey additions.", "1,550", "2,100")}
-    {prow("Certificate of Lawfulness", "Drawings to confirm your project doesn't need full planning permission.", "550", "800")}
+    {prow("Single-storey extension or dormer", "Survey, existing and proposed plans, elevations and sections, site and location plans.", "595", "950")}
+    {prow("Two-storey extension", "As above, for larger or two-storey additions.", "795", "1,550")}
+    {prow("Certificate of Lawfulness", "Drawings to confirm your project doesn't need full planning permission.", "395", "550")}
   </div>
   <div class="pgroup" id="visuals"><span class="eyebrow">03</span><h2>Architectural Visuals</h2>
-    {prow("Concept visual", "A single clear image to test an idea or explain a design.", "175", "250")}
-    {prow("Photoreal still", "One high-quality interior or exterior image.", "325", "450")}
-    {prow("Set of three photoreal stills", "Three views of the same project, ideal for marketing or approval.", "800", "1,100")}
+    {prow("Concept visual", "A single clear image to test an idea or explain a design.", "125", "175")}
+    {prow("Photoreal still", "One high-quality interior or exterior image.", "245", "325")}
+    {prow("Set of three photoreal stills", "Three views of the same project, ideal for marketing or approval.", "595", "800")}
   </div>
 </div></section>
 <section class="band-paper"><div class="wrap grid-2" style="align-items:start">
   <div class="stack"><span class="eyebrow">Good to know</span><h2>What's included, and what isn't</h2>
-    <ul class="ticks"><li>A fixed quote in writing before work starts</li><li>One round of changes on each stage</li><li>Drawings sent as PDF, ready to submit or print</li><li>Travel free within 15 miles of Derry, then 45p a mile</li><li>Extra work beyond the quote at £60 an hour, always agreed first</li></ul></div>
+    <ul class="ticks"><li>A fixed quote in writing before work starts</li><li>One round of changes on each stage</li><li>Drawings sent as PDF, ready to submit or print</li><li>Travel free within 15 miles of Derry, then 45p a mile</li><li>One free concept visual of your design with every planning drawings job</li><li>Extra work beyond the quote at £40 an hour, always agreed first</li></ul></div>
   <div class="stack"><h3 style="margin-top:44px">Not included</h3>
-    <ul class="ticks no"><li>Council planning fees, paid directly to the council (currently about £347 for a householder application and £307 for a Certificate of Lawfulness)</li><li>Structural engineer, topographical survey or specialist reports</li><li>Building Regulations or construction drawings</li></ul>
+    <ul class="ticks no"><li>Council planning fees, paid directly to the council (currently about £347 for a householder application and £307 for a Certificate of Lawfulness; for outline, full or reserved matters on a new home the fee depends on the application and site, and your quote will show it)</li><li>Structural engineer, topographical survey or specialist reports</li><li>Building Regulations drawings as standard. These can be discussed and quoted case by case</li></ul>
     <p class="muted" style="font-size:14px">Payment: 50% to start, 50% on delivery. No VAT is charged. Prices are starting points; your written quote is fixed.</p></div>
+</div></section>
+<section id="faq"><div class="wrap" style="max-width:820px">
+  <div class="stack"><span class="eyebrow">Questions</span><h2>Common questions</h2></div>
+  <div class="faq">{"".join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in FAQS)}</div>
 </div></section>
 {CTA}'''
 
@@ -421,16 +501,149 @@ feedback = f'''<section class="hero"><div class="wrap stack" style="max-width:64
 }})();
 </script>'''
 
+unsubscribe = f'''<section class="hero"><div class="wrap stack" style="max-width:640px">
+<span class="eyebrow">Mailing list</span>
+<h1>Unsubscribe</h1>
+<p class="lead">Sorry to see you go. Enter your email and you won't get any more news emails from Studio Dúchas.</p>
+<form id="un" class="stack" style="margin-top:8px" novalidate>
+  <label for="unE" style="font-weight:600">Your email<input id="unE" type="email" autocomplete="email" required></label>
+  <div class="btn-row"><button class="btn" type="submit" id="unB">Unsubscribe</button></div>
+  <p id="unErr" style="color:#a4462f;display:none">Sorry, that didn't work. Please try again, or reply "unsubscribe" to any email.</p>
+</form>
+<div id="unDone" class="stack" style="display:none"><h2>You're unsubscribed</h2><p class="lead">You won't get any more news emails. If you're working with me on a project, emails about your project will still come as normal.</p><div class="btn-row"><a class="btn ghost" href="index.html">Visit the website</a></div></div>
+</div></section>
+<script>
+(function(){{
+  var q = new URLSearchParams(location.search).get("e"); if (q) document.getElementById("unE").value = q.slice(0, 200);
+  document.getElementById("un").addEventListener("submit", function(e){{
+    e.preventDefault(); var v = document.getElementById("unE").value.trim();
+    if (!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(v)) {{ document.getElementById("unE").focus(); return; }}
+    var b = document.getElementById("unB"); b.disabled = true; b.textContent = "Unsubscribing…";
+    fetch("{SB_URL}/rest/v1/rpc/unsubscribe", {{ method: "POST", headers: {{ "apikey": "{SB_KEY}", "Content-Type": "application/json" }}, body: JSON.stringify({{ p_email: v.slice(0, 200) }}) }})
+    .then(function(r){{ if (!r.ok) throw 0; document.getElementById("un").style.display = "none"; document.getElementById("unDone").style.display = ""; window.scrollTo(0, 0); }})
+    .catch(function(){{ b.disabled = false; b.textContent = "Unsubscribe"; document.getElementById("unErr").style.display = ""; }});
+  }});
+}})();
+</script>'''
+
+TRADE_TYPES = ["Developer or self-build company", "Builder or contractor", "Interior designer", "Kitchen, bathroom or interiors showroom", "Estate agent", "Other trade or professional"]
+trade = f'''
+<section class="hero"><div class="wrap grid-2">
+  <div class="stack">
+    <span class="eyebrow">Trade &amp; Partners</span><h1>Let's work together</h1>
+    <p class="lead">Design support for developers, builders, interior designers, showrooms and agents. Planning drawings, concept design and visuals, at fixed prices, with terms that suit a business.</p>
+    <div class="btn-row" style="margin-top:8px"><a class="btn" href="#trade-form">Open a trade account</a><a class="btn ghost" href="pricing.html">See prices</a></div>
+  </div>
+  <figure style="margin:0"><div class="ph" role="img" aria-label="Image coming soon"><img src="img/logo-stacked-lime.svg" alt=""></div></figure>
+</div></section>
+
+<section class="band-paper"><div class="wrap">
+  <div class="stack" style="max-width:640px"><span class="eyebrow">Who it's for</span><h2>Built around how you work</h2></div>
+  <div class="tcards">
+    <div class="tcard"><span class="num">01</span><h3>Developers and self-build companies</h3><p class="muted">Outline, full planning and reserved matters drawings for single plots and small sites, with house types drawn once and reused across plots.</p></div>
+    <div class="tcard"><span class="num">02</span><h3>Builders and contractors</h3><p class="muted">Planning drawings and Certificates of Lawfulness for your customers' extensions and alterations, so jobs can get moving sooner.</p></div>
+    <div class="tcard"><span class="num">03</span><h3>Interior designers and showrooms</h3><p class="muted">Concept and photoreal visuals of kitchens, bathrooms and interiors that help your clients say yes.</p></div>
+    <div class="tcard"><span class="num">04</span><h3>Estate agents</h3><p class="muted">Visuals that show a property's potential, and planning advice and drawings for sites and homes with room to grow.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap grid-2" style="align-items:start">
+  <div class="stack"><span class="eyebrow">Trade bundles</span><h2>Better prices for bigger jobs</h2>
+    <p class="lead">Bundles apply to each project, on top of the normal fixed-fee quote. No targets, no minimum spend.</p></div>
+  <div class="stack">
+    <div class="bundle"><div><h3>Extra plots and house types</h3><p class="muted">Planning drawings for a second and every further plot or house type on the same site.</p></div><div class="pp"><span class="now">20% off</span><span class="was">each extra plot</span></div></div>
+    <div class="bundle"><div><h3>Visual pack of 5</h3><p class="muted">Five concept or photoreal images of the same project, delivered together.</p></div><div class="pp"><span class="now">20% off</span><span class="was">the five images</span></div></div>
+    <div class="bundle"><div><h3>Visual pack of 10</h3><p class="muted">Ten images for a development, show home or brochure.</p></div><div class="pp"><span class="now">30% off</span><span class="was">the ten images</span></div></div>
+    <p class="muted" style="font-size:14px">Worked out from the current prices on the <a href="pricing.html">pricing page</a>, so trade never pays more than a homeowner. Not combined with other offers. A full trade price sheet comes with your trade account.</p>
+  </div>
+</div></section>
+
+<section id="development"><div class="wrap grid-2" style="align-items:start">
+  <div class="stack"><span class="eyebrow">Development package</span><h2>Small sites, up to 10 homes</h2>
+    <p class="lead">For a small development, pay for each part once instead of a full fee per house. Larger schemes are quoted individually.</p></div>
+  <div class="stack">
+    <div class="bundle"><div><h3>Site layout</h3><p class="muted">Site layout and location plans showing every plot, access and parking.</p></div><div class="pp"><span class="now">£65</span><span class="was">per plot, minimum £595</span></div></div>
+    <div class="bundle"><div><h3>New house type</h3><p class="muted">A house type designed for the site: plans, elevations and sections, reused across plots.</p></div><div class="pp"><span class="now">£625</span><span class="was">per house type</span></div></div>
+    <div class="bundle"><div><h3>Your existing house type</h3><p class="muted">Your own standard house type drawn up for planning.</p></div><div class="pp"><span class="now">£295</span><span class="was">per house type</span></div></div>
+    <div class="bundle"><div><h3>Plot drawings</h3><p class="muted">Plot-specific details such as handing, levels and boundaries.</p></div><div class="pp"><span class="now">£75</span><span class="was">per plot</span></div></div>
+    <div class="bundle"><div><h3>Application pack</h3><p class="muted">Forms, design statement, submission and liaison until a decision.</p></div><div class="pp"><span class="now">£425</span><span class="was">per application</span></div></div>
+    <p class="muted" style="font-size:14px">Council fees, surveys, engineers and specialist reports are not included. Building Regulations drawings can be discussed and quoted case by case.</p>
+  </div>
+</div></section>
+
+<section class="band-paper" style="padding-block:56px"><div class="wrap">
+  <div class="stack" style="max-width:640px"><span class="eyebrow">For example</span><h2>What it looks like in practice</h2></div>
+  <div class="tcards ex3">
+    <div class="tcard"><h3>Two new houses, full planning</h3><p class="muted">£1,595 for the first, £1,276 for the second.</p><p class="exn">£2,871 <span>save £319</span></p></div>
+    <div class="tcard"><h3>Four homes, two of your house types</h3><p class="muted">Development package: layout £595, two house types £590, four plots £300, application pack £425.</p><p class="exn">£1,910 <span>about £478 a home</span></p></div>
+    <div class="tcard"><h3>Five photoreal kitchen visuals</h3><p class="muted">Usually £245 each.</p><p class="exn">£980 <span>save £245</span></p></div>
+  </div>
+</div></section>
+
+<section class="band-slate"><div class="wrap grid-2" style="align-items:start">
+  <div class="stack"><span class="eyebrow">Trade account</span><h2>Terms that suit a business</h2></div>
+  <div class="stack"><ul class="ticks light">
+    <li>Invoices to your company, with your purchase order numbers</li>
+    <li>30-day payment terms once your first job is complete</li>
+    <li>Priority booking for surveys and deadlines</li>
+    <li>One point of contact from first sketch to planning decision</li>
+    <li>Drawings as PDF, and CAD files on request</li>
+    <li>Building Regulations drawings discussed and quoted case by case</li>
+    <li>Business terms of appointment written for companies</li></ul></div>
+</div></section>
+
+<section><div class="wrap grid-2" style="align-items:start">
+  <div class="stack"><span class="eyebrow">Working together</span><h2>Good work goes both ways</h2></div>
+  <div class="stack"><p class="lead">When a client needs a builder, an engineer or an interior designer, I recommend trusted partners in my handover pack. Work with me and you'll be on that list, with your permission.</p>
+  <p class="muted">There are no referral fees either way. Clients get honest recommendations, and good trades get good work.</p></div>
+</div></section>
+
+<section class="band-paper" id="trade-form"><div class="wrap grid-2" style="align-items:start">
+  <div class="stack"><span class="eyebrow">Get started</span><h2>Open a trade account</h2>
+    <p class="lead">Tell me about your business and the kind of work you have coming up. I'll reply within two working days to arrange a short call.</p>
+    <p class="muted">Or email <a href="mailto:{EMAIL}">{EMAIL}</a></p></div>
+  <form class="form" id="tradeF" action="https://api.web3forms.com/submit" method="POST">
+    <input type="hidden" name="access_key" value="{FORM_KEY}">
+    <input type="hidden" name="subject" value="New TRADE enquiry from studioduchas.com">
+    <input type="hidden" name="from_name" value="studioduchas.com">
+    <input type="hidden" name="redirect" value="{SITE}/thanks.html">
+    <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <label for="tco">Company<input id="tco" type="text" name="Company" required autocomplete="organization"></label>
+    <div class="two"><label for="tfirst">First name<input id="tfirst" type="text" name="First name" required autocomplete="given-name"></label>
+    <label for="tlast">Last name<input id="tlast" type="text" name="Last name" required autocomplete="family-name"></label></div>
+    <div class="two"><label for="temail">Email<input id="temail" type="email" name="email" required autocomplete="email"></label>
+    <label for="tphone"><span style="font-weight:600">Phone <span class="muted" style="font-weight:400">(optional)</span></span><input id="tphone" type="tel" name="Phone" autocomplete="tel"></label></div>
+    <label for="ttype">Your business<select id="ttype" name="Trade type" required class="sel"><option value="">Choose one</option>{"".join(f"<option>{t}</option>" for t in TRADE_TYPES)}</select></label>
+    <label for="tmsg">What do you have coming up?<textarea id="tmsg" name="Message" required placeholder="e.g. Two plots in Eglinton needing full planning, or kitchen visuals for three clients a month"></textarea></label>
+    <p class="muted" style="font-size:14px">By sending this form you agree to the <a href="privacy.html">Privacy Statement</a>.</p>
+    <button class="btn" type="submit" style="justify-self:start">Send trade enquiry</button>
+  </form>
+</div></section>
+<script>
+document.getElementById("tradeF").addEventListener("submit", function(e){{
+  try {{
+    var el = e.target.elements; if (el.botcheck && el.botcheck.checked) return;
+    fetch("{SB_URL}/rest/v1/enquiries", {{ method: "POST", keepalive: true,
+      headers: {{ "apikey": "{SB_KEY}", "Content-Type": "application/json", "Prefer": "return=minimal" }},
+      body: JSON.stringify({{ first_name: el["First name"].value.slice(0,100), last_name: el["Last name"].value.slice(0,100), email: el.email.value.slice(0,200),
+        interests: ["Trade: " + el["Trade type"].value], wants_news: false,
+        message: ("Company: " + el.Company.value + (el.Phone.value ? "\\nPhone: " + el.Phone.value : "") + "\\n\\n" + el.Message.value).slice(0,5000) }}) }}).catch(function(){{}});
+  }} catch(x) {{}}
+}});
+</script>'''
+
 PAGES = {
- "index.html": ("Home", "Studio Dúchas: architectural design, concept design, planning drawings and visuals, rooted in heritage and designed for place.", home),
- "services.html": ("Services", "Concept design, planning drawings and architectural visuals from Studio Dúchas.", services),
- "about.html": ("About Us", "Studio Dúchas is a design studio founded on heritage: build forward from where you come from.", about),
+ "index.html": ("Home", "Architectural design studio in Derry. Concept design, planning drawings and visuals for homes and extensions across the North West and Donegal. Fixed fees, free intro call.", home),
+ "services.html": ("Services", "Planning drawings, concept design and architectural visuals in Derry, the North West and Donegal. Extensions, new homes and Certificates of Lawfulness, with fixed fees.", services),
+ "about.html": ("About Us", "Studio Dúchas is a heritage-led design studio based in Derry, working across the North West and Donegal: site first, then sketch, then decide together.", about),
 **({"fee-guide.html": ("Fee guide", "Stage-by-stage fee guide for Studio Dúchas planning packages.", __import__("feeguide").build(CTA))} if os.environ.get("FEE_GUIDE", "1") == "1" else {}),
- "pricing.html": ("Pricing", "Guide prices for concept design, planning drawings and architectural visuals from Studio Dúchas.", pricing),
+ "pricing.html": ("Pricing", "Fixed-fee prices for planning drawings, concept design and visuals in Northern Ireland and Donegal. Extensions, new homes, Certificates of Lawfulness and common questions answered.", pricing),
  "projects.html": ("Projects", "Selected work from Studio Dúchas: concept design, planning drawings and architectural visuals.", projects),
- "contact.html": ("Contact", "Tell Studio Dúchas about your project, or book a free 30-minute intro call.", contact),
+ "trade.html": ("Trade & Partners", "Planning drawings, concept design and visuals for developers, builders, interior designers, showrooms and estate agents, with trade bundles and business terms.", trade),
+ "contact.html": ("Contact", "Contact Studio Dúchas in Derry about your extension, new home or visuals, or book a free 30-minute intro call. Working across the North West and Donegal.", contact),
  "thanks.html": ("Thank you", "Your enquiry has been sent.", thanks),
  "feedback.html": ("Feedback", "Quick feedback for Studio Dúchas.", feedback),
+ "unsubscribe.html": ("Unsubscribe", "Unsubscribe from Studio Dúchas news emails.", unsubscribe),
  "legal.html": ("Legal", "Terms and Conditions, Privacy Statement and Accessibility Statement for studioduchas.com.", legalhub),
  "terms.html": ("Terms and Conditions", "Website terms for studioduchas.com.", terms),
  "privacy.html": ("Privacy Statement", "How Studio Dúchas handles your personal data.", privacy),
@@ -444,8 +657,8 @@ shutil.copy(os.path.join(HERE, "style.css"), os.path.join(OUT, "style.css"))
 open(os.path.join(OUT, "CNAME"), "w").write("studioduchas.com\n")
 open(os.path.join(OUT, "404.html"), "w", encoding="utf-8").write(page("404.html", "Page not found", "Page not found.",
     '<section class="hero"><div class="wrap stack" style="max-width:640px"><span class="eyebrow">404</span><h1>This page has wandered off</h1><p class="lead">Try the home page, or get in touch.</p><div class="btn-row"><a class="btn" href="index.html">Home</a><a class="btn ghost" href="contact.html">Contact</a></div></div></section>'))
-open(os.path.join(OUT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
-urls = "".join(f"<url><loc>{SITE}/{'' if f=='index.html' else f}</loc></url>" for f in PAGES if f not in ("thanks.html", "fee-guide.html", "feedback.html"))
+open(os.path.join(OUT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\nDisallow: /_source/\nSitemap: {SITE}/sitemap.xml\n")
+urls = "".join(f"<url><loc>{SITE}/{'' if f=='index.html' else f}</loc></url>" for f in PAGES if f not in ("thanks.html", "fee-guide.html", "feedback.html", "unsubscribe.html"))
 open(os.path.join(OUT, "sitemap.xml"), "w").write(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
 print("built", len(PAGES) + 1, "pages")
 
@@ -455,21 +668,21 @@ if os.environ.get("QUOTE_BUILDER", "1") == "1":
     PK = {p[0]: p for p in feeguide.PACKAGES}
     def pkg(pid, name):
         return {"id": pid, "name": name, "stages": [{"name": n, "f": a, "s": b, "inc": inc} for n, a, b, inc in PK[pid][3]]}
-    qdata = {"rate": 60,
-     "tierNote": {"f": "Founding client prices apply.", "s": ""},
-     "notIncluded": ["Council planning fees, paid directly to the council (about £347 for a householder application, £307 for a Certificate of Lawfulness)",
+    qdata = {"rate": 40,
+     "tierNote": {"f": "Launch prices apply. One free concept visual of your design is included with planning drawings.", "s": ""},
+     "notIncluded": ["Council planning fees, paid directly to the council (about £347 for a householder application, £307 for a Certificate of Lawfulness; for a new home it depends on the application and site)",
                      "Structural engineering and calculations", "Topographical, drainage, tree, bat or other specialist surveys",
-                     "Building Regulations drawings and building control fees", "Travel beyond 15 miles of Derry, unless listed above"],
+                     "Building Regulations drawings (can be discussed and quoted separately, case by case) and building control fees", "Travel beyond 15 miles of Derry, unless listed above"],
      "groups": [
       {"name": "Consultation and concept", "items": [
         {"id": "consult", "name": "Design consultation (1 hour)", "f": 95, "s": 95, "inc": "Video or on-site session with options sketched together"},
-        {"id": "concept", "name": "Concept pack", "f": 450, "s": 650, "inc": "Site visit, brief, hand-sketched options and a preferred layout with a short design summary"}]},
+        {"id": "concept", "name": "Concept pack", "f": 325, "s": 450, "inc": "Site visit, brief, hand-sketched options and a preferred layout with a short design summary"}]},
       {"name": "Planning drawings: new homes", "items": [pkg("outline", "Outline planning"), pkg("newhome", "Full planning: one new or replacement house"), pkg("rm", "Reserved matters")]},
       {"name": "Planning drawings: extensions", "items": [pkg("ext1", "Single-storey extension or dormer"), pkg("ext2", "Two-storey extension"), pkg("clopud", "Certificate of Lawfulness")]},
       {"name": "Architectural visuals (enter how many)", "items": [
-        {"id": "vconcept", "name": "Concept visual", "f": 175, "s": 250, "qty": 1, "inc": "A single clear image to test an idea or explain a design"},
-        {"id": "vphoto", "name": "Photoreal still", "f": 325, "s": 450, "qty": 1, "inc": "One high-quality interior or exterior image"},
-        {"id": "vset", "name": "Set of three photoreal stills", "f": 800, "s": 1100, "qty": 1, "inc": "Three views of the same project"}]}]}
+        {"id": "vconcept", "name": "Concept visual", "f": 125, "s": 175, "qty": 1, "inc": "A single clear image to test an idea or explain a design"},
+        {"id": "vphoto", "name": "Photoreal still", "f": 245, "s": 325, "qty": 1, "inc": "One high-quality interior or exterior image"},
+        {"id": "vset", "name": "Set of three photoreal stills", "f": 595, "s": 800, "qty": 1, "inc": "Three views of the same project"}]}]}
     q = open(os.path.join(HERE, "quote.html"), encoding="utf-8").read().replace("/*DATA*/", json.dumps(qdata, ensure_ascii=False))
     open(os.path.join(OUT, "quote-builder.html"), "w", encoding="utf-8").write(q)
     print("built quote-builder.html")
@@ -477,6 +690,7 @@ if os.environ.get("QUOTE_BUILDER", "1") == "1":
     _style = _re.search(r"<style>(.*?)</style>", open(os.path.join(HERE, "quote.html"), encoding="utf-8").read(), _re.S).group(1)
     _jp = open(os.path.join(HERE, "jobpick.js"), encoding="utf-8").read()
     _stage = open(os.path.join(HERE, "stage.js"), encoding="utf-8").read()
+    _files = open(os.path.join(HERE, "files.js"), encoding="utf-8").read()
     inv = open(os.path.join(HERE, "invoice.html"), encoding="utf-8").read().replace("/*STYLE*/", _style).replace("/*STAGE*/", _stage).replace("/*JOBPICK*/", _jp)
     open(os.path.join(OUT, "invoice-builder.html"), "w", encoding="utf-8").write(inv)
     print("built invoice-builder.html")
@@ -488,7 +702,7 @@ if os.environ.get("QUOTE_BUILDER", "1") == "1":
     trk = open(os.path.join(HERE, "tracker.html"), encoding="utf-8").read().replace("/*STYLE*/", _style)
     open(os.path.join(OUT, "projects-tracker.html"), "w", encoding="utf-8").write(trk)
     print("built projects-tracker.html")
-    sv = open(os.path.join(HERE, "sitevisit.html"), encoding="utf-8").read().replace("/*STYLE*/", _style).replace("/*STAGE*/", _stage)
+    sv = open(os.path.join(HERE, "sitevisit.html"), encoding="utf-8").read().replace("/*STYLE*/", _style).replace("/*STAGE*/", _stage).replace("/*FILES*/", _files)
     open(os.path.join(OUT, "site-visit.html"), "w", encoding="utf-8").write(sv)
     import shutil as _sh; _sh.copy(os.path.join(HERE, "sw.js"), os.path.join(OUT, "sw.js"))
     print("built site-visit.html")
@@ -500,18 +714,21 @@ if os.environ.get("QUOTE_BUILDER", "1") == "1":
     ho = open(os.path.join(HERE, "handover.html"), encoding="utf-8").read().replace("/*STYLE*/", _style).replace("/*STAGE*/", _stage).replace("/*RECS*/", _recs).replace("/*RECSCSS*/", _recs_css)
     open(os.path.join(OUT, "handover-pack.html"), "w", encoding="utf-8").write(ho)
     print("built handover-pack.html")
-    ex = open(os.path.join(HERE, "expenses.html"), encoding="utf-8").read().replace("/*STYLE*/", _style)
+    ex = open(os.path.join(HERE, "expenses.html"), encoding="utf-8").read().replace("/*STYLE*/", _style).replace("/*FILES*/", _files)
     open(os.path.join(OUT, "expenses-log.html"), "w", encoding="utf-8").write(ex)
     print("built expenses-log.html")
     cb = open(os.path.join(HERE, "contacts.html"), encoding="utf-8").read().replace("/*STYLE*/", _style)
     open(os.path.join(OUT, "contacts-book.html"), "w", encoding="utf-8").write(cb)
     print("built contacts-book.html")
+    ml = open(os.path.join(HERE, "mailing.html"), encoding="utf-8").read().replace("/*STYLE*/", _style)
+    open(os.path.join(OUT, "mailing-list.html"), "w", encoding="utf-8").write(ml)
+    print("built mailing-list.html")
     if SB_URL and SB_KEY:
         _cl = open(os.path.join(HERE, "cloud.js"), encoding="utf-8").read().replace("__SB_URL__", SB_URL).replace("__SB_KEY__", SB_KEY)
         open(os.path.join(OUT, "cloud.js"), "w", encoding="utf-8").write(_cl)
         _sh.copy(os.path.join(HERE, "supabase.js"), os.path.join(OUT, "supabase.js"))
         _tag = '<meta name="robots" content="noindex, nofollow">'
-        for _f in ["quote-builder.html","invoice-builder.html","appointment-builder.html","projects-tracker.html","site-visit.html","planning-checklist.html","handover-pack.html","expenses-log.html","contacts-book.html"]:
+        for _f in ["quote-builder.html","invoice-builder.html","appointment-builder.html","projects-tracker.html","site-visit.html","planning-checklist.html","handover-pack.html","expenses-log.html","contacts-book.html","mailing-list.html"]:
             _pth = os.path.join(OUT, _f); _h = open(_pth, encoding="utf-8").read()
             assert _tag in _h, _f
             _h = _h.replace(_tag, _tag + '\n<script src="supabase.js"></script>\n<script src="cloud.js"></script>', 1)

@@ -7,13 +7,13 @@
   let ls; try { ls = window.localStorage; ls.getItem("x"); } catch(e) { return; }
   const REF = SB_URL.replace(/^https:\/\//,"").split(".")[0];
   const TOKEN = "sb-" + REF + "-auth-token";
-  const SYNC = /^(sda-all|sda-current|sdc-contacts|sdh-current|sdi-all|sdi-current|sdi-me|sdi-n-\d{4}|sdcn-n-\d{4}|sdp-current|sdp-jobs|sdq-all|sdq-current|sdq-n-\d{4}|sdq-summary|sdt-projects)$/;
+  const SYNC = /^(sda-all|sda-current|sdc-contacts|sdh-current|sdi-all|sdi-current|sdi-me|sdi-n-\d{4}|sdcn-n-\d{4}|sdn-all|sdn-current|sdp-current|sdp-jobs|sdq-all|sdq-current|sdq-n-\d{4}|sdq-summary|sdt-projects)$/;
   const META = "sd-sync-meta";
   const getMeta = () => { try { return JSON.parse(ls.getItem(META)) || {}; } catch(e) { return {}; } };
   const origSet = Storage.prototype.setItem;
   const setMeta = m => origSet.call(ls, META, JSON.stringify(m));
   let applying = false, queue = new Set(), timer = null, client = null, status = "", readyResolve;
-  const cloud = window.sdCloud = { ready: new Promise(r => readyResolve = r), client: null, signOut };
+  const cloud = window.sdCloud = { ready: new Promise(r => readyResolve = r), client: null, signOut, pill };
 
   /* ---------- record every change to a synced key ---------- */
   Storage.prototype.setItem = function(k, v){
@@ -88,7 +88,7 @@ html:has(#emailBox.on) #sdPill,html:has(#fu.on) #sdPill,html:has(#ed.on) #sdPill
       local.forEach(x => { const r = out.get(x.id); if (!r || stamp(x) >= stamp(r)) out.set(x.id, x); });
       return [...out.values()];
     }
-    if (key === "sdi-all" || key === "sdp-jobs" || key === "sdq-all" || key === "sda-all") {
+    if (key === "sdi-all" || key === "sdp-jobs" || key === "sdq-all" || key === "sda-all" || key === "sdn-all") {
       const out = Object.assign({}, remote);
       for (const k in local) if (!out[k] || stamp(local[k]) >= stamp(out[k])) out[k] = local[k];
       return out;
@@ -98,10 +98,10 @@ html:has(#emailBox.on) #sdPill,html:has(#fu.on) #sdPill,html:has(#ed.on) #sdPill
 
   /* ---------- pull from the cloud, then push anything newer here ---------- */
   async function pull(){
-    const { data, error } = await client.from("studio_data").select("key,data,updated_at");
+    const { data, error } = await client.from("studio_data").select("key,data,updated_at").not("key", "like", "%:%");
     if (error) throw error;
     const meta = getMeta(), remote = {}; let changed = false;
-    (data || []).forEach(r => remote[r.key] = r);
+    (data || []).forEach(r => { if (SYNC.test(r.key)) remote[r.key] = r; });   // photo records (sdv:/sde:) are handled by files.js
     const keys = new Set(Object.keys(remote));
     for (let i = 0; i < ls.length; i++) { const k = ls.key(i); if (SYNC.test(k)) keys.add(k); }
     applying = true;

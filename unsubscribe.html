@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Unsubscribe | Studio Dúchas</title>
+<meta name="claude:search" content="Website for Studio Dúchas, a small architectural design studio. Visitors read about its services, its heritage-led approach, and send an enquiry or book a call. Warm lime-wash pages, slate-blue panels and hand-style line drawings of cottages and houses.">
+<meta name="description" content="Unsubscribe from Studio Dúchas news emails."><meta name="robots" content="noindex">
+<link rel="canonical" href="https://studioduchas.com/unsubscribe.html">
+<meta property="og:title" content="Unsubscribe | Studio Dúchas">
+<meta property="og:description" content="Unsubscribe from Studio Dúchas news emails.">
+<meta property="og:image" content="https://studioduchas.com/img/share.png">
+<meta property="og:type" content="website">
+<meta property="og:image:alt" content="Studio Dúchas logo: lime wordmark on slate">
+<meta property="og:locale" content="en_GB">
+<meta name="theme-color" content="#F2EEE6">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap">
+  <a class="brand" href="index.html" aria-label="Studio Dúchas home"><img src="img/logo-stacked-lime-on-slate.svg" alt="Studio Dúchas" width="748" height="405"></a>
+  <nav class="nav" aria-label="Main"><a href="index.html">Home</a><a href="about.html">About Us</a><a href="services.html">Services</a><a href="projects.html">Projects</a><a href="trade.html">Trade</a><a href="contact.html">Contact</a><a href="legal.html">Legal</a><a class="btn" href="https://cal.com/studioduchas" target="_blank" rel="noopener">Book a call</a></nav>
+  <details class="menu"><summary aria-label="Open menu">Menu</summary><div class="menu-panel"><a href="index.html">Home</a><a href="about.html">About Us</a><a href="services.html">Services</a><a href="projects.html">Projects</a><a href="trade.html">Trade</a><a href="contact.html">Contact</a><a href="legal.html">Legal</a><a class="btn" href="https://cal.com/studioduchas" target="_blank" rel="noopener">Book a call</a></div></details>
+</div></header>
+<main id="main">
+<section class="hero"><div class="wrap stack" style="max-width:640px">
+<span class="eyebrow">Mailing list</span>
+<h1>Unsubscribe</h1>
+<p class="lead">Sorry to see you go. Enter your email and you won't get any more news emails from Studio Dúchas.</p>
+<form id="un" class="stack" style="margin-top:8px" novalidate>
+  <label for="unE" style="font-weight:600">Your email<input id="unE" type="email" autocomplete="email" required></label>
+  <div class="btn-row"><button class="btn" type="submit" id="unB">Unsubscribe</button></div>
+  <p id="unErr" style="color:#a4462f;display:none">Sorry, that didn't work. Please try again, or reply "unsubscribe" to any email.</p>
+</form>
+<div id="unDone" class="stack" style="display:none"><h2>You're unsubscribed</h2><p class="lead">You won't get any more news emails. If you're working with me on a project, emails about your project will still come as normal.</p><div class="btn-row"><a class="btn ghost" href="index.html">Visit the website</a></div></div>
+</div></section>
+<script>
+(function(){
+  var q = new URLSearchParams(location.search).get("e"); if (q) document.getElementById("unE").value = q.slice(0, 200);
+  document.getElementById("un").addEventListener("submit", function(e){
+    e.preventDefault(); var v = document.getElementById("unE").value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { document.getElementById("unE").focus(); return; }
+    var b = document.getElementById("unB"); b.disabled = true; b.textContent = "Unsubscribing…";
+    fetch("https://deyspkczldgpvnomkhqa.supabase.co/rest/v1/rpc/unsubscribe", { method: "POST", headers: { "apikey": "sb_publishable_4fKjT--a7NJph1o8OGBT_Q_Q2t_86lW", "Content-Type": "application/json" }, body: JSON.stringify({ p_email: v.slice(0, 200) }) })
+    .then(function(r){ if (!r.ok) throw 0; document.getElementById("un").style.display = "none"; document.getElementById("unDone").style.display = ""; window.scrollTo(0, 0); })
+    .catch(function(){ b.disabled = false; b.textContent = "Unsubscribe"; document.getElementById("unErr").style.display = ""; });
+  });
+})();
+</script>
+</main>
+<footer class="site-foot"><div class="wrap">
+  <div class="foot-top">
+    <div class="stack-sm">
+      <img class="logo" src="img/logo-stacked-lime.svg" alt="Studio Dúchas" width="400" height="160">
+      <p style="color:var(--stone);max-width:34ch;margin-top:10px">Architectural design, visuals and planning drawings. Rooted in heritage, designed for place.</p>
+      <p style="color:var(--stone);font-size:14px">Dúchas (DOO-khas): Irish for heritage</p>
+      <p style="color:var(--stone);font-size:14px">Based in Derry, working across the North West and Donegal.</p>
+    </div>
+    <div><div class="foot-h">Get in touch</div><ul class="foot-list">
+      <li><a href="mailto:hello@studioduchas.com">hello@studioduchas.com</a></li>
+      <li><a href="https://cal.com/studioduchas/30min" target="_blank" rel="noopener">Book a free intro call</a></li>
+      <li><a href="https://cal.com/studioduchas/design-consultation" target="_blank" rel="noopener">Book a consultation (£95)</a></li>
+      <li><a href="https://www.instagram.com/studio_duchas/" target="_blank" rel="noopener">Instagram @studio_duchas</a></li></ul></div>
+    <div><div class="foot-h">Studio</div><ul class="foot-list">
+      <li><a href="about.html">About Us</a></li><li><a href="services.html">Services</a></li><li><a href="projects.html">Projects</a></li><li><a href="contact.html">Contact</a></li><li><a href="legal.html">Legal</a></li></ul></div>
+  </div>
+  <form class="foot-news" id="newsF" novalidate>
+    <div><div class="foot-h">Occasional news</div><p>New work, drawings and the odd idea for your home. A few emails a year, never shared.</p></div>
+    <div class="nf"><label for="newsE" class="sr">Your email</label><input id="newsE" type="email" autocomplete="email" placeholder="Your email" required><button class="btn" type="submit">Join</button></div>
+    <p class="nf-msg" id="newsM" role="status">Unsubscribe any time. See the <a href="privacy.html">Privacy Statement</a>.</p>
+  </form>
+  <script>
+  document.getElementById("newsF").addEventListener("submit", function(e){
+    e.preventDefault(); var i = document.getElementById("newsE"), m = document.getElementById("newsM"), b = this.querySelector("button");
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(i.value.trim())) { m.textContent = "Please check your email address."; i.focus(); return; }
+    b.disabled = true; b.textContent = "Joining…";
+    fetch("https://deyspkczldgpvnomkhqa.supabase.co/rest/v1/rpc/subscribe", { method: "POST", headers: { "apikey": "sb_publishable_4fKjT--a7NJph1o8OGBT_Q_Q2t_86lW", "Content-Type": "application/json" },
+      body: JSON.stringify({ p_email: i.value.trim().slice(0, 200), p_source: "Website footer" }) })
+    .then(function(r){ if (!r.ok) throw 0; document.querySelector("#newsF .nf").style.display = "none"; m.textContent = "Thank you, you're on the list. Every email has an unsubscribe link."; })
+    .catch(function(){ b.disabled = false; b.textContent = "Join"; m.textContent = "Sorry, that didn't work. Please try again, or email hello@studioduchas.com."; });
+  });
+  </script>
+  <div class="foot-bot"><span>© 2026 Studio Dúchas</span><span><a href="terms.html">Terms and Conditions</a> · <a href="privacy.html">Privacy Statement</a> · <a href="accessibility.html">Accessibility</a></span></div>
+</div></footer>
+</body>
+</html>
