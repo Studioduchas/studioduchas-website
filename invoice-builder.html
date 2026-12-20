@@ -137,7 +137,7 @@ details.me summary{cursor:pointer;font-weight:600;color:var(--slate)}
 
   <fieldset><legend>Invoice</legend>
     <div class="toggle typeTabs" id="types">
-      <button type="button" data-ty="dep">Deposit</button><button type="button" data-ty="bal">Balance</button><button type="button" data-ty="full">Paid in full</button><button type="button" data-ty="custom">Custom</button><button type="button" data-ty="cn">Credit note</button>
+      <button type="button" data-ty="dep">Deposit</button><button type="button" data-ty="bal">Balance</button><button type="button" data-ty="stage">Stage</button><button type="button" data-ty="full">Paid in full</button><button type="button" data-ty="custom">Custom</button><button type="button" data-ty="cn">Credit note</button>
     </div>
     <div id="fullOpts" style="display:none;margin-top:6px">
       <label class="chk"><input type="radio" name="fo" value="0" checked> Standard fee</label>
@@ -151,11 +151,17 @@ details.me summary{cursor:pointer;font-weight:600;color:var(--slate)}
       <label class="f">Settled by</label><select id="cnHow" style="width:100%;padding:7px;font:inherit;border:1px solid var(--stone);border-radius:6px"><option>Refund by bank transfer</option><option>Refund in cash</option><option>Refund to card</option><option>Taken off the next invoice</option></select>
       <p class="sub" style="margin:6px 0 0">Enter credit amounts as positive numbers. Never edit or delete an invoice you've already sent; credit it instead.</p>
     </div>
+    <div id="stgRow" style="display:none"><label class="f">Stages to bill on this invoice</label><div id="stgList" class="stglist"></div><p class="sub" style="margin:4px 0 0">Stage invoices suit business clients on bigger jobs: bill each stage when it's finished.</p></div>
     <div id="depRow"><label class="f">Deposit invoice number already paid (for balance invoices)</label><input type="text" id="depnum"></div>
   </fieldset>
 
   <fieldset><legend>Client</legend>
-    <label class="f">Client name(s)</label><input type="text" id="client">
+    <label class="chk"><input type="checkbox" id="biz"> Business client (company, builder or developer)</label>
+    <div id="bizBox" style="display:none">
+      <label class="f">Company name</label><input type="text" id="co">
+      <div class="row2"><div><label class="f">Purchase order number</label><input type="text" id="po" placeholder="If they gave you one"></div><div><label class="f">Company number (optional)</label><input type="text" id="coNo"></div></div>
+    </div>
+    <label class="f" id="clientLbl">Client name(s)</label><input type="text" id="client">
     <label class="f">Email</label><input type="email" id="email">
     <label class="f">Client address</label><input type="text" id="addr">
     <label class="f">Project</label><input type="text" id="project">
@@ -301,7 +307,7 @@ const SIGNHTML = () => (FN()?`<span style="font-family:Fraunces,serif;font-size:
 const fmtDate = d => d ? new Date(d+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}) : "";
 const today = () => new Date().toISOString().slice(0,10);
 const ME = ["me_name","me_addr","me_email","me_accname","me_sort","me_acc","me_card"];
-const FIELDS = ["num","qref","date","days","depnum","client","email","addr","project","paidOn","paidBy","cnOf","cnWhy","cnHow"];
+const FIELDS = ["num","qref","date","days","depnum","client","email","addr","project","paidOn","paidBy","cnOf","cnWhy","cnHow","co","po","coNo"];
 let type = "dep", lines = [], quote = null;
 
 function getJSON(k, d){ try { return JSON.parse(LS.getItem(k)) ?? d; } catch(e){ return d; } }
@@ -317,11 +323,27 @@ const amt = l => parseFloat(String(l.amt).replace(/[£,]/g,""))||0;
 function loadMe(){ const me=getJSON("sdi-me",{}); ME.forEach(k=>{ if(me[k]!==undefined) $(k).value=me[k]; }); $("me_cash").checked = me.me_cash!==false; if(!me.me_name) $("meBox").open=true; }
 function saveMe(){ const me=getJSON("sdi-me",{}); ME.forEach(k=>me[k]=$(k).value); me.me_cash=$("me_cash").checked; LS.setItem("sdi-me", JSON.stringify(me)); }
 
-function state(){ const s={type,lines,quote}; FIELDS.forEach(k=>s[k]=$(k).value); s.paid=$("paid").checked; s.fo=+document.querySelector('input[name=fo]:checked').value; return s; }
-function load(s){ type=s.type||"dep"; if (type==="cn") { $("qref").value=s.qref||""; fillCnOf(); } lines=s.lines||[]; quote=s.quote||null; FIELDS.forEach(k=>{ if(s[k]!==undefined) $(k).value=s[k]; }); $("paid").checked=!!s.paid; document.querySelector(`input[name=fo][value="${s.fo||0}"]`).checked=true; drawLines(); }
+let stgSel = [];
+function stageItems(){
+  if (!quote || !quote.lines) return [];
+  const out = [];
+  quote.lines.forEach((l,i)=>{ if (l.stages && l.stages.length) l.stages.forEach((x,j)=>out.push({k:`${i}:${j}`, name:`${l.name}: stage ${j+1}, ${x.name}`, amt:+x.amt}));
+    else out.push({k:`${i}`, name:l.name, amt:+l.amt}); });
+  (quote.disc||[]).forEach((d,k)=>out.push({k:`d${k}`, name:d.name, amt:+d.amt}));
+  return out;
+}
+function billedStages(){ const m={}; Object.values(getJSON("sdi-all",{})).filter(i=>i.type==="stage" && quote && i.qref===quote.ref && i.num!==$("num").value).forEach(i=>(i.stgSel||[]).forEach(k=>m[k]=i.num)); return m; }
+function drawStages(){
+  const items = stageItems(), billed = billedStages();
+  if (!items.length) { $("stgList").innerHTML = `<p class="sub">Choose a job with a saved quote first.</p>`; return; }
+  $("stgList").innerHTML = items.map(x=>`<label class="chk"${billed[x.k]?' style="opacity:.55"':""}><input type="checkbox" data-sk="${x.k}" ${stgSel.includes(x.k)?"checked":""} ${billed[x.k]?"disabled":""}> ${esc(x.name)} <span style="margin-left:auto">${gbp(x.amt)}${billed[x.k]?" · on "+esc(billed[x.k]):""}</span></label>`).join("");
+}
+function state(){ const s={type,lines,quote,stgSel:[...stgSel]}; FIELDS.forEach(k=>s[k]=$(k).value); s.biz=$("biz").checked; s.paid=$("paid").checked; s.fo=+document.querySelector('input[name=fo]:checked').value; return s; }
+function load(s){ type=s.type||"dep"; if (type==="cn") { $("qref").value=s.qref||""; fillCnOf(); } lines=s.lines||[]; quote=s.quote||null; stgSel=s.stgSel||[]; FIELDS.forEach(k=>{ if(s[k]!==undefined) $(k).value=s[k]; }); $("paid").checked=!!s.paid; $("biz").checked=!!s.biz; drawBiz(); document.querySelector(`input[name=fo][value="${s.fo||0}"]`).checked=true; drawLines(); }
+function drawBiz(){ const b=$("biz").checked; $("bizBox").style.display=b?"":"none"; $("clientLbl").textContent=b?"For the attention of":"Client name(s)"; }
 
 function fresh(){
-  load({type:"dep", lines:[], quote:null, num:nextNum(), qref:"", date:today(), days:14, depnum:"", client:"", email:"", addr:"", project:"", paidOn:today(), paidBy:"Bank transfer", fo:0});
+  load({type:"dep", lines:[], quote:null, num:nextNum(), qref:"", date:today(), days:14, depnum:"", client:"", email:"", addr:"", project:"", co:"", po:"", coNo:"", biz:false, paidOn:today(), paidBy:"Bank transfer", fo:0});
 }
 
 function linesFromQuote(){
@@ -331,6 +353,9 @@ function linesFromQuote(){
   if (type==="dep") lines=[{desc:`Deposit: ${up}% of the fixed fee of ${gbp(T)} for ${proj}`, amt:+(T*up/100).toFixed(2)}];
   else if (type==="bal") { lines=[{desc:`Fixed fee for ${proj}`, amt:+T.toFixed(2)},{desc:`Less deposit paid${$("depnum").value?" (invoice "+$("depnum").value+")":""}`, amt:-+(T*up/100).toFixed(2)}];
     Object.values(getJSON("sdi-all",{})).filter(i=>i.type==="cn" && i.qref===quote.ref && (i.cnHow||"").startsWith("Taken")).forEach(i=>lines.push({desc:`Less credit note ${i.num}`, amt:-Math.abs(+i.total||0)})); }
+  else if (type==="stage") { const items = stageItems(), billed = billedStages();
+    if (!stgSel.length) { const nx = items.find(x=>!billed[x.k] && x.amt>0); if (nx) stgSel=[nx.k]; }
+    lines = items.filter(x=>stgSel.includes(x.k)).map(x=>({desc:x.name, amt:+x.amt.toFixed(2)})); drawStages(); }
   else if (type==="full") { lines = quote.lines.map(l=>({desc:l.name, amt:+(+l.amt).toFixed(2)})).concat((quote.disc||[]).map(d=>({desc:d.name, amt:+(+d.amt).toFixed(2)})));
     if (fo) lines.push({desc: fo===10 ? "Paid in full upfront in cash (10% off)" : "Paid in full upfront (5% off)", amt:-+(T*fo/100).toFixed(2)}); }
   drawLines();
@@ -345,6 +370,7 @@ function render(){
   document.querySelectorAll("#types button").forEach(b=>b.classList.toggle("on", b.dataset.ty===type));
   $("fullOpts").style.display = type==="full" ? "block" : "none";
   $("depRow").style.display = type==="bal" ? "block" : "none";
+  $("stgRow").style.display = type==="stage" ? "block" : "none"; if (type==="stage") drawStages();
   $("cnRow").style.display = isCn() ? "block" : "none";
   $("paidByWrap").style.visibility = isCn() ? "hidden" : ""; $("paidOnLbl").textContent = isCn() ? "Settled on" : "Paid on";
   $("paidLbl").textContent = isCn() ? ($("cnHow").value.startsWith("Taken")?"Mark as applied (credit used on the next invoice)":"Mark as refunded (adds a REFUNDED stamp)") : "Mark as paid (adds a PAID stamp)";
@@ -353,19 +379,19 @@ function render(){
   if (isCn()) return renderCn(s, total, me);
   const due = s.date ? fmtDate(new Date(new Date(s.date+"T12:00").getTime()+(+s.days||0)*864e5).toISOString().slice(0,10)) : "";
   const cashOnly = type==="full" && s.fo===10;
-  const title = {dep:"Deposit invoice", bal:"Final invoice", full:"Invoice", custom:"Invoice"}[type];
+  const title = {dep:"Deposit invoice", bal:"Final invoice", full:"Invoice", custom:"Invoice", stage:"Stage invoice"}[type];
   const rows = lines.length ? lines.map(l=>{ const v=parseFloat(String(l.amt).replace(/[£,]/g,""))||0; return `<tr class="${v<0?"disc":""}"><td>${esc(l.desc)}</td><td class="a">${gbp(v)}</td></tr>`; }).join("") : `<tr><td class="empty" colspan="2">Import a quote or add lines on the left.</td></tr>`;
   const bank = me.me_acc ? `<div><div class="k">Bank transfer</div>${esc(me.me_accname)}<br>Sort code ${esc(me.me_sort)}<br>Account ${esc(me.me_acc)}<br>Reference: <b>${esc(s.num)}</b></div>` : `<div><div class="k">Bank transfer</div><span class="empty">Add your bank details under "Your details"</span></div>`;
   const other = [me.me_cash!==false ? `<div class="k">Cash</div>Cash is welcome. You'll get a written receipt for every payment.` : "", me.me_card ? `<div class="k" style="margin-top:8px">Card</div><a href="${esc(me.me_card)}">Pay by card online</a>` : ""].join("");
   $("sheet").innerHTML = `
-  <div class="qhead"><img src="img/logo-stacked-lime.svg" alt="Studio Dúchas"><div class="meta"><b>${title}</b>${esc(s.num)}<br>Date ${fmtDate(s.date)}<br>${s.paid?"Paid with thanks":"Due by "+due}${s.qref?"<br>Quote "+esc(s.qref):""}</div></div>
-  <div class="to"><div><div class="k">Billed to</div>${esc(s.client)||'<span class="empty">Client name</span>'}${s.addr?"<br>"+esc(s.addr):""}${s.email?"<br>"+esc(s.email):""}</div>
+  <div class="qhead"><img src="img/logo-stacked-lime.svg" alt="Studio Dúchas"><div class="meta"><b>${title}</b>${esc(s.num)}<br>Date ${fmtDate(s.date)}<br>${s.paid?"Paid with thanks":"Due by "+due}${s.qref?"<br>Quote "+esc(s.qref):""}${s.biz&&s.po?"<br>Your PO "+esc(s.po):""}</div></div>
+  <div class="to"><div><div class="k">Billed to</div>${s.biz?`${esc(s.co)||'<span class="empty">Company name</span>'}${s.coNo?" (company no. "+esc(s.coNo)+")":""}${s.client?"<br>FAO "+esc(s.client):""}`:(esc(s.client)||'<span class="empty">Client name</span>')}${s.addr?"<br>"+esc(s.addr):""}${s.email?"<br>"+esc(s.email):""}</div>
   <div><div class="k">Project</div>${esc(s.project)||'<span class="empty">Project</span>'}</div></div>
   <table><tr><th>Description</th><th class="a">Amount</th></tr>${rows}</table>
   <div class="due"><span>${s.paid?"Amount paid":cashOnly?"Amount due <b style=\"font-family:Karla;font-size:15px;font-weight:700\">in cash</b>":"Amount due"}${cashOnly&&!s.paid?`<br><span class="small">Includes the 10% cash discount. If paying another way, the 5% pay-in-full price of ${gbp(total/0.9*0.95)} applies.</span>`:""}</span>${s.paid?`<div class="stamp">PAID<small>${fmtDate(s.paidOn)} · ${esc(s.paidBy)}</small></div>`:""}<b>${gbp(total)}</b></div>
   <p class="small">No VAT is charged.</p>
   ${s.paid?"":`<h2>How to pay</h2>${cashOnly?`<div class="pay"><div><div class="k">Cash</div>Please pay ${gbp(total)} in cash. You'll get a written receipt.</div></div>`:`<div class="pay">${bank}<div>${other}</div></div>`}
-  <p class="small" style="margin-top:12px">Please pay by ${due}${cashOnly?"":", quoting "+esc(s.num)}. ${type==="dep"?"Work starts once the deposit is received.":type==="bal"?"Final drawings are released once paid.":""}</p>`}
+  <p class="small" style="margin-top:12px">Please pay by ${due}${cashOnly?"":", quoting "+esc(s.num)}. ${type==="dep"?"Work starts once the deposit is received.":type==="bal"?"Final drawings are released once paid.":""}</p>${s.biz?`<p class="small">Payment is due within the terms above. On late payment, I may claim interest and fixed compensation under the Late Payment of Commercial Debts (Interest) Act 1998.</p>`:""}`}
   <p class="sign">Thank you,<br>${SIGNHTML()}<br><span class="small">Architectural design · ${esc(me.me_email||"hello@studioduchas.com")} · studioduchas.com</span></p>
   <div class="foot"><span>Studio Dúchas is the trading name of ${esc(me.me_name)||"[your name]"}${me.me_addr?", "+esc(me.me_addr):""}.</span><span>${esc(s.num)}</span></div>`;
   LS.setItem("sdi-current", JSON.stringify(s));
@@ -377,7 +403,7 @@ function renderCn(s, total, me){
   const rows = lines.length ? lines.map(l=>`<tr><td>${esc(l.desc)}</td><td class="a">${gbp(Math.abs(amt(l)))}</td></tr>`).join("") : `<tr><td class="empty" colspan="2">Choose the invoice to credit.</td></tr>`;
   $("sheet").innerHTML = `
   <div class="qhead"><img src="img/logo-stacked-lime.svg" alt="Studio Dúchas"><div class="meta"><b>Credit note</b>${esc(s.num)}<br>Date ${fmtDate(s.date)}${s.cnOf?"<br>Against invoice "+esc(s.cnOf):""}${s.qref?"<br>Quote "+esc(s.qref):""}</div></div>
-  <div class="to"><div><div class="k">Credited to</div>${esc(s.client)||'<span class="empty">Client name</span>'}${s.addr?"<br>"+esc(s.addr):""}${s.email?"<br>"+esc(s.email):""}</div>
+  <div class="to"><div><div class="k">Credited to</div>${s.biz?`${esc(s.co)||'<span class="empty">Company name</span>'}${s.client?"<br>FAO "+esc(s.client):""}`:(esc(s.client)||'<span class="empty">Client name</span>')}${s.addr?"<br>"+esc(s.addr):""}${s.email?"<br>"+esc(s.email):""}</div>
   <div><div class="k">Project</div>${esc(s.project)||'<span class="empty">Project</span>'}</div></div>
   <table><tr><th>Description</th><th class="a">Credit</th></tr>${rows}</table>
   <div class="due"><span>Total credited${s.paid?`<br><span class="small">${refund?"Refunded":"Taken off the next invoice"}</span>`:""}</span>${s.paid?`<div class="stamp">${refund?"REFUNDED":"APPLIED"}<small>${fmtDate(s.paidOn)}${refund?" · "+esc(s.cnHow.replace("Refund ","").replace(/^by |^in |^to /,"")):""}</small></div>`:""}<b>${gbp(cr)}</b></div>
@@ -450,6 +476,8 @@ $("f").addEventListener("change", e=>{
       if (e.target.id==="cnOf" || !lines[0] || !lines[0].amt) lines=[{desc:`${$("cnWhy").value}: credit against invoice ${inv.num}`, amt:Math.abs(+inv.total||0).toFixed(2)}]; else lines[0].desc=`${$("cnWhy").value}: credit against invoice ${inv.num}`; drawLines(); render(); } }
 });
 $("f").addEventListener("input", e=>{
+  if (e.target.dataset.sk) { const k=e.target.dataset.sk; stgSel = e.target.checked ? [...new Set([...stgSel,k])] : stgSel.filter(x=>x!==k); linesFromQuote(); render(); return; }
+  if (e.target.id==="biz") { drawBiz(); if (e.target.checked && +$("days").value===14) $("days").value=30; if (!e.target.checked && +$("days").value===30) $("days").value=14; }
   const i=e.target.dataset.li; if(i!==undefined) lines[i][e.target.dataset.k]=e.target.value;
   if(e.target.name==="fo" || e.target.id==="depnum") linesFromQuote();
   render();
@@ -458,6 +486,7 @@ $("f").addEventListener("click", e=>{
   if(e.target.dataset.ty){ const was=type; type=e.target.dataset.ty;
     if(type==="cn" && was!=="cn"){ if(!/^CN-/.test($("num").value)) $("num").value=nextCn(); $("paid").checked=false; fillCnOf(); lines=[{desc:"",amt:""}]; drawLines(); }
     else if(type!=="cn" && was==="cn"){ $("num").value=nextNum(); }
+    if(type==="stage" && was!=="stage") stgSel=[];
     if(type==="custom"){ if(!lines.length) lines=[{desc:"",amt:""}]; drawLines(); } else if(type!=="cn") linesFromQuote(); render(); }
   if(e.target.dataset.del!==undefined){ lines.splice(+e.target.dataset.del,1); drawLines(); render(); }
   if(e.target.dataset.open){ load(getJSON("sdi-all",{})[e.target.dataset.open]); render(); }
@@ -471,7 +500,9 @@ $("paid").addEventListener("change", ()=>{
   const s = state(), when = s.paidOn || today(), pid = quote && quote.pid;
   const find = p => (pid && p.id===pid) || (s.qref && p.qref===s.qref);
   saveInvoice();
-  if (s.type === "dep") sdCard(find, "Survey", "Book and do the survey visit", 7, {depPaid: when});
+  const allBilled = s.type==="stage" && (()=>{ const b=billedStages(); return stageItems().filter(x=>x.amt>0).every(x=>b[x.k]||s.stgSel.includes(x.k)); })();
+  if (s.type === "dep" || (s.type==="stage" && !Object.keys(billedStages()).length && !allBilled)) sdCard(find, "Survey", "Book and do the survey visit", 7, {depPaid: when});
+  else if (allBilled) { const p = sdCard(find, null, null, null, {balPaid: when}); if (p && p.handover) sdCard(find, "Complete", "", null); else if (p) sdCard(find, null, "Send the handover pack", 3); }
   else if (s.type === "bal" || s.type === "full") {
     const p = sdCard(find, s.type==="full" ? "Survey" : null, null, null, {balPaid: when});
     if (p && p.handover) sdCard(find, "Complete", "", null);

@@ -318,7 +318,7 @@ function render(){
   <div class="foot"><span>Studio Dúchas · Northern Ireland</span><span>Quote ${esc(st.ref)}</span></div>`;
 
   linkBack(st, total);
-  const sum = {ref:st.ref, client:st.client, email:st.email, addr:st.addr, project:st.project, site:st.site, upfront:+st.upfront||50, offFull:st.offFull, offCash:st.offCash, total, lines:lines.map(l=>({name:l.name, amt:l.amt})), disc:calc().disc};
+  const sum = {ref:st.ref, client:st.client, email:st.email, addr:st.addr, project:st.project, site:st.site, upfront:+st.upfront||50, offFull:st.offFull, offCash:st.offCash, total, lines:lines.map(l=>({name:l.name, amt:l.amt, stages:l.stages?l.stages.map(x=>({name:x.name, amt:price(x)})):undefined})), disc:calc().disc};
   keepQuote(st, total, sum);
   LS.setItem("sdq-current", JSON.stringify(st));
   LS.setItem("sdq-summary", JSON.stringify(sum));

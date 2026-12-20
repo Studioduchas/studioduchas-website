@@ -326,7 +326,9 @@ const BIZ_TERMS = [
    `<b>Payment notices.</b> Each invoice is the payment notice for the sum shown. Any deposit is due before work starts. For other invoices, the final date for payment is 30 days after the invoice date. If you intend to pay less than an invoice, you must give us written notice at least 7 days before the final date, stating the amount you will pay and why.`,
    `<b>Adjudication.</b> Either of us may refer a dispute to adjudication at any time under the Scheme for Construction Contracts in Northern Ireland.`,
    `<b>Warranties and third parties.</b> We do not give collateral warranties or third-party rights unless agreed in writing beforehand, and they may be charged for.`,
-   `<b>Fair share and time limit.</b> Our liability is limited to the share of any loss that it is fair for us to bear, taking account of others' responsibility for it. No claim may be brought more than 6 years after the Services end.`];
+   `<b>Fair share and time limit.</b> Our liability is limited to the share of any loss that it is fair for us to bear, taking account of others' responsibility for it. No claim may be brought more than 6 years after the Services end.`,
+   `<b>Invoicing by stage.</b> We may invoice each stage of the work when it is finished, using your purchase order number where you give us one.`,
+   `<b>Your health and safety duties.</b> As a business client, you keep your own duties under the Construction (Design and Management) Regulations (Northern Ireland) 2016. These include appointing a principal designer and principal contractor in writing where more than one contractor will work on the project, and giving everyone the information you hold about the site. We act as a designer only, and not as principal designer unless agreed separately in writing.`];
 function terms(me, biz){
   const who = me.me_name ? esc(me.me_name) : '<span class="tbc">[your full name]</span>';
   const cap = me.me_cap ? esc(me.me_cap) : '<span class="tbc">[liability cap]</span>';
