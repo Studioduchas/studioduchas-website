@@ -76,6 +76,7 @@ details.me summary{cursor:pointer;font-weight:600;color:var(--slate)}
   <fieldset><legend>Lines</legend>
     <div class="lines" id="lines"></div>
     <button type="button" class="btn ghost small" id="addLine">+ Add a line</button>
+    <button type="button" class="btn ghost small" id="addOS">+ Ordnance Survey map (£60)</button>
     <p class="sub" style="margin-top:6px">Lines fill in from the quote. You can change, remove or add any line. Use a minus amount for a credit.</p>
   </fieldset>
 
@@ -304,6 +305,7 @@ $("paid").addEventListener("change", ()=>{
   }
 });
 $("addLine").onclick=()=>{ lines.push({desc:"",amt:""}); drawLines(); render(); };
+$("addOS").onclick=()=>{ if (lines.some(l=>/Ordnance Survey/.test(l.desc))) return; lines.push({desc:"Ordnance Survey map and licence for the site location plan", amt:60}); drawLines(); render(); };
 $("pdfBtn").onclick=()=>{ saveInvoice(); window.print(); };
 $("emailBtn").onclick=emailText;
 $("copyEm").onclick=()=>{ navigator.clipboard.writeText($("emBody").value); $("copyEm").textContent="Copied"; setTimeout(()=>$("copyEm").textContent="Copy message",1500); };

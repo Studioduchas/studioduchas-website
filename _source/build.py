@@ -12,6 +12,8 @@ GOATCOUNTER = os.environ.get("GOATCOUNTER", "studioduchas")
 # Client reviews shown on the home page (only with the client's permission). Empty = the strip is hidden.
 # Each: (quote, name shown, place or project)
 REVIEWS = []
+# Ordnance Survey map and licence, charged on every planning job (Brian, 20 Dec 2026)
+OS_MAP = 60
 # Booking link (Cal.com).
 FORM_KEY = os.environ.get("FORM_KEY", "9590b66d-44b4-4c16-988c-ec7a45e43f5b")
 # Supabase (publishable key is safe to publish; row level security protects the data)
@@ -92,6 +94,7 @@ LD_BIZ = {"@context": "https://schema.org", "@type": "ProfessionalService", "@id
   "knowsAbout": ["Planning drawings", "Concept design", "Architectural visualisation", "House extensions", "One-off houses", "Certificate of Lawfulness"],
   "makesOffer": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": n}} for n in ("Concept design", "Planning drawings", "Architectural visuals")]}
 FAQS = [
+ ("Is there anything to pay on top of the fee?", f"Your quote is fixed. Every planning application needs a licensed Ordnance Survey map for the site location plan, which is £{OS_MAP} and shown on your quote. The council's own planning fee is paid directly to the council."),
  ("Do I need planning permission for my extension?", "Not always. In Northern Ireland many smaller extensions are permitted development. A Certificate of Lawfulness from the council confirms that in writing, which is useful when you sell. I'll tell you at the first call which route your project needs."),
  ("How long does planning take in Northern Ireland?", "Councils aim to decide local applications within 15 weeks of a valid application. Simple householder applications are often quicker; anything needing consultees can take longer."),
  ("How long does planning take in Donegal?", "Donegal County Council normally decides within 8 weeks of a valid application, unless it asks for further information. You'll need a newspaper notice and a site notice before you apply, which I'll prepare with you."),
@@ -471,7 +474,7 @@ pricing = f'''
 </div></section>
 <section class="band-paper"><div class="wrap grid-2" style="align-items:start">
   <div class="stack"><span class="eyebrow">Good to know</span><h2>What's included, and what isn't</h2>
-    <ul class="ticks"><li>A fixed quote in writing before work starts</li><li>One round of changes on each stage</li><li>Drawings sent as PDF, ready to submit or print</li><li>Travel free within 15 miles of Derry, then 45p a mile</li><li>One free concept visual of your design with every planning drawings job</li><li>Extra work beyond the quote at £40 an hour, always agreed first</li></ul></div>
+    <ul class="ticks"><li>A fixed quote in writing before work starts</li><li>One round of changes on each stage</li><li>Drawings sent as PDF, ready to submit or print</li><li>Travel free within 15 miles of Derry, then 45p a mile</li><li>One free concept visual of your design with every planning drawings job</li><li>Ordnance Survey map and licence for your site location plan: £{OS_MAP} on each planning application</li><li>Extra work beyond the quote at £40 an hour, always agreed first</li></ul></div>
   <div class="stack"><h3 style="margin-top:44px">Not included</h3>
     <ul class="ticks no"><li>Council planning fees, paid directly to the council (currently about £347 for a householder application and £307 for a Certificate of Lawfulness; for outline, full or reserved matters on a new home the fee depends on the application and site, and your quote will show it)</li><li>Structural engineer, topographical survey or specialist reports</li><li>Building Regulations drawings as standard. These can be discussed and quoted case by case</li></ul>
     <p class="muted" style="font-size:14px">Payment: 50% to start, 50% on delivery. No VAT is charged. Prices are starting points; your written quote is fixed.</p></div>
@@ -628,7 +631,7 @@ trade = f'''
     <div class="bundle"><div><h3>Extra plots and house types</h3><p class="muted">Planning drawings for a second and every further plot or house type on the same site.</p></div><div class="pp"><span class="now">20% off</span><span class="was">each extra plot</span></div></div>
     <div class="bundle"><div><h3>Visual pack of 5</h3><p class="muted">Five concept or photoreal images of the same project, delivered together.</p></div><div class="pp"><span class="now">20% off</span><span class="was">the five images</span></div></div>
     <div class="bundle"><div><h3>Visual pack of 10</h3><p class="muted">Ten images for a development, show home or brochure.</p></div><div class="pp"><span class="now">30% off</span><span class="was">the ten images</span></div></div>
-    <p class="muted" style="font-size:14px">Worked out from the current prices on the <a href="pricing.html">pricing page</a>, so trade never pays more than a homeowner. Not combined with other offers. A full trade price sheet comes with your trade account.</p>
+    <p class="muted" style="font-size:14px">Worked out from the current prices on the <a href="pricing.html">pricing page</a>, so trade never pays more than a homeowner. The Ordnance Survey map and licence is £{OS_MAP} per planning application. Not combined with other offers. A full trade price sheet comes with your trade account.</p>
   </div>
 </div></section>
 
@@ -641,7 +644,7 @@ trade = f'''
     <div class="bundle"><div><h3>Your existing house type</h3><p class="muted">Your own standard house type drawn up for planning.</p></div><div class="pp"><span class="now">£295</span><span class="was">per house type</span></div></div>
     <div class="bundle"><div><h3>Plot drawings</h3><p class="muted">Plot-specific details such as handing, levels and boundaries.</p></div><div class="pp"><span class="now">£75</span><span class="was">per plot</span></div></div>
     <div class="bundle"><div><h3>Application pack</h3><p class="muted">Forms, design statement, submission and liaison until a decision.</p></div><div class="pp"><span class="now">£425</span><span class="was">per application</span></div></div>
-    <p class="muted" style="font-size:14px">Council fees, surveys, engineers and specialist reports are not included. Building Regulations drawings can be discussed and quoted case by case.</p>
+    <p class="muted" style="font-size:14px">The Ordnance Survey map and licence for the site location plan is £{OS_MAP} per application. Council fees, surveys, engineers and specialist reports are not included. Building Regulations drawings can be discussed and quoted case by case.</p>
   </div>
 </div></section>
 
@@ -745,7 +748,7 @@ if os.environ.get("QUOTE_BUILDER", "1") == "1":
     PK = {p[0]: p for p in feeguide.PACKAGES}
     def pkg(pid, name):
         return {"id": pid, "name": name, "stages": [{"name": n, "f": a, "s": b, "inc": inc} for n, a, b, inc in PK[pid][3]]}
-    qdata = {"rate": 40,
+    qdata = {"rate": 40, "osMap": OS_MAP,
      "tierNote": {"f": "2027 launch prices apply. One free concept visual of your design is included with planning drawings.", "s": ""},
      "notIncluded": ["Council planning fees, paid directly to the council (about £347 for a householder application, £307 for a Certificate of Lawfulness; for a new home it depends on the application and site)",
                      "Structural engineering and calculations", "Topographical, drainage, tree, bat or other specialist surveys",
