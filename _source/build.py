@@ -15,7 +15,7 @@ REVIEWS = []
 # Ordnance Survey map and licence, charged on every planning job (Brian, 20 Dec 2026)
 OS_MAP = 60
 # Measured survey (Brian, 20 Dec 2026) and fee for arranging a topographical survey on new homes
-SURVEY = (195, 300)
+SURVEY = (125, 200)
 TOPO_FEE = 95
 # Booking link (Cal.com).
 FORM_KEY = os.environ.get("FORM_KEY", "9590b66d-44b4-4c16-988c-ec7a45e43f5b")
