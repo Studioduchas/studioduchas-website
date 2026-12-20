@@ -8,7 +8,7 @@ SITE = "https://studioduchas.com"
 EMAIL = "hello@studioduchas.com"
 INSTAGRAM = "https://www.instagram.com/studio_duchas/"
 # Cookie-free visitor counts. Set to the GoatCounter code once the account exists (e.g. "studioduchas"); blank = off.
-GOATCOUNTER = os.environ.get("GOATCOUNTER", "")
+GOATCOUNTER = os.environ.get("GOATCOUNTER", "studioduchas")
 # Client reviews shown on the home page (only with the client's permission). Empty = the strip is hidden.
 # Each: (quote, name shown, place or project)
 REVIEWS = []
