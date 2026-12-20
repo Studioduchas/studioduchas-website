@@ -5,6 +5,17 @@
 import html, os, shutil, datetime
 
 ARTICLES = [
+ {"slug": "bubbles-first-walls-later", "date": "2026-12-19", "title": "Bubbles first, walls later",
+  "summary": "Before drawing a single wall, I sketch a bubble diagram of how the rooms connect. Here's why it makes for a better plan.",
+  "alt": "Concept sketch: a bubble diagram of garden, living, kitchen, hall, bath and bed joined by lines, with an arrow to a simple floor plan of the same rooms.",
+  "body": """<p>Before I draw a single wall, I draw bubbles. Each bubble is a room or space, and a line between two bubbles means "these need to be next to each other".</p>
+<h2>Start with the links</h2>
+<p>The kitchen should open to the living room. The living room should open to the garden. The hall should lead straight to the kitchen, and the bathroom should be close to the bedroom. Once those links are right, the plan almost draws itself.</p>
+<p>If you start with walls, it's easy to end up with a lovely room in the wrong place.</p>
+<h2>Quick, cheap and easy to change</h2>
+<p>A bubble diagram takes minutes, and changing it costs nothing, which is exactly what you want at the start of a project. It's also a good way to talk through a brief together, because anyone can read one.</p>
+<p>It's how every concept pack starts: a site visit, your brief, then bubbles, before any hand-sketched layouts.</p>""",
+  "service": "concept", "cta": "See concept design"},
  {"slug": "red-line-round-your-site", "date": "2026-12-20", "title": "A red line round your site",
   "summary": "Every planning application starts with a site location plan. Here's what goes on it, and why the red line matters.",
   "alt": "Example site location plan: house plots either side of a road, one outlined in red as the site and the plot next to it outlined in a dashed blue line as other land owned, with a north arrow.",
