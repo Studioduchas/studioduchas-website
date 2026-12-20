@@ -442,7 +442,7 @@ $("issueBtn").onclick = ()=>{
 };
 
 /* ---------- link to a project card in the tracker (and its website enquiry) ---------- */
-const INTEREST = {"Planning drawings: new home":"newhome","Planning drawings: extension or alteration":"ext1","Certificate of Lawfulness":"clopud","Concept design":"concept","Architectural visuals":"vconcept","Design consultation":"consult","Measured or site survey":"msurvey"};
+const INTEREST = {"Planning drawings: new home":"newhome","Planning drawings: extension or alteration":"ext1","Certificate of Lawfulness":"clopud","Concept design":"concept","Architectural visuals":"vconcept","Design consultation":"consult","Measured or site survey":"msurvey","Remote drawings (no site visit)":"remote"};
 function linkBack(st, total){
   const box = $("linkInfo");
   if (!st.pid) { box.innerHTML = ""; return; }
