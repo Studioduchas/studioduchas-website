@@ -7,6 +7,11 @@ sys.path.insert(0, HERE)
 SITE = "https://studioduchas.com"
 EMAIL = "hello@studioduchas.com"
 INSTAGRAM = "https://www.instagram.com/studio_duchas/"
+# Cookie-free visitor counts. Set to the GoatCounter code once the account exists (e.g. "studioduchas"); blank = off.
+GOATCOUNTER = os.environ.get("GOATCOUNTER", "")
+# Client reviews shown on the home page (only with the client's permission). Empty = the strip is hidden.
+# Each: (quote, name shown, place or project)
+REVIEWS = []
 # Booking link (Cal.com).
 FORM_KEY = os.environ.get("FORM_KEY", "9590b66d-44b4-4c16-988c-ec7a45e43f5b")
 # Supabase (publishable key is safe to publish; row level security protects the data)
@@ -106,7 +111,31 @@ NAV = [("index.html", "Home"), ("about.html", "About Us"), ("services.html", "Se
 LEGAL_PAGES = ("legal.html", "terms.html", "privacy.html", "accessibility.html")
 
 
+PH = '<div class="ph" role="img" aria-label="Image coming soon"><img src="img/logo-stacked-lime.svg" alt=""></div>'
+SLOT_PREFIX = {"index.html": "HOME", "about.html": "ABOUT", "services.html": "SERV", "projects.html": "PROJ", "trade.html": "TRADE"}
+def slots(fname, body):
+    """Give each picture placeholder its slot code (HOME-01...). If website-source/photos/<CODE>.jpg exists, show the photo instead."""
+    pre = SLOT_PREFIX.get(fname)
+    if not pre: return body
+    alts = {}
+    ap = os.path.join(HERE, "photos", "alt.txt")
+    if os.path.exists(ap):
+        for ln in open(ap, encoding="utf-8"):
+            if ":" in ln: k, v = ln.split(":", 1); alts[k.strip().upper()] = v.strip()
+    parts = body.split(PH); out = parts[0]
+    for i, rest in enumerate(parts[1:], 1):
+        code = f"{pre}-{i:02d}"
+        src = os.path.join(HERE, "photos", code + ".jpg")
+        if os.path.exists(src):
+            os.makedirs(os.path.join(OUT, "img", "photos"), exist_ok=True); shutil.copy(src, os.path.join(OUT, "img", "photos", code + ".jpg"))
+            out += f'<div class="ph photo" data-slot="{code}"><img src="img/photos/{code}.jpg" alt="{html_esc(alts.get(code, ""))}" loading="lazy"></div>' + rest
+        else:
+            out += PH.replace('<div class="ph"', f'<div class="ph" data-slot="{code}"', 1) + rest
+    return out
+def html_esc(t): return t.replace("&", "&amp;").replace('"', "&quot;").replace("<", "&lt;")
+
 def page(fname, title, desc, body):
+    body = slots(fname, body)
     navlinks = "".join(
         f'<a href="{h}"{" aria-current=\"page\"" if (h == fname or (h == "legal.html" and fname in LEGAL_PAGES) or (h == "services.html" and fname in ("pricing.html", "fee-guide.html"))) else ""}>{t}</a>' for h, t in NAV)
     menulinks = "".join(f'<a href="{h}">{t}</a>' for h, t in NAV)
@@ -120,7 +149,7 @@ def page(fname, title, desc, body):
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{full_title}</title>
 <meta name="claude:search" content="Website for Studio Dúchas, a small architectural design studio. Visitors read about its services, its heritage-led approach, and send an enquiry or book a call. Warm lime-wash pages, slate-blue panels and hand-style line drawings of cottages and houses.">
-<meta name="description" content="{desc}">{'<meta name="robots" content="noindex">' if fname in ("fee-guide.html", "feedback.html", "unsubscribe.html") else ""}
+<meta name="description" content="{desc}">{'<meta name="robots" content="noindex">' if fname in ("fee-guide.html", "feedback.html", "unsubscribe.html", "review.html") else ""}
 <link rel="canonical" href="{canon}">
 <meta property="og:title" content="{full_title}">
 <meta property="og:description" content="{desc}">
@@ -133,7 +162,8 @@ def page(fname, title, desc, body):
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
-{lds}
+{lds}{f"""
+<script data-goatcounter="https://{GOATCOUNTER}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>""" if GOATCOUNTER else ""}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -159,7 +189,7 @@ def page(fname, title, desc, body):
       <li><a href="{CONSULT}" target="_blank" rel="noopener">Book a consultation (£95)</a></li>
       <li><a href="{INSTAGRAM}" target="_blank" rel="noopener">Instagram @studio_duchas</a></li></ul></div>
     <div><div class="foot-h">Studio</div><ul class="foot-list">
-      <li><a href="about.html">About Us</a></li><li><a href="services.html">Services</a></li><li><a href="projects.html">Projects</a></li><li><a href="contact.html">Contact</a></li><li><a href="legal.html">Legal</a></li></ul></div>
+      <li><a href="about.html">About Us</a></li><li><a href="services.html">Services</a></li><li><a href="pricing.html">Pricing</a></li><li><a href="projects.html">Projects</a></li><li><a href="journal.html">Journal</a></li><li><a href="trade.html">Trade &amp; Partners</a></li><li><a href="contact.html">Contact</a></li><li><a href="legal.html">Legal</a></li></ul></div>
   </div>
   <form class="foot-news" id="newsF" novalidate>
     <div><div class="foot-h">Occasional news</div><p>New work, drawings and the odd idea for your home. A few emails a year, never shared.</p></div>
@@ -185,7 +215,7 @@ def page(fname, title, desc, body):
 
 
 def plate(key):
-    return '<div class="ph" role="img" aria-label="Image coming soon"><img src="img/logo-stacked-lime.svg" alt=""></div>'
+    return PH
 
 
 CTA = f'''<section class="band-slate"><div class="wrap grid-2">
@@ -195,6 +225,10 @@ CTA = f'''<section class="band-slate"><div class="wrap grid-2">
 </div></section>'''
 
 # ---------------- pages ----------------
+REVIEWS_STRIP = ('<section><div class="wrap"><div class="stack" style="max-width:640px"><span class="eyebrow">Kind words</span><h2>What clients say</h2></div><div class="reviews">'
+    + "".join(f'<figure class="review"><blockquote>&ldquo;{q}&rdquo;</blockquote><figcaption>{n}{", " + w if w else ""}</figcaption></figure>' for q, n, w in REVIEWS[:3])
+    + '</div></div></section>') if REVIEWS else ""
+
 home = f'''
 <section class="hero"><div class="wrap grid-2">
   <div class="stack">
@@ -224,8 +258,9 @@ home = f'''
 
 <section class="band-paper"><div class="wrap">
   <div class="grid-2" style="align-items:end"><div class="stack"><span class="eyebrow">Stay connected</span><h2>From the sketchbook</h2></div>
-  <div class="stack"><p class="muted">Drawings, materials and the places that inspire the work. New posts most weeks on Instagram.</p><a class="btn ghost" style="justify-self:start" href="{INSTAGRAM}" target="_blank" rel="noopener">Follow on Instagram</a></div></div>
+  <div class="stack"><p class="muted">Drawings, materials and the places that inspire the work. New posts most weeks on Instagram.</p><a class="btn ghost" style="justify-self:start" href="{INSTAGRAM}" target="_blank" rel="noopener">Follow on Instagram</a><a class="link" style="justify-self:start" href="journal.html">Read the journal</a></div></div>
 </div></section>
+{REVIEWS_STRIP}
 {WHERE}
 {CTA}'''
 
@@ -352,10 +387,10 @@ privacy = legal("Legal", "Privacy Statement", "How Studio Dúchas collects, uses
  ("Who I am", f"<p>Studio Dúchas is a design studio based in Northern Ireland, and is responsible for the personal data collected through this website. Contact: <a href=\"mailto:{EMAIL}\">{EMAIL}</a>.</p>"),
  ("What I collect", "<ul><li>Your name, email and message when you use the contact form</li><li>Your name, email, phone (if given) and appointment details when you book a call</li><li>Your email (and name, if given), if you join the mailing list in the website footer or tick the box for news and new work</li></ul>"),
  ("Why I use it", "<p>To reply to your enquiry, arrange and hold consultations, and prepare a quote if you ask for one. That's because you asked me to, or because it's needed to provide a service. News emails are sent only if you opt in, a few times a year, and every one has an unsubscribe link. You can also unsubscribe at <a href=\"unsubscribe.html\">studioduchas.com/unsubscribe.html</a> or by replying to any email.</p>"),
- ("Who else handles it", "<p>Your data passes through the services that run this site: GitHub Pages (hosting), Web3Forms (delivering contact form messages by email), Supabase (storing enquiries, the mailing list and any feedback you choose to give, securely, in London), Cal.com (bookings), Stripe (consultation payments) and Google Workspace (email). Some of these may store data outside the UK under approved safeguards. I never sell your data or share it for marketing.</p>"),
+ ("Who else handles it", "<p>Your data passes through the services that run this site: GitHub Pages (hosting), Web3Forms (delivering contact form messages by email), Supabase (storing enquiries, the mailing list and any feedback or review you choose to give, securely, in London), Cal.com (bookings), Stripe (consultation payments) and Google Workspace (email)" + (", and GoatCounter (anonymous visitor counts)" if GOATCOUNTER else "") + ". Some of these may store data outside the UK under approved safeguards. I never sell your data or share it for marketing.</p>"),
  ("How long I keep it", "<p>Enquiries that don't become projects are deleted after 12 months. Project records are kept for 6 years, for tax and insurance reasons. Mailing list details are kept until you unsubscribe.</p>"),
  ("Your rights", "<p>You can ask to see, correct or delete your data, or object to how it's used. Email me and I'll reply within one month. If you're unhappy with how I've handled your data, you can complain to the Information Commissioner's Office at <a href=\"https://ico.org.uk\" target=\"_blank\" rel=\"noopener\">ico.org.uk</a>.</p>"),
- ("Cookies", "<p>This website doesn't use cookies, analytics or tracking, and its fonts are hosted on the site itself. The booking pages, run by Cal.com, and the payment page, run by Stripe, may set their own essential cookies.</p>"),
+ ("Cookies and visitor counts" if GOATCOUNTER else "Cookies", ("<p>This website doesn't use cookies or advertising trackers, and its fonts are hosted on the site itself. To see how many people visit, it uses GoatCounter, a privacy-friendly counter that sets no cookies and doesn't identify you. It records only which pages are viewed, the site you came from, your browser and screen size, and your country.</p><p>" if GOATCOUNTER else "<p>This website doesn't use cookies, analytics or tracking, and its fonts are hosted on the site itself. ") + "The booking pages, run by Cal.com, and the payment page, run by Stripe, may set their own essential cookies.</p>"),
 ], "Last updated: December 2026")
 
 access = legal("Legal", "Accessibility Statement", "I want everyone to be able to use this website.", [
@@ -468,6 +503,45 @@ projects = f'''
   <div class="btn-row" style="margin-top:48px"><a class="btn" href="{INSTAGRAM}" target="_blank" rel="noopener">See recent work on Instagram</a></div>
 </div></section>
 {CTA}'''
+
+review = f'''<section class="hero"><div class="wrap stack" style="max-width:640px">
+<span class="eyebrow">Your review</span>
+<h1>How did we do?</h1>
+<p class="lead">Thank you for choosing Studio Dúchas. A few honest lines about working together would mean a great deal to a small studio, and help other people decide.</p>
+<form id="rv" class="stack" style="margin-top:8px">
+  <fieldset style="border:0;padding:0;margin:0"><legend style="font-weight:600;margin-bottom:6px">Your rating</legend>
+  <div class="stars" id="rvStars">{"".join(f'<label title="{i} out of 5"><input type="radio" name="s" value="{i}" required><span aria-hidden="true">★</span><span class="sr">{i} out of 5</span></label>' for i in range(1, 6))}</div></fieldset>
+  <label for="rvt" style="font-weight:600">Your review</label>
+  <textarea id="rvt" maxlength="800" required placeholder="What was it like working together? What difference did it make to your project?" style="min-height:140px"></textarea>
+  <label for="rvn" style="font-weight:600">Name to show <span class="muted" style="font-weight:400">(for example, Aoife, Derry)</span></label>
+  <input id="rvn" type="text" maxlength="60" required autocomplete="given-name">
+  <label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="rvok" style="width:20px;height:20px;margin-top:2px;accent-color:var(--slate)"> <span>I'm happy for Studio Dúchas to show this review, with the name above, on its website and social media.</span></label>
+  <p class="muted" style="font-size:14px">Your review comes straight to me. See the <a href="privacy.html">Privacy Statement</a>.</p>
+  <div class="btn-row"><button class="btn" type="submit" id="rvSend">Send review</button></div>
+  <p id="rvErr" style="color:#a4462f;display:none">Sorry, that didn't send. Please try again, or just reply to my email instead.</p>
+</form>
+<div id="rvDone" class="stack" style="display:none"><h2>Thank you so much</h2><p class="lead">I really appreciate you taking the time. Good luck with the next stage of your project.</p><div class="btn-row"><a class="btn ghost" href="index.html">Visit the website</a></div></div>
+</div></section>
+<script>
+(function(){{
+  var t = (new URLSearchParams(location.search).get("t") || "").replace(/[^a-z0-9]/gi, "").slice(0, 40);
+  var labs = document.querySelectorAll("#rvStars label");
+  document.getElementById("rvStars").addEventListener("change", function(e){{ var v = +e.target.value; labs.forEach(function(l, i){{ l.classList.toggle("on", i < v); }}); }});
+  document.getElementById("rv").addEventListener("submit", function(e){{
+    e.preventDefault();
+    var r = document.querySelector("input[name=s]:checked"), txt = document.getElementById("rvt").value.trim(), nm = document.getElementById("rvn").value.trim();
+    if (!r || !txt || !nm) return;
+    var ok = document.getElementById("rvok").checked;
+    var btn = document.getElementById("rvSend"); btn.disabled = true; btn.textContent = "Sending…";
+    fetch("{SB_URL}/rest/v1/feedback", {{ method: "POST",
+      headers: {{ "apikey": "{SB_KEY}", "Content-Type": "application/json", "Prefer": "return=minimal" }},
+      body: JSON.stringify({{ token: t || null, reason: "Review: " + r.value + "/5" + (ok ? " · OK to publish" : " · private"), comment: (txt.slice(0, 900) + "\\n\\n— " + nm.slice(0, 60)) }})
+    }}).then(function(res){{ if (!res.ok) throw 0;
+      document.getElementById("rv").style.display = "none"; document.getElementById("rvDone").style.display = ""; window.scrollTo(0, 0);
+    }}).catch(function(){{ btn.disabled = false; btn.textContent = "Send review"; document.getElementById("rvErr").style.display = ""; }});
+  }});
+}})();
+</script>'''
 
 FB_REASONS = ["The price", "I went with another designer", "The project is on hold or cancelled", "The timing didn't suit", "I wasn't sure it was the right fit", "Something else"]
 feedback = f'''<section class="hero"><div class="wrap stack" style="max-width:640px">
@@ -643,6 +717,7 @@ PAGES = {
  "contact.html": ("Contact", "Contact Studio Dúchas in Derry about your extension, new home or visuals, or book a free 30-minute intro call. Working across the North West and Donegal.", contact),
  "thanks.html": ("Thank you", "Your enquiry has been sent.", thanks),
  "feedback.html": ("Feedback", "Quick feedback for Studio Dúchas.", feedback),
+ "review.html": ("Leave a review", "Leave a review for Studio Dúchas.", review),
  "unsubscribe.html": ("Unsubscribe", "Unsubscribe from Studio Dúchas news emails.", unsubscribe),
  "legal.html": ("Legal", "Terms and Conditions, Privacy Statement and Accessibility Statement for studioduchas.com.", legalhub),
  "terms.html": ("Terms and Conditions", "Website terms for studioduchas.com.", terms),
@@ -658,7 +733,9 @@ open(os.path.join(OUT, "CNAME"), "w").write("studioduchas.com\n")
 open(os.path.join(OUT, "404.html"), "w", encoding="utf-8").write(page("404.html", "Page not found", "Page not found.",
     '<section class="hero"><div class="wrap stack" style="max-width:640px"><span class="eyebrow">404</span><h1>This page has wandered off</h1><p class="lead">Try the home page, or get in touch.</p><div class="btn-row"><a class="btn" href="index.html">Home</a><a class="btn ghost" href="contact.html">Contact</a></div></div></section>'))
 open(os.path.join(OUT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\nDisallow: /_source/\nSitemap: {SITE}/sitemap.xml\n")
-urls = "".join(f"<url><loc>{SITE}/{'' if f=='index.html' else f}</loc></url>" for f in PAGES if f not in ("thanks.html", "fee-guide.html", "feedback.html", "unsubscribe.html"))
+import journal
+JOURNAL_FILES = journal.build(OUT, HERE, page, CTA)
+urls = "".join(f"<url><loc>{SITE}/{'' if f=='index.html' else f}</loc></url>" for f in list(PAGES) + JOURNAL_FILES if f not in ("thanks.html", "fee-guide.html", "feedback.html", "unsubscribe.html", "review.html"))
 open(os.path.join(OUT, "sitemap.xml"), "w").write(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
 print("built", len(PAGES) + 1, "pages")
 

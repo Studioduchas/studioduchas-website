@@ -474,7 +474,16 @@ if (window.sdCloud) sdCloud.ready.then(async c=>{
   const {data, error} = await c.from("feedback").select("*").order("created_at");
   if (error || !data || !data.length) return;
   let n = 0;
-  data.forEach(f=>{ const p = f.token && P.find(x=>x.fbToken===f.token); if (!p || p.fbId===f.id) return;
+  /* Reviews from the review page (studioduchas.com/review.html) are kept in sdr-reviews and shown once as new */
+  let R = []; try { R = JSON.parse(localStorage.getItem("sdr-reviews")||"[]"); } catch(e) {}
+  const fresh = data.filter(f=>/^Review:/.test(f.reason||"") && !R.some(r=>r.id===f.id));
+  if (fresh.length) {
+    fresh.forEach(f=>{ const m = (f.reason||"").match(/Review: (\d)\/5(.*OK to publish)?/); const c = f.comment||""; const k = c.lastIndexOf("\n\n— ");
+      R.push({id:f.id, on:f.created_at.slice(0,10), stars:m?+m[1]:0, ok:!!(m&&m[2]), text:k>=0?c.slice(0,k):c, name:k>=0?c.slice(k+4):""}); });
+    localStorage.setItem("sdr-reviews", JSON.stringify(R));
+    $("stats").insertAdjacentHTML("beforebegin", `<div class="stat" id="revNote" style="margin-bottom:12px"><div class="k">${fresh.length} new review${fresh.length>1?"s":""} from your review page</div>${R.slice(-fresh.length).map(r=>`<p style="margin:6px 0 0;font-size:14px">${"★".repeat(r.stars)} <b>${esc(r.name)}</b>${r.ok?" (OK to publish)":" (private)"}: ${esc(r.text)}</p>`).join("")}<p style="margin:8px 0 0;font-size:13px;color:#6b665d">To show one on the website, send it to Claude and say "add this review".</p></div>`);
+  }
+  data.forEach(f=>{ if (/^Review:/.test(f.reason||"")) return; const p = f.token && P.find(x=>x.fbToken===f.token); if (!p || p.fbId===f.id) return;
     Object.assign(p, {fbId:f.id, theirWhy:f.reason, theirNote:f.comment||"", theirOn:f.created_at.slice(0,10), updated:new Date().toISOString()}); n++; });
   if (n) { save(); render(); $("stats").insertAdjacentHTML("afterbegin", `<div class="stat"><div class="k">Feedback</div><b style="font-size:16px">${n} new answer${n>1?"s":""}</b></div>`); }
 });

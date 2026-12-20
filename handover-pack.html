@@ -158,7 +158,7 @@ ul.ni{margin:4px 0;padding-left:18px;font-size:13px;color:#4a4740}
   </fieldset>
 
   <fieldset><legend>Feedback page</legend>
-    <label class="f">Review link (e.g. your Google review link)</label><input type="text" data-k="review" placeholder="Leave blank to ask by email instead">
+    <label class="f">Review link (e.g. your Google review link)</label><input type="text" data-k="review" placeholder="Leave blank to use studioduchas.com/review.html">
   </fieldset>
 
   <div class="actions">
@@ -185,6 +185,7 @@ ul.ni{margin:4px 0;padding-left:18px;font-size:13px;color:#4a4740}
 </div></div>
 
 <script>
+const REVIEW_URL = "https://studioduchas.com/review.html";
 /* Move a tracker card forward when something happens in another tool. Never moves backwards or out of Lost. */
 const SD_STAGES = ["Enquiry","Quoted","Appointed","Survey","Concept","Drawings","Submitted","Decision","Complete","Lost"];
 function sdCard(find, to, next, days, extra){
@@ -317,7 +318,7 @@ function render(){
   <div class="pb"></div>
   ${recHTML("These are people we know and trust, who may help with the next stage.")}
   <h2>Thank you</h2>
-  <p class="note">If you've enjoyed working with Studio Dúchas, a short review would mean a great deal to a small studio.${s.review?` You can leave one here: <a href="${esc(s.review)}">${esc(s.review)}</a>`:" Just reply to my email with a few lines."}</p>
+  <p class="note">If you've enjoyed working with Studio Dúchas, a short review would mean a great deal to a small studio. You can leave one here: <a href="${esc(s.review||REVIEW_URL)}">${esc((s.review||REVIEW_URL).replace(/^https:\/\//,""))}</a>, or just reply to my email with a few lines.</p>
   <p class="note">I'd also love to photograph the finished project. Please tick what you're happy with and return this page, or reply to my email.</p>
   <div class="box">
     <p style="margin:4px 0"><span class="tick"></span>You may photograph the finished project, at a time that suits us.</p>
@@ -343,7 +344,7 @@ ${H.outcome && /Approved/.test(H.outcome)?"Congratulations again on your plannin
 
 The pack includes the drawing register, a summary of the planning conditions (${H.cds.filter(c=>c.before&&c.t).length} need to be dealt with before work starts), and a short guide to what happens next, including Building Control and choosing a builder.
 
-If you have a moment, I'd really appreciate a short review${H.review?` here: ${H.review}`:", even just a few lines in reply to this email"}. There's also a page in the pack asking whether I can photograph the finished project. There's no pressure at all.
+If you have a moment, I'd really appreciate a short review here: ${H.review||REVIEW_URL} (or just a few lines in reply to this email). There's also a page in the pack asking whether I can photograph the finished project. There's no pressure at all.
 
 Thank you for choosing Studio Dúchas. Good luck with the build, and do get in touch if anything comes up.
 
