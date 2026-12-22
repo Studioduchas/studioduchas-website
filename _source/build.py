@@ -988,7 +988,7 @@ if os.environ.get("QUOTE_BUILDER", "1") == "1":
     ex = open(os.path.join(HERE, "expenses.html"), encoding="utf-8").read().replace("/*STYLE*/", _style).replace("/*FILES*/", _files)
     open(os.path.join(OUT, "expenses-log.html"), "w", encoding="utf-8").write(ex)
     print("built expenses-log.html")
-    cb = open(os.path.join(HERE, "contacts.html"), encoding="utf-8").read().replace("/*STYLE*/", _style)
+    cb = open(os.path.join(HERE, "contacts.html"), encoding="utf-8").read().replace("/*STYLE*/", _style).replace("/*TRADEMAIL*/", open(os.path.join(HERE, "trademail.js"), encoding="utf-8").read())
     open(os.path.join(OUT, "contacts-book.html"), "w", encoding="utf-8").write(cb)
     print("built contacts-book.html")
     ml = open(os.path.join(HERE, "mailing.html"), encoding="utf-8").read().replace("/*STYLE*/", _style)

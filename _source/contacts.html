@@ -128,15 +128,18 @@ html:has(#selbar.on) #sdPill,html:has(#rm.on) #sdPill,html:has(#toast.on) #sdPil
   <h2 style="font-size:22px;margin-bottom:4px">Email</h2>
   <p class="sub" id="mailWho"></p>
   <div class="row2"><div><label class="f">Template</label><select id="tpl"></select></div><div><label class="f">Sign off as</label><input type="text" id="mFirst" placeholder="Your first name"></div></div>
+  <div id="mKindRow" hidden><label class="f">Written for</label><select id="mKind"></select></div>
   <label class="f">Subject</label><input type="text" id="mSubj">
-  <label class="f">Message</label><textarea id="mBody" style="min-height:260px"></textarea>
+  <label class="f">Message</label><textarea id="mBody" style="min-height:min(420px,55vh)"></textarea>
   <div id="mWarn"></div>
   <div class="actions" style="position:static;border:0;background:none">
     <a class="btn" id="mGo" href="#">Open in email app</a>
+    <button type="button" class="btn ghost" id="mSkip" hidden>Skip this one</button>
     <button type="button" class="btn ghost" id="mCopy">Copy message</button>
     <button type="button" class="btn ghost" id="mClose">Close</button>
   </div>
-  <p class="hint">Groups go in BCC, so nobody sees anyone else's address. Opening the email marks everyone as contacted today.</p>
+  <p class="hint" id="mHint"></p>
+  <p class="hint">If your email app cuts a long email short, use Copy message and paste it in.</p>
 </div></div>
 
 <div class="modal" id="rm"><div class="card">
@@ -151,6 +154,7 @@ html:has(#selbar.on) #sdPill,html:has(#rm.on) #sdPill,html:has(#toast.on) #sdPil
 
 <script>
 /*MAIL*/
+/*TRADEMAIL*/
 let LS; try { LS = window.localStorage; LS.getItem("x"); } catch(e) { LS = {getItem(){return null}, setItem(){}}; }
 const $ = id => document.getElementById(id);
 const esc = s => String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -283,27 +287,7 @@ $("dueGo").onclick = ()=>{ fType=""; $("q").value=""; $("fCons").value=""; $("fW
 /* ---------- Email ---------- */
 const SIGN = () => sdSign(FN(), "hello@studioduchas.com");
 const TPL = {
-  intro: ["Introduce Studio Dúchas", "Planning drawings and visuals for your customers | Studio Dúchas",
-`{hi}
-
-We are Studio Dúchas, an architectural design studio based in Derry, working across the North West and Donegal. We are writing to introduce our services to {trade}.
-
-HOW WE CAN HELP
-  • Planning drawings for extensions, alterations and new homes, including the application to the council
-  • Certificates of Lawfulness, and drawings for work already built
-  • Concept design and measured surveys
-  • Concept and photoreal visuals, so a customer can see the result before work begins
-
-HOW WE WORK WITH BUSINESSES
-Every job has a written, fixed quote before we start. We invoice your company directly, with your purchase order number if you use one, and offer 30-day payment terms once the first job is complete. You have one point of contact from the first sketch to the planning decision.
-
-Homeowners also need reliable builders, engineers and suppliers once their drawings are ready, and we would like to know more about the work you take on.
-
-You can read more at studioduchas.com/trade.html. If this could be useful to your business, please reply with a few lines about the work you have coming up and we will send you a quote or our trade price sheet.
-
-{sign}
-
-If you would rather not hear from us again, please reply and let us know.`],
+  intro: ["Introduce Studio Dúchas"], follow: ["Follow up on an introduction"],
   permission: ["Ask permission to recommend them", "May we recommend your business?",
 `{hi}
 
@@ -358,39 +342,66 @@ If you have questions about your drawings, the planning conditions or the next s
 {sign}`],
   blank: ["Blank", "", `{hi}\n\n\n\n{sign}`]
 };
-let mailList = [];
+/* Introductions and follow-ups are written for one firm at a time, so a mixed group steps through them. */
+let mailList = [], mailStep = 0, mailSkipped = 0;
+const oneByOne = () => $("tpl").value==="intro" || $("tpl").value==="follow";
+const steps = () => mailList.filter(c=>c.email || mailList.length===1);
+const mailTo = () => oneByOne() ? steps().slice(mailStep, mailStep+1) : mailList;
 function startMail(list){
   mailList = list.filter(c=>c.check!=="Do not contact" && !GONE.some(g=>g.block && lc(g.email) && lc(g.email)===lc(c.email)));
-  const skipped = list.length - mailList.length, noEmail = mailList.filter(c=>!c.email).length;
-  $("mailWho").textContent = mailList.length===1 ? `To ${label(mailList[0])}${mailList[0].email?" <"+mailList[0].email+">":""}` : `To ${mailList.length} contacts, in BCC`;
-  const allClients = mailList.every(isClient);
-  $("tpl").value = allClients ? "client" : (mailList.every(c=>c.consent==="Agreed") ? "news" : "intro");
-  const w = [];
-  if(skipped) w.push(`${skipped} marked "Do not contact" left out.`);
-  const wait = mailList.filter(c=>c.email && /^Email first\? (Ask first|Hold)/m.test(c.notes||"")).length;
-  if(wait) w.push(`${wait} ${wait===1?"has a note":"have notes"} saying to ask first or check the company before emailing.`);
-  if(noEmail) w.push(`${noEmail} have no email address and won't receive it.`);
-  if(mailList.some(c=>!isClient(c) && c.check==="Not yet")) w.push(`Some haven't been checked against your do-not-accept list yet.`);
-  $("mWarn").innerHTML = w.length ? `<div class="warnbox">${w.map(esc).join("<br>")}</div>` : "";
+  mailSkipped = list.length - mailList.length; mailStep = 0;
+  const allClients = mailList.length && mailList.every(isClient), anyClient = mailList.some(isClient);
+  $("tpl").value = allClients ? "client" : anyClient || mailList.every(c=>c.consent==="Agreed") ? "news" : mailList.every(c=>c.last) ? "follow" : "intro";
   $("mFirst").value = FN(); fillTpl(); $("mail").classList.add("on");
 }
-function fillTpl(){
-  const t = TPL[$("tpl").value], one = mailList.length===1 ? mailList[0] : null;
-  const first = one && one.name ? one.name.trim().split(/\s+/)[0] : "";
-  const trade = "builders, developers, designers and property professionals";
-  $("mSubj").value = t[1];
-  $("mBody").value = t[2].replace("{hi}", sdGreet(first)).replace("{trade}", trade).replace("{sign}", SIGN());
-  link();
+function warn(){
+  const to = mailTo(), w = [], n = to.length;
+  if(!$("mFirst").value.trim()) w.push("Type your first name in “Sign off as”, so the email ends with your name above Studio Dúchas.");
+  if(mailSkipped) w.push(`${mailSkipped} marked "Do not contact" left out.`);
+  const ask = c => /^Email first\? Ask first/m.test(c.notes||"") && c.consent!=="Agreed", hold = c => /^Email first\? Hold/m.test(c.notes||"");
+  const a = to.filter(c=>c.email && ask(c)).length, h = to.filter(c=>c.email && hold(c)).length;
+  if(a) w.push(n===1 ? "Ask before emailing: call or visit first, and send this once they agree." : `${a} ${a===1?"needs":"need"} to be asked before you email them.`);
+  if(h) w.push(n===1 ? "On hold: check which company trades now before sending." : `${h} on hold until you check which company trades now.`);
+  const none = mailList.filter(c=>!c.email).length;
+  if(none) w.push(mailList.length===1 ? "No email address saved. Add one, or copy the message." : `${none} ${none===1?"has":"have"} no email address and won't receive it.`);
+  if(to.some(c=>!isClient(c) && c.check!=="Clear")) w.push(n===1 ? "Not checked against your do-not-accept list yet." : "Some haven't been checked against your do-not-accept list yet.");
+  $("mWarn").innerHTML = w.length ? `<div class="warnbox">${w.map(esc).join("<br>")}</div>` : "";
 }
+function fillTpl(keepKind){
+  const k = $("tpl").value, single = oneByOne(), to = mailTo(), one = to.length===1 ? to[0] : null, q = steps().length;
+  $("mailWho").textContent = one ? `${single && q>1 ? `${mailStep+1} of ${q}: ` : "To "}${label(one)}${one.email?" <"+one.email+">":""}` : `To ${to.length} contacts, in BCC`;
+  $("mKindRow").hidden = !single; $("mSkip").hidden = !(single && q>1);
+  $("mHint").textContent = single ? (q>1 ? "Each firm gets its own email. Opening one marks that firm as contacted today, then shows the next." : "Opening the email marks this firm as contacted today.")
+    : one ? "Opening the email marks them as contacted today." : "Groups go in BCC, so nobody sees anyone else's address. Opening the email marks everyone as contacted today.";
+  if(single){
+    const c = one || {};
+    if(keepKind!==true) $("mKind").value = tmKind(c);
+    const m = (k==="intro" ? tradeIntro : tradeFollow)(c, SIGN(), $("mKind").value);
+    $("mSubj").value = m.subject; $("mBody").value = m.body;
+  } else {
+    $("mSubj").value = TPL[k][1];
+    $("mBody").value = TPL[k][2].replace("{hi}", ()=>one ? (isClient(one) ? sdGreet(one.name) : tmHi(one)) : "Hello,").replace("{sign}", ()=>SIGN());
+  }
+  $("mBody").scrollTop = 0; warn(); link();
+}
+function nextMail(){ if(oneByOne() && mailStep+1 < steps().length){ mailStep++; fillTpl(); } else $("mail").classList.remove("on"); render(); }
 function link(){
-  const em = mailList.map(c=>c.email).filter(Boolean);
+  const em = mailTo().map(c=>c.email).filter(Boolean);
   const q = `subject=${encodeURIComponent($("mSubj").value)}&body=${encodeURIComponent($("mBody").value)}`;
+  if(!em.length || !$("mFirst").value.trim()){ $("mGo").removeAttribute("href"); $("mGo").style.opacity=.45; return; }
+  $("mGo").style.opacity="";
   $("mGo").href = em.length===1 ? `mailto:${encodeURIComponent(em[0])}?${q}` : `mailto:hello@studioduchas.com?bcc=${em.map(encodeURIComponent).join(",")}&${q}`;
 }
 $("tpl").innerHTML = Object.entries(TPL).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("");
-$("tpl").onchange = fillTpl;
-$("mFirst").oninput = ()=>{ setFN($("mFirst").value); fillTpl(); }; $("mSubj").oninput = link; $("mBody").oninput = link;
-$("mGo").addEventListener("click", ()=>{ const d=today(); mailList.forEach(c=>{ c.last=d; c.updated=now(); if($("tpl").value==="permission" && c.consent==="Not asked") c.consent="Asked"; }); save(); setTimeout(()=>{ $("mail").classList.remove("on"); render(); }, 300); });
+$("mKind").innerHTML = Object.entries(TRADE_MAIL).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join("");
+$("tpl").onchange = ()=>{ mailStep = 0; fillTpl(); };
+$("mKind").onchange = ()=>fillTpl(true);
+$("mSkip").onclick = nextMail;
+$("mFirst").oninput = ()=>{ const was = SIGN(); setFN($("mFirst").value); $("mBody").value = $("mBody").value.replace(was, ()=>SIGN()); warn(); link(); }; $("mSubj").oninput = link; $("mBody").oninput = link;
+$("mGo").addEventListener("click", e=>{
+  if(!$("mGo").hasAttribute("href")){ e.preventDefault(); if(!$("mFirst").value.trim()) $("mFirst").focus(); return; }
+  const d=today(); mailTo().filter(c=>c.email).forEach(c=>{ c.last=d; c.updated=now(); if($("tpl").value==="permission" && c.consent==="Not asked") c.consent="Asked"; });
+  save(); setTimeout(nextMail, 300); });
 $("mCopy").onclick = async ()=>{ try{ await navigator.clipboard.writeText($("mBody").value); $("mCopy").textContent="Copied"; }catch(e){ $("mBody").select(); } setTimeout(()=>$("mCopy").textContent="Copy message",1500); };
 $("mClose").onclick = ()=>$("mail").classList.remove("on");
 
