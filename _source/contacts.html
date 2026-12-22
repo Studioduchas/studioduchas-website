@@ -24,6 +24,8 @@ body{background:var(--lime)}
 .cc.client{border-left-color:var(--turf)}
 .cc.dnc{opacity:.55;border-left-color:#a4462f}
 .cc input.sel{position:absolute;left:11px;top:13px;width:17px;height:17px;margin:0}
+.cc .rm{position:absolute;right:4px;top:4px;border:0;background:none;font:inherit;font-size:12.5px;color:#8a2f1f;text-decoration:underline;padding:6px 8px;cursor:pointer}
+.cc .t{padding-right:58px}
 .cc .n{font-weight:700}
 .cc .t{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--turf);font-weight:700}
 .cc .d{color:#4a4740;margin-top:3px;word-break:break-word}
@@ -43,6 +45,20 @@ body{background:var(--lime)}
 .hint{font-size:12.5px;color:#6b665d;margin:4px 0 0}
 .empty-note{color:#6b665d;font-size:14px;padding:10px 2px;grid-column:1/-1}
 .warnbox{background:#f3e7d3;border-radius:6px;padding:8px 10px;font-size:13px;margin:8px 0}
+.duebox{background:#f3e7d3;border-radius:8px;padding:10px 12px;font-size:13.5px;margin:0 20px 10px;display:none;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.duebox.on{display:flex}
+.rmopt{display:block;width:100%;text-align:left;font:inherit;background:#fff;border:1px solid var(--stone);border-radius:8px;padding:12px 14px;margin-top:10px;cursor:pointer;color:var(--oak)}
+.rmopt b{display:block;font-size:15.5px}
+.rmopt span{font-size:13px;color:#4a4740}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:var(--oak);color:var(--lime);border-radius:99px;padding:10px 18px;font-size:14px;display:none;gap:14px;align-items:center;z-index:60;width:max-content;max-width:calc(100vw - 32px)}
+.toast.on{display:flex}
+.toast button{font:inherit;font-weight:700;border:0;background:none;color:var(--lime);text-decoration:underline;cursor:pointer;padding:0}
+.blocked{margin:-100px 20px 120px;background:#fff;border-radius:8px;padding:10px 14px;font-size:13.5px}
+.blocked summary{cursor:pointer;font-weight:700}
+.blocked .row{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--line);padding:8px 0;margin-top:8px;word-break:break-word}
+.blocked button{flex:none}
+html:has(#selbar.on) #sdPill,html:has(#rm.on) #sdPill,html:has(#toast.on) #sdPill{display:none}
+.grp{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--turf);font-weight:700;margin:20px 0 0;padding-top:12px;border-top:1px solid var(--stone)}
 .projs{font-size:12.5px;color:#4a4740;margin:6px 0 0}
 </style>
 </head>
@@ -61,13 +77,19 @@ body{background:var(--lime)}
 <div class="bar">
   <input type="search" id="q" placeholder="Search name, business, town, notes…">
   <select id="fCons"><option value="">Any permission</option><option>Agreed</option><option>Asked</option><option>Not asked</option><option>Declined</option></select>
+  <select id="fWork"><option value="">Worked with or not</option><option value="yes">Worked with before</option><option value="rec">Would recommend</option><option value="ready">Ready to recommend to clients</option></select>
+  <select id="fLast"><option value="">Any last contact</option><option value="never">Not contacted yet</option><option value="30">Contacted over 30 days ago</option><option value="365">No contact for 12 months</option></select>
   <button type="button" class="btn ghost small" id="selAll">Select all shown</button>
 </div>
 <div class="chips" id="chips"></div>
+<div class="duebox" id="due"><span id="dueT"></span><button type="button" class="btn ghost small" id="dueGo">Show them</button></div>
+<p id="msg" role="status" hidden style="margin:0 20px 10px;font-weight:700;font-size:14px"></p>
 <div class="list" id="list"></div>
+<details class="blocked" id="blocked" hidden><summary id="blockedT"></summary><p class="hint">Only a name and email are kept, so an import can't add them back and we don't contact them by mistake.</p><div id="blockedL"></div></details>
 
 <div class="selbar" id="selbar"><b id="selN">0 selected</b>
   <button type="button" class="btn small" id="mailSel">Email selected</button>
+  <button type="button" class="btn ghost small" id="rmSel">Remove</button>
   <button type="button" class="btn ghost small" id="clrSel">Clear</button>
 </div>
 
@@ -79,8 +101,17 @@ body{background:var(--lime)}
   <label class="f">Website</label><input type="text" id="e_web">
   <label class="f">What they do / why recommend them</label><input type="text" id="e_blurb" placeholder="e.g. Extensions and attic conversions, Derry and Strabane">
   <div id="partnerOnly">
+    <h3 class="grp">Business details</h3>
+    <div class="row2"><div><label class="f">Business type</label><select id="e_bizType"><option value="">Not known</option><option>Limited company</option><option>LLP</option><option>Partnership</option><option>Sole trader</option></select></div><div><label class="f">Company number</label><input type="text" id="e_coNo" placeholder="e.g. NI123456" autocapitalize="characters"></div></div>
+    <div class="row2"><div><label class="f">VAT number</label><input type="text" id="e_vat" placeholder="Blank if not registered"></div><div><label class="f">Area they cover</label><input type="text" id="e_area" placeholder="e.g. Derry, Strabane, Inishowen"></div></div>
+    <div class="row2"><div><label class="f">Preferred payment terms</label><select id="e_terms"><option value="">Not known</option><option>On completion</option><option>Within 7 days</option><option>Within 14 days</option><option>Within 30 days</option><option>Deposit, then balance</option><option>Stage payments</option><option>Payment up front</option><option>Other (see payment notes)</option></select></div><div><label class="f">Payment notes</label><input type="text" id="e_termsNote" placeholder="e.g. 25% deposit, purchase order needed"></div></div>
+    <div class="row2"><div><label class="f">Insurance</label><select id="e_ins"><option value="">Not checked</option><option>Certificate seen</option><option>They say they have it</option><option>None</option></select></div><div><label class="f">Insurance runs out</label><input type="date" id="e_insExp"></div></div>
+    <label class="f">Memberships and registrations</label><input type="text" id="e_member" placeholder="e.g. FMB, Gas Safe, NICEIC, IStructE">
+    <h3 class="grp">Working with them</h3>
+    <div class="row2"><div><label class="f">Worked with them before?</label><select id="e_worked"><option>Not yet</option><option>Yes</option></select></div><div><label class="f">Would you recommend them to clients?</label><select id="e_rec"><option>Not decided</option><option>Yes</option><option>No</option></select></div></div>
+    <label class="f">Which job, and how it went</label><input type="text" id="e_workedNote" placeholder="Private. Never shown to clients">
     <div class="row2"><div><label class="f">Permission to share their details with clients</label><select id="e_consent"><option>Not asked</option><option>Asked</option><option>Agreed</option><option>Declined</option></select></div><div><label class="f">Date of permission</label><input type="date" id="e_consentDate"></div></div>
-    <p class="hint">Only contacts marked <b>Agreed</b> can be added to a client's recommended contacts. Keep their reply email as your record.</p>
+    <p class="hint">A contact appears in your letters and handover packs only when you would recommend them <b>and</b> they have <b>Agreed</b>. Keep their reply email as your record.</p>
     <div class="row2"><div><label class="f">Checked against your do-not-accept list?</label><select id="e_check"><option>Not yet</option><option>Clear</option><option>Do not contact</option></select></div><div><label class="f">Last contacted</label><input type="date" id="e_last"></div></div>
   </div>
   <label class="f">Notes</label><textarea id="e_notes"></textarea>
@@ -89,7 +120,7 @@ body{background:var(--lime)}
     <button type="button" class="btn" id="saveC">Save</button>
     <button type="button" class="btn ghost" id="mailOne">Email</button>
     <button type="button" class="btn ghost" id="closeC">Close</button>
-    <button type="button" class="btn ghost" id="delC" style="margin-left:auto">Delete</button>
+    <button type="button" class="btn ghost" id="delC" style="margin-left:auto">Remove</button>
   </div>
 </div></div>
 
@@ -108,6 +139,16 @@ body{background:var(--lime)}
   <p class="hint">Groups go in BCC, so nobody sees anyone else's address. Opening the email marks everyone as contacted today.</p>
 </div></div>
 
+<div class="modal" id="rm"><div class="card">
+  <h2 style="font-size:22px;margin-bottom:4px" id="rmT"></h2>
+  <p class="sub" id="rmWho" style="margin:0"></p>
+  <button type="button" class="rmopt" id="rmPlain"><b>Remove</b><span>Deletes their details here and on your other devices.</span></button>
+  <button type="button" class="rmopt" id="rmBlock"><b>Remove, asked not to be contacted</b><span>Also keeps a name and email only, so a later import can't add them back.</span></button>
+  <p class="hint">Projects, quotes and invoices aren't affected. The newsletter is separate: check the <a href="mailing-list.html">mailing list</a> too if they asked us to stop.</p>
+  <div class="actions" style="position:static;border:0;background:none"><button type="button" class="btn ghost" id="rmNo">Cancel</button></div>
+</div></div>
+<div class="toast" id="toast" role="status"><span id="toastT"></span><button type="button" id="undo">Undo</button></div>
+
 <script>
 /*MAIL*/
 let LS; try { LS = window.localStorage; LS.getItem("x"); } catch(e) { LS = {getItem(){return null}, setItem(){}}; }
@@ -119,16 +160,33 @@ const SIGNHTML = () => (FN()?`<span style="font-family:Fraunces,serif;font-size:
 const today = () => { const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
 const fmt = d => d ? new Date(d+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}) : "";
 function getJSON(k, d){ try { return JSON.parse(LS.getItem(k)) ?? d; } catch(e){ return d; } }
-const TYPES = ["Client","Builder","Structural engineer","Interior designer","Kitchen or bathroom showroom","Windows and doors","Landscape designer","Surveyor","Estate agent","Developer","Mortgage broker","Solicitor","Supplier","Other trade","Other"];
-const FIELDS = ["type","town","name","business","email","phone","web","blurb","consent","consentDate","check","last","notes"];
-let C = getJSON("sdc-contacts", []), editing = null, fType = "", sel = new Set();
-const save = () => LS.setItem("sdc-contacts", JSON.stringify(C));
+const TYPES = ["Client","Builder","Joiner","Electrician","Plumber or heating","Roofer","Plasterer or tiler","Structural engineer","Interior designer","Kitchen or bathroom showroom","Windows and doors","Landscape designer","Surveyor","Estate agent","Developer","Mortgage broker","Solicitor","Supplier","Other trade","Other"];
+const FIELDS = ["type","town","name","business","email","phone","web","blurb","consent","consentDate","check","last","notes","bizType","coNo","vat","area","terms","termsNote","ins","insExp","member","worked","workedNote","rec"];
+const DEF = {consent:"Not asked", check:"Not yet", worked:"Not yet"};
+/* C is the live list. GONE holds removed contacts as bare markers (an id and a date), so another
+   device can't bring them back. A marker with "block" also keeps a name and email: do not contact. */
+let C = [], GONE = [];
+function load(){ const all = getJSON("sdc-contacts", []) || []; C = all.filter(c=>!c.deleted); GONE = all.filter(c=>c.deleted); }
+load();
+let editing = null, fType = "", sel = new Set();
+const save = () => LS.setItem("sdc-contacts", JSON.stringify(C.concat(GONE)));
 const label = c => c.business && c.name ? `${c.name}, ${c.business}` : (c.business || c.name || "No name");
 const isClient = c => c.type === "Client";
+const now = () => new Date().toISOString();
+const lc = v => (v||"").trim().toLowerCase();
+const biz = v => lc(v).replace(/&/g," and ").replace(/[^\p{L}\p{N}]+/gu," ").replace(/\b(ltd|limited|llp)\b/g," ").replace(/\s+/g," ").trim();
+const same = (a,b) => !!((lc(a.email) && lc(a.email)===lc(b.email)) || (biz(a.business) && biz(a.business)===biz(b.business)));
+const blockedBy = c => GONE.find(g => g.block && same(g, c));
+/* Contacts marked Agreed before this question existed already counted as recommended */
+const recOf = c => c.rec || (c.consent==="Agreed" ? "Yes" : "Not decided");
+const daysSince = d => d ? (Date.now() - new Date(d.length>10?d:d+"T12:00")) / 864e5 : 0;
+const isDue = c => !isClient(c) && c.worked!=="Yes" && daysSince(c.last || c.created) > 365;
+const workOK = (c,f) => !f || (!isClient(c) && (f==="yes" ? c.worked==="Yes" : recOf(c)==="Yes" && (f==="rec" || (c.consent==="Agreed" && c.check!=="Do not contact"))));
+const lastOK = (c,f) => !f || (f==="never" ? !c.last : f==="30" ? daysSince(c.last)>30 : isDue(c));
 
 function shown(){
-  const q = $("q").value.trim().toLowerCase(), fc = $("fCons").value;
-  return C.filter(c => (!fType || c.type===fType) && (!fc || (!isClient(c) && (c.consent||"Not asked")===fc)) &&
+  const q = $("q").value.trim().toLowerCase(), fc = $("fCons").value, fl = $("fLast").value;
+  return C.filter(c => (!fType || c.type===fType) && (!fc || (!isClient(c) && (c.consent||"Not asked")===fc)) && lastOK(c, fl) && workOK(c, $("fWork").value) &&
     (!q || FIELDS.map(k=>c[k]||"").join(" ").toLowerCase().includes(q)))
     .sort((a,b)=>(a.type===b.type?0:a.type==="Client"?-1:b.type==="Client"?1:a.type.localeCompare(b.type)) || label(a).localeCompare(label(b)));
 }
@@ -138,37 +196,89 @@ function render(){
     TYPES.filter(t=>counts[t]).map(t=>`<button type="button" class="chip ${fType===t?"on":""}" data-t="${esc(t)}">${esc(t)}<span>${counts[t]}</span></button>`).join("");
   const L = shown();
   $("list").innerHTML = L.length ? L.map(c=>{
-    const cons = isClient(c) ? "" : `<span class="tag ${({Agreed:"ok",Asked:"ask",Declined:"no"})[c.consent]||""}">${c.consent==="Agreed"?"Can recommend":c.consent==="Declined"?"Don't share":c.consent==="Asked"?"Permission asked":"Permission not asked"}</span>`;
+    const r = recOf(c), k = c.consent;
+    const cons = isClient(c) ? "" : (c.worked==="Yes"?`<span class="tag ok">Worked with</span>`:"") +
+      (r==="No" ? `<span class="tag no">Wouldn't recommend</span>` : r==="Yes" && k==="Agreed" ? `<span class="tag ok">Can recommend</span>` : r==="Yes" ? `<span class="tag ok">Would recommend</span>` : "") +
+      (r==="Yes" && k==="Agreed" ? "" : `<span class="tag ${({Agreed:"ok",Asked:"ask",Declined:"no"})[k]||""}">${k==="Agreed"?"Permission given":k==="Declined"?"Don't share":k==="Asked"?"Permission asked":"Permission not asked"}</span>`) +
+      (c.insExp && c.insExp<today() ? `<span class="tag no">Insurance out of date</span>` : "");
     const chk = !isClient(c) && c.check!=="Clear" ? `<span class="tag ${c.check==="Do not contact"?"no":"ask"}">${c.check==="Do not contact"?"Do not contact":"List check: not yet"}</span>` : "";
     return `<div class="cc ${isClient(c)?"client":""} ${c.check==="Do not contact"?"dnc":""}" data-id="${c.id}">
       <input type="checkbox" class="sel" data-sel="${c.id}" ${sel.has(c.id)?"checked":""} aria-label="Select">
+      <button type="button" class="rm" data-rm="${c.id}" aria-label="Remove ${esc(label(c))}">Remove</button>
       <div class="t">${esc(c.type)}${c.town?" · "+esc(c.town):""}</div>
       <div class="n">${esc(label(c))}</div>
       <div class="d">${esc(c.blurb||"")}${c.blurb&&(c.email||c.phone)?"<br>":""}${esc([c.email,c.phone].filter(Boolean).join(" · "))}</div>
       <div class="tags">${cons}${chk}${c.last?`<span class="tag">Contacted ${fmt(c.last)}</span>`:""}</div></div>`; }).join("")
     : `<p class="empty-note">${C.length?"No contacts match.":"No contacts yet. Add one, or import your referral partner list (CSV) or a backup."}</p>`;
   $("selN").textContent = `${sel.size} selected`; $("selbar").classList.toggle("on", sel.size>0);
+  const due = C.filter(isDue).length;
+  $("due").classList.toggle("on", due>0 && $("fLast").value!=="365");
+  $("dueT").textContent = `${due} business contact${due===1?" has":"s have"} had no contact for 12 months. Our Privacy Statement says we delete these.`;
+  const B = GONE.filter(g=>g.block);
+  $("blocked").hidden = !B.length; $("blockedT").textContent = `Asked not to be contacted (${B.length})`;
+  $("blockedL").innerHTML = B.map(g=>`<div class="row"><span><b>${esc(label(g))}</b>${g.email?"<br>"+esc(g.email):""}<br><span class="hint">Since ${fmt(g.updated.slice(0,10))}</span></span><button type="button" class="btn ghost small" data-allow="${g.id}">Delete note</button></div>`).join("");
 }
 
 function open(c){
   editing = c;
   $("edTitle").textContent = c.created && C.includes(c) ? label(c) : "New contact";
-  FIELDS.forEach(k=>{ const el=$("e_"+k); if(el) el.value = c[k] ?? (k==="consent"?"Not asked":k==="check"?"Not yet":""); });
+  FIELDS.forEach(k=>{ const el=$("e_"+k); if(el) el.value = k==="rec" ? recOf(c) : (c[k] || DEF[k] || ""); });
   toggleType();
   const projs = getJSON("sdt-projects",[]).filter(p => c.email && p.email && p.email.toLowerCase()===c.email.toLowerCase());
   $("e_projs").innerHTML = projs.length ? "Projects: " + projs.map(p=>esc((p.project||"Project")+" ("+p.stage+")")).join(", ") : "";
-  $("delC").textContent = "Delete"; delete $("delC").dataset.arm;
+  $("delC").style.display = C.includes(c) ? "" : "none";
+  $("saveC").textContent = "Save"; delete $("saveC").dataset.arm;
   $("ed").classList.add("on");
 }
 function toggleType(){ $("partnerOnly").style.display = $("e_type").value==="Client" ? "none" : ""; }
 function commit(){
+  if(!C.includes(editing) && !$("saveC").dataset.arm && blockedBy({email:$("e_email").value, business:$("e_business").value})){
+    $("saveC").dataset.arm = 1; $("saveC").textContent = "Asked not to be contacted. Tap again to save anyway"; return false; }
   FIELDS.forEach(k=>{ const el=$("e_"+k); if(el) editing[k]=el.value.trim(); });
   if(editing.consent==="Agreed" && !editing.consentDate) editing.consentDate = today();
-  editing.updated = new Date().toISOString();
+  editing.updated = now();
   if(!C.includes(editing)) C.push(editing);
-  save(); $("ed").classList.remove("on"); render();
+  save(); $("ed").classList.remove("on"); render(); return true;
 }
-function blank(extra){ return {id:"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6), type:"Builder", consent:"Not asked", check:"Not yet", created:new Date().toISOString(), ...extra}; }
+function blank(extra){ return {id:"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6), type:"Builder", consent:"Not asked", check:"Not yet", worked:"Not yet", rec:"Not decided", created:new Date().toISOString(), ...extra}; }
+
+/* ---------- Remove ---------- */
+let rmList = [], undoList = null, toastTimer = null;
+function askRemove(list){
+  if(!list.length) return;
+  rmList = list;
+  const vis = new Set(shown().map(c=>c.id)), hidden = list.filter(c=>!vis.has(c.id)).length;
+  $("rmT").textContent = list.length===1 ? `Remove ${label(list[0])}?` : `Remove ${list.length} contacts?`;
+  $("rmWho").textContent = list.length===1 ? "" : list.slice(0,8).map(label).join("; ") + (list.length>8?` and ${list.length-8} more`:"") + "." + (hidden?` ${hidden} of these ${hidden===1?"isn't":"aren't"} in the list you're looking at now.`:"");
+  $("rm").classList.add("on");
+}
+function doRemove(block){
+  const t = now(), ids = new Set(rmList.map(c=>c.id));
+  undoList = C.filter(c=>ids.has(c.id));
+  C = C.filter(c=>!ids.has(c.id));
+  undoList.forEach(c=>GONE.push(block ? {id:c.id, deleted:true, block:true, updated:t, business:c.business||"", name:c.business?"":(c.name||""), email:c.email||""} : {id:c.id, deleted:true, updated:t}));
+  ids.forEach(id=>sel.delete(id));
+  save(); $("rm").classList.remove("on"); $("ed").classList.remove("on"); render();
+  toast(`${undoList.length===1?label(undoList[0]):undoList.length+" contacts"} removed`);
+}
+function toast(t){
+  $("toastT").textContent = t; $("toast").classList.add("on"); clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{ $("toast").classList.remove("on"); undoList = null; }, 10000);
+}
+$("undo").onclick = ()=>{
+  const t = now(), ids = new Set((undoList||[]).map(c=>c.id));
+  GONE = GONE.filter(g=>!ids.has(g.id));
+  (undoList||[]).forEach(c=>{ if(!C.some(x=>x.id===c.id)) C.push({...c, updated:t, restored:t}); });
+  undoList = null; $("toast").classList.remove("on"); save(); render();
+};
+$("rmPlain").onclick = ()=>doRemove(false);
+$("rmBlock").onclick = ()=>doRemove(true);
+$("rmNo").onclick = ()=>$("rm").classList.remove("on");
+$("rmSel").onclick = ()=>askRemove(C.filter(c=>sel.has(c.id)));
+$("blockedL").onclick = e=>{ const b=e.target.closest("[data-allow]"); if(!b) return;
+  if(!b.dataset.arm){ b.dataset.arm=1; b.textContent="Tap again to delete"; return; }
+  const id=b.dataset.allow; GONE = GONE.map(g=>g.id===id ? {id, deleted:true, updated:now()} : g); save(); render(); };
+$("dueGo").onclick = ()=>{ fType=""; $("q").value=""; $("fCons").value=""; $("fWork").value=""; $("fLast").value="365"; render(); };
 
 /* ---------- Email ---------- */
 const SIGN = () => sdSign(FN(), "hello@studioduchas.com");
@@ -250,13 +360,15 @@ If you have questions about your drawings, the planning conditions or the next s
 };
 let mailList = [];
 function startMail(list){
-  mailList = list.filter(c=>c.check!=="Do not contact");
+  mailList = list.filter(c=>c.check!=="Do not contact" && !GONE.some(g=>g.block && lc(g.email) && lc(g.email)===lc(c.email)));
   const skipped = list.length - mailList.length, noEmail = mailList.filter(c=>!c.email).length;
   $("mailWho").textContent = mailList.length===1 ? `To ${label(mailList[0])}${mailList[0].email?" <"+mailList[0].email+">":""}` : `To ${mailList.length} contacts, in BCC`;
   const allClients = mailList.every(isClient);
   $("tpl").value = allClients ? "client" : (mailList.every(c=>c.consent==="Agreed") ? "news" : "intro");
   const w = [];
   if(skipped) w.push(`${skipped} marked "Do not contact" left out.`);
+  const wait = mailList.filter(c=>c.email && /^Email first\? (Ask first|Hold)/m.test(c.notes||"")).length;
+  if(wait) w.push(`${wait} ${wait===1?"has a note":"have notes"} saying to ask first or check the company before emailing.`);
   if(noEmail) w.push(`${noEmail} have no email address and won't receive it.`);
   if(mailList.some(c=>!isClient(c) && c.check==="Not yet")) w.push(`Some haven't been checked against your do-not-accept list yet.`);
   $("mWarn").innerHTML = w.length ? `<div class="warnbox">${w.map(esc).join("<br>")}</div>` : "";
@@ -278,7 +390,7 @@ function link(){
 $("tpl").innerHTML = Object.entries(TPL).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("");
 $("tpl").onchange = fillTpl;
 $("mFirst").oninput = ()=>{ setFN($("mFirst").value); fillTpl(); }; $("mSubj").oninput = link; $("mBody").oninput = link;
-$("mGo").addEventListener("click", ()=>{ const d=today(); mailList.forEach(c=>{ c.last=d; if($("tpl").value==="permission" && c.consent==="Not asked") c.consent="Asked"; }); save(); setTimeout(()=>{ $("mail").classList.remove("on"); render(); }, 300); });
+$("mGo").addEventListener("click", ()=>{ const d=today(); mailList.forEach(c=>{ c.last=d; c.updated=now(); if($("tpl").value==="permission" && c.consent==="Not asked") c.consent="Asked"; }); save(); setTimeout(()=>{ $("mail").classList.remove("on"); render(); }, 300); });
 $("mCopy").onclick = async ()=>{ try{ await navigator.clipboard.writeText($("mBody").value); $("mCopy").textContent="Copied"; }catch(e){ $("mBody").select(); } setTimeout(()=>$("mCopy").textContent="Copy message",1500); };
 $("mClose").onclick = ()=>$("mail").classList.remove("on");
 
@@ -288,12 +400,13 @@ $("e_type").onchange = toggleType;
 $("newC").onclick = ()=>open(blank({type: fType || "Builder"}));
 $("saveC").onclick = commit;
 $("closeC").onclick = ()=>$("ed").classList.remove("on");
-$("mailOne").onclick = ()=>{ commit(); startMail([editing]); };
-$("delC").onclick = ()=>{ const b=$("delC"); if(!b.dataset.arm){ b.dataset.arm=1; b.textContent="Tap again to delete"; return; } C=C.filter(c=>c!==editing); sel.delete(editing.id); save(); $("ed").classList.remove("on"); render(); };
+$("mailOne").onclick = ()=>{ if(commit()) startMail([editing]); };
+$("delC").onclick = ()=>askRemove([editing]);
 document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click", e=>{ if(e.target===m) m.classList.remove("on"); }));
 $("chips").onclick = e=>{ const b=e.target.closest(".chip"); if(b){ fType=b.dataset.t; render(); } };
-$("q").oninput = render; $("fCons").onchange = render;
+$("q").oninput = render; $("fCons").onchange = render; $("fLast").onchange = render; $("fWork").onchange = render;
 $("list").addEventListener("click", e=>{
+  const x=e.target.closest("[data-rm]"); if(x){ askRemove(C.filter(c=>c.id===x.dataset.rm)); return; }
   const s=e.target.closest("[data-sel]"); if(s){ s.checked?sel.add(s.dataset.sel):sel.delete(s.dataset.sel); render(); return; }
   const c=e.target.closest(".cc"); if(c) open(C.find(x=>x.id===c.dataset.id));
 });
@@ -303,7 +416,7 @@ $("mailSel").onclick = ()=>startMail(C.filter(c=>sel.has(c.id)));
 
 /* ---------- Backup and import ---------- */
 $("exp").onclick = ()=>{
-  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify({exported:new Date().toISOString(), contacts:C},null,1)],{type:"application/json"}));
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify({exported:new Date().toISOString(), contacts:C.concat(GONE)},null,1)],{type:"application/json"}));
   a.download=`studio-duchas-contacts-${today()}.json`; a.click();
 };
 function parseCSV(t){
@@ -314,22 +427,41 @@ function parseCSV(t){
   if(f||r.length){ r.push(f); rows.push(r); }
   return rows.filter(x=>x.some(v=>v.trim()));
 }
-function note(t, warn){ $("list").insertAdjacentHTML("afterbegin", `<div class="empty-note" style="color:${warn?"#a4462f":"var(--slate)"};font-weight:700">${esc(t)}</div>`); }
+function note(t, warn){ const m=$("msg"); m.textContent=t; m.style.color=warn?"#a4462f":"var(--slate)"; m.hidden=false; }
 $("imp").onchange = async e=>{
   const f=e.target.files[0]; if(!f) return; const txt=(await f.text()).replace(/^\uFEFF/,"");
-  let added=0, updated=0;
-  const merge = n => { const k = (n.email||n.business||n.name||"").toLowerCase(); const ex = C.find(c=>c.id===n.id || (k && (c.email||c.business||c.name||"").toLowerCase()===k));
-    if(ex){ if(!n.updated || (n.updated||"")>(ex.updated||"")){ Object.assign(ex, n, {id:ex.id}); updated++; } } else { C.push(blank(n)); added++; } };
+  let added=0, updated=0, left=0;
+  /* A backup brings back whole contacts. Anyone who asked not to be contacted stays out. */
+  const restore = n => {
+    if(n.deleted){ if(n.block && !blockedBy(n) && !C.some(c=>c.id===n.id)){ GONE = GONE.filter(g=>g.id!==n.id); GONE.push(n); } return; }
+    if(blockedBy(n) || GONE.some(g=>g.block && g.id===n.id)){ left++; return; }
+    const ex = C.find(c=>c.id===n.id) || C.find(c=>same(c,n) && lc(c.name)===lc(n.name));
+    if(ex){ if((n.updated||"")>(ex.updated||"")){ Object.assign(ex, n, {id:ex.id}); updated++; } }
+    else { GONE = GONE.filter(g=>g.id!==n.id); C.push({...blank(n), updated:now(), restored:now()}); added++; } };
+  /* A CSV fills in or refreshes details, but never undoes a permission, a check or your own notes. */
+  const mergeRow = n => {
+    if(blockedBy(n)){ left++; return; }
+    const ex = C.find(c=>lc(n.email) && lc(c.email)===lc(n.email)) || C.find(c=>biz(n.business) && biz(c.business)===biz(n.business)) || C.find(c=>!n.business && !n.email && lc(n.name) && lc(c.name)===lc(n.name));
+    if(!ex){ C.push(blank({...n, updated:now()})); added++; return; }
+    const before = JSON.stringify(ex);
+    for(const k in n){
+      if(k==="consent"){ if((ex.consent||"Not asked")==="Not asked") ex.consent=n.consent; }
+      else if(k==="check"){ if((ex.check||"Not yet")==="Not yet") ex.check=n.check; }
+      else if(k==="notes"){ const old=(ex.notes||"").trim(); if(!old.includes(n.notes)) ex.notes = !old || /^Found via [^\n]*$/.test(old) ? n.notes : old+"\n"+n.notes; }
+      else if(k==="type" && isClient(ex)) continue;
+      else ex[k]=n[k];
+    }
+    if(JSON.stringify(ex)!==before){ ex.updated=now(); updated++; } };
   try{
-    if(/\.json$/i.test(f.name)){ const d=JSON.parse(txt); (d.contacts||[]).forEach(merge); }
+    if(/\.json$/i.test(f.name)){ const d=JSON.parse(txt); (d.contacts||[]).forEach(restore); }
     else { const rows=parseCSV(txt), h=rows.shift().map(x=>x.trim().toLowerCase());
       const col = (...names)=>h.findIndex(x=>names.includes(x));
-      const ix = {business:col("business"),name:col("name","contact","person"),type:col("type"),town:col("town","area"),phone:col("phone"),email:col("email"),web:col("website","web"),blurb:col("why they're a fit","what they do","blurb"),notes:col("notes"),consent:col("permission","consent"),check:col("checked against 'do not accept' list?","check")};
+      const ix = {business:col("business"),name:col("name","contact","person"),type:col("type"),town:col("town","area"),phone:col("phone"),email:col("email"),web:col("website","web"),blurb:col("why they're a fit","what they do","blurb"),notes:col("notes"),consent:col("permission","consent"),check:col("checked against 'do not accept' list?","check"),bizType:col("business type"),coNo:col("company number"),vat:col("vat number"),area:col("area covered"),terms:col("payment terms"),member:col("memberships")};
       rows.forEach(r=>{ const n={}; for(const k in ix) if(ix[k]>=0 && r[ix[k]]) n[k]=r[ix[k]].trim();
         if(n.type && !TYPES.includes(n.type)) n.type = ({Engineer:"Structural engineer",Showroom:"Kitchen or bathroom showroom","Estate agent":"Estate agent",Developer:"Developer"})[n.type] || "Other trade";
         if(n.check && !["Not yet","Clear","Do not contact"].includes(n.check)) n.check="Not yet";
-        if(n.business||n.name) merge(n); }); }
-    save(); render(); note(`Imported: ${added} new, ${updated} updated.`);
+        if(n.business||n.name) mergeRow(n); }); }
+    save(); render(); note(`Imported: ${added} new, ${updated} updated.${left?` ${left} left out because they asked not to be contacted.`:""}`);
   }catch(err){ render(); note("That file couldn't be read. Use a contacts backup (.json) or a CSV with a header row.", true); }
   e.target.value="";
 };
@@ -341,6 +473,12 @@ $("imp").onchange = async e=>{
     const ex = C.find(c=>p.email && c.email && c.email.toLowerCase()===p.email.toLowerCase()); open(ex || blank({type:"Client", ...p})); } }
 })();
 render();
+
+/* Keep this page in step with changes made on another device */
+function refresh(){ const id = editing && editing.id; load(); if(id) editing = C.find(c=>c.id===id) || editing; const live = new Set(C.map(c=>c.id)); [...sel].forEach(x=>{ if(!live.has(x)) sel.delete(x); }); render(); }
+window.addEventListener("sd-contacts", refresh);
+window.addEventListener("storage", e=>{ if(e.key==="sdc-contacts") refresh(); });
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden && window.sdCloud && sdCloud.refreshContacts) sdCloud.refreshContacts(); });
 </script>
 </body>
 </html>

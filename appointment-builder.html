@@ -308,10 +308,10 @@ const RECS_CSS = `.recp{max-height:260px;overflow:auto;border:1px solid var(--li
 .recp label input{margin-top:3px}
 .recs td:first-child{width:34%}
 .recs .tp{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--turf);font-weight:700}`;
-function recAgreed(){ return getJSON("sdc-contacts",[]).filter(c=>c.type!=="Client" && c.consent==="Agreed" && c.check!=="Do not contact"); }
+function recAgreed(){ return getJSON("sdc-contacts",[]).filter(c=>!c.deleted && c.type!=="Client" && c.consent==="Agreed" && (!c.rec || c.rec==="Yes") && c.check!=="Do not contact"); }
 function recPicker(el, onchange){
-  const A = recAgreed(), all = getJSON("sdc-contacts",[]).filter(c=>c.type!=="Client");
-  if(!A.length){ el.innerHTML = `<p class="sub">${all.length?"None of your contacts have agreed to be recommended yet.":"No contacts yet."} Mark them as <b>Agreed</b> in <a href="contacts-book.html">Contacts</a>.</p>`; return; }
+  const A = recAgreed(), all = getJSON("sdc-contacts",[]).filter(c=>!c.deleted && c.type!=="Client");
+  if(!A.length){ el.innerHTML = `<p class="sub">${all.length?"None of your contacts are ready to recommend yet.":"No contacts yet."} Set <b>Would recommend: Yes</b> and <b>Permission: Agreed</b> in <a href="contacts-book.html">Contacts</a>.</p>`; return; }
   const types = [...new Set(A.map(c=>c.type))].sort();
   el.innerHTML = `<div class="recp">${types.map(t=>`<div class="g">${t}</div>`+A.filter(c=>c.type===t).map(c=>`<label><input type="checkbox" data-rec="${c.id}" ${RECS_SEL.includes(c.id)?"checked":""}><span>${esc(c.business||c.name)}${c.town?` <span class="sub">· ${esc(c.town)}</span>`:""}</span></label>`).join("")).join("")}</div>`;
   el.onchange = e=>{ const id=e.target.dataset.rec; if(!id) return; e.stopPropagation(); RECS_SEL = e.target.checked ? [...new Set([...RECS_SEL,id])] : RECS_SEL.filter(x=>x!==id); onchange(); };

@@ -8,12 +8,12 @@
   const REF = SB_URL.replace(/^https:\/\//,"").split(".")[0];
   const TOKEN = "sb-" + REF + "-auth-token";
   const SYNC = /^(sda-all|sda-current|sdc-contacts|sdh-current|sdi-all|sdi-current|sdi-me|sdi-n-\d{4}|sdcn-n-\d{4}|sdn-all|sdn-current|sdp-current|sdp-jobs|sdq-all|sdq-current|sdq-n-\d{4}|sdq-summary|sdr-reviews|sdt-projects)$/;
-  const META = "sd-sync-meta";
+  const META = "sd-sync-meta", CONTACTS = "sdc-contacts";
   const getMeta = () => { try { return JSON.parse(ls.getItem(META)) || {}; } catch(e) { return {}; } };
   const origSet = Storage.prototype.setItem;
   const setMeta = m => origSet.call(ls, META, JSON.stringify(m));
   let applying = false, queue = new Set(), timer = null, client = null, status = "", readyResolve;
-  const cloud = window.sdCloud = { ready: new Promise(r => readyResolve = r), client: null, signOut, pill };
+  const cloud = window.sdCloud = { ready: new Promise(r => readyResolve = r), client: null, signOut, pill, refreshContacts };
 
   /* ---------- record every change to a synced key ---------- */
   Storage.prototype.setItem = function(k, v){
@@ -85,7 +85,12 @@ html:has(#emailBox.on) #sdPill,html:has(#fu.on) #sdPill,html:has(#ed.on) #sdPill
     if (/-n-\d{4}$/.test(key)) return Math.max(+local || 0, +remote || 0);
     if (Array.isArray(local) && Array.isArray(remote) && local.concat(remote).every(x => x && x.id)) {
       const out = new Map(); remote.forEach(x => out.set(x.id, x));
-      local.forEach(x => { const r = out.get(x.id); if (!r || stamp(x) >= stamp(r)) out.set(x.id, x); });
+      local.forEach(x => { const r = out.get(x.id);
+        if (r && !!x.deleted !== !!r.deleted) {        // removed on one device: stays removed unless it was restored later
+          const dead = x.deleted ? x : r, live = x.deleted ? r : x;
+          out.set(x.id, (live.restored || "") > stamp(dead) ? live : dead); return;
+        }
+        if (!r || stamp(x) >= stamp(r)) out.set(x.id, x); });
       return [...out.values()];
     }
     if (key === "sdi-all" || key === "sdp-jobs" || key === "sdq-all" || key === "sda-all" || key === "sdn-all") {
@@ -120,14 +125,30 @@ html:has(#emailBox.on) #sdPill,html:has(#fu.on) #sdPill,html:has(#ed.on) #sdPill
     setMeta(meta);
     return changed;
   }
+  /* Contacts are merged with the cloud copy before every save, so a page left open
+     on another device can't put back someone who has been removed. */
+  async function mergeContacts(){
+    const { data, error } = await client.from("studio_data").select("data").eq("key", CONTACTS).maybeSingle();
+    if (error) throw error;
+    const raw = ls.getItem(CONTACTS), val = JSON.stringify(merge(CONTACTS, parse(raw), data ? data.data : null));
+    if (val !== raw && val !== "null") {
+      origSet.call(ls, CONTACTS, val);
+      const m = getMeta(); m[CONTACTS] = new Date().toISOString(); setMeta(m);
+      window.dispatchEvent(new Event("sd-contacts"));
+    }
+  }
+  async function refreshContacts(){ if (client && navigator.onLine) try { await mergeContacts(); } catch(e) {} }
   async function push(){
     if (!client || !queue.size) return;
     if (!navigator.onLine) { pill("Offline · saved on this device"); return; }
-    const meta = getMeta(), keys = [...queue]; queue.clear();
-    const rows = keys.map(k => ({ key: k, data: parse(ls.getItem(k)), updated_at: meta[k] || new Date().toISOString() }));
+    const keys = [...queue]; queue.clear();
+    const retry = () => { keys.forEach(k => queue.add(k)); pill("Not saved to cloud yet · will retry", true); clearTimeout(timer); timer = setTimeout(push, 15000); };
     pill("Saving…");
+    if (keys.includes(CONTACTS)) { try { await mergeContacts(); } catch(e) { retry(); return; } }
+    const meta = getMeta();
+    const rows = keys.map(k => ({ key: k, data: parse(ls.getItem(k)), updated_at: meta[k] || new Date().toISOString() }));
     const { error } = await client.from("studio_data").upsert(rows, { onConflict: "key" });
-    if (error) { keys.forEach(k => queue.add(k)); pill("Not saved to cloud yet · will retry", true); clearTimeout(timer); timer = setTimeout(push, 15000); }
+    if (error) retry();
     else pill("Saved to cloud");
   }
 
@@ -139,6 +160,7 @@ html:has(#emailBox.on) #sdPill,html:has(#fu.on) #sdPill,html:has(#ed.on) #sdPill
       if (!queue.size && status !== "Saved to cloud") pill("Saved to cloud");
       if (changed && !sessionStorage.getItem("sd-reloaded")) { sessionStorage.setItem("sd-reloaded", "1"); location.reload(); return; }
       sessionStorage.removeItem("sd-reloaded");
+      if (changed) window.dispatchEvent(new Event("sd-contacts"));
       cloud.client = client; readyResolve(client);
     } catch(e) {
       pill(navigator.onLine ? "Cloud sync failed · saved on this device" : "Offline · saved on this device", true);
