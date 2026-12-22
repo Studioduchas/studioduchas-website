@@ -964,7 +964,7 @@ if os.environ.get("QUOTE_BUILDER", "1") == "1":
     apt = open(os.path.join(HERE, "appointment.html"), encoding="utf-8").read().replace("/*STYLE*/", _style).replace("/*RECS*/", _recs).replace("/*RECSCSS*/", _recs_css).replace("/*JOBPICK*/", _jp)
     open(os.path.join(OUT, "appointment-builder.html"), "w", encoding="utf-8").write(apt)
     print("built appointment-builder.html")
-    trk = open(os.path.join(HERE, "tracker.html"), encoding="utf-8").read().replace("/*STYLE*/", _style)
+    trk = open(os.path.join(HERE, "tracker.html"), encoding="utf-8").read().replace("/*STYLE*/", _style).replace("/*HOURS*/", open(os.path.join(HERE, "hours.js"), encoding="utf-8").read())
     open(os.path.join(OUT, "projects-tracker.html"), "w", encoding="utf-8").write(trk)
     print("built projects-tracker.html")
     sv = open(os.path.join(HERE, "sitevisit.html"), encoding="utf-8").read().replace("/*STYLE*/", _style).replace("/*STAGE*/", _stage).replace("/*FILES*/", _files)

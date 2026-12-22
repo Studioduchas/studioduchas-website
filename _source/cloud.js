@@ -7,8 +7,8 @@
   let ls; try { ls = window.localStorage; ls.getItem("x"); } catch(e) { return; }
   const REF = SB_URL.replace(/^https:\/\//,"").split(".")[0];
   const TOKEN = "sb-" + REF + "-auth-token";
-  const SYNC = /^(sda-all|sda-current|sdc-contacts|sdh-current|sdi-all|sdi-current|sdi-me|sdi-n-\d{4}|sdcn-n-\d{4}|sdn-all|sdn-current|sdp-current|sdp-jobs|sdq-all|sdq-current|sdq-n-\d{4}|sdq-summary|sdr-reviews|sdt-projects)$/;
-  const META = "sd-sync-meta", CONTACTS = "sdc-contacts", CLEARED = "sd-cleared", SEEN = "sd-cleared-seen";
+  const SYNC = /^(sda-all|sda-current|sdc-contacts|sdh-current|sdi-all|sdi-current|sdi-me|sdi-n-\d{4}|sdcn-n-\d{4}|sdn-all|sdn-current|sdp-current|sdp-jobs|sdq-all|sdq-current|sdq-n-\d{4}|sdq-summary|sdr-reviews|sdt-hours|sdt-projects|sdt-rate)$/;
+  const META = "sd-sync-meta", CONTACTS = "sdc-contacts", LISTS = {"sdc-contacts": "sd-contacts", "sdt-hours": "sd-hours"}, CLEARED = "sd-cleared", SEEN = "sd-cleared-seen";
   const getMeta = () => { try { return JSON.parse(ls.getItem(META)) || {}; } catch(e) { return {}; } };
   const origSet = Storage.prototype.setItem;
   const setMeta = m => origSet.call(ls, META, JSON.stringify(m));
@@ -40,7 +40,7 @@
 #sdPill{position:fixed;left:10px;bottom:10px;z-index:50;font:12.5px Karla,sans-serif;background:#fff;border:1px solid #d9d3c7;border-radius:99px;padding:5px 11px;color:#4a4740;box-shadow:0 1px 4px rgba(0,0,0,.08);display:flex;gap:8px;align-items:center}
 #sdPill button{font:inherit;border:0;background:none;color:#4F6B6E;text-decoration:underline;cursor:pointer;padding:0}
 #sdPill.bad{border-color:#e6b8ae;color:#a4462f}
-html:has(#emailBox.on) #sdPill,html:has(#fu.on) #sdPill,html:has(#ed.on) #sdPill{display:none}
+html:has(#emailBox.on) #sdPill,html:has(#fu.on) #sdPill,html:has(#ed.on) #sdPill,html:has(#hr.on) #sdPill{display:none}
 @media print{#sdPill,#sdGate{display:none!important}}`;
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
   if (!hasSession()) document.documentElement.classList.add("sd-locked");
@@ -153,19 +153,19 @@ html:has(#emailBox.on) #sdPill,html:has(#fu.on) #sdPill,html:has(#ed.on) #sdPill
     setMeta(meta);
     return changed;
   }
-  /* Contacts are merged with the cloud copy before every save, so a page left open
-     on another device can't put back someone who has been removed. */
-  async function mergeContacts(){
-    const { data, error } = await client.from("studio_data").select("data").eq("key", CONTACTS).maybeSingle();
+  /* Contacts and logged hours are merged with the cloud copy before every save, so a page left
+     open on another device can't put back something removed, or lose something added. */
+  async function mergeList(key){
+    const { data, error } = await client.from("studio_data").select("data").eq("key", key).maybeSingle();
     if (error) throw error;
-    const raw = ls.getItem(CONTACTS), val = JSON.stringify(merge(CONTACTS, parse(raw), data ? data.data : null));
+    const raw = ls.getItem(key), val = JSON.stringify(merge(key, parse(raw), data ? data.data : null));
     if (val !== raw && val !== "null") {
-      origSet.call(ls, CONTACTS, val);
-      const m = getMeta(); m[CONTACTS] = new Date().toISOString(); setMeta(m);
-      window.dispatchEvent(new Event("sd-contacts"));
+      origSet.call(ls, key, val);
+      const m = getMeta(); m[key] = new Date().toISOString(); setMeta(m);
+      window.dispatchEvent(new Event(LISTS[key]));
     }
   }
-  async function refreshContacts(){ if (client && navigator.onLine) try { await mergeContacts(); } catch(e) {} }
+  async function refreshContacts(){ if (client && navigator.onLine) try { await mergeList(CONTACTS); } catch(e) {} }
   async function push(){
     if (!client || !queue.size) return;
     if (!navigator.onLine) { pill("Offline · saved on this device"); return; }
@@ -176,7 +176,7 @@ html:has(#emailBox.on) #sdPill,html:has(#fu.on) #sdPill,html:has(#ed.on) #sdPill
     if (!keys.length) return;
     const retry = () => { keys.forEach(k => queue.add(k)); pill("Not saved to cloud yet · will retry", true); clearTimeout(timer); timer = setTimeout(push, 15000); };
     pill("Saving…");
-    if (keys.includes(CONTACTS)) { try { await mergeContacts(); } catch(e) { retry(); return; } }
+    try { for (const k of keys) if (LISTS[k]) await mergeList(k); } catch(e) { retry(); return; }
     const meta = getMeta();
     const rows = keys.map(k => ({ key: k, data: parse(ls.getItem(k)), updated_at: meta[k] || new Date().toISOString() }));
     const { error } = await client.from("studio_data").upsert(rows, { onConflict: "key" });
