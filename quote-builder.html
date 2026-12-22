@@ -335,7 +335,7 @@ function render(){
   <table>${st.offFull?`<tr><td>Paid in full upfront by bank transfer (5% off)</td><td class="a">${gbp(total*0.95)}</td></tr>`:""}
   ${st.offCash?`<tr><td>Paid in full upfront in cash (${st.offFull?"a further 5%, ":""}${st.offFull?"10% off in total":"5% off"})</td><td class="a">${gbp(total*(st.offFull?0.90:0.95))}</td></tr>`:""}</table>
   <p class="small" style="margin-top:6px">Every payment, cash included, gets a written receipt.</p></div>`:""}
-  <p class="small">${st.trade?`${up?"The deposit is due before work starts. Other invoices":"Invoices"} are payable within 30 days by bank transfer, made out to your company with your purchase order number.${up?" Final drawings and images are released once paid.":""}`:"Invoices are payable within 14 days by bank transfer. Final drawings are released once paid."}</p>
+  <p class="small">${st.trade?`${up?"The deposit is due before work starts. Other invoices":"Invoices"} are payable within 30 days by bank transfer, made out to your company with your purchase order number if you use one.${up?" Final drawings and images are released once paid.":""}`:"Invoices are payable within 14 days by bank transfer. Final drawings are released once paid."}</p>
   <h2>Not included</h2>
   <ul class="ni">${(st.trade ? ["Council planning fees, paid directly to the council", ...DATA.notIncluded.slice(1)] : DATA.notIncluded).map(x=>`<li>${x}</li>`).join("")}</ul>
   <h2>Next steps</h2>

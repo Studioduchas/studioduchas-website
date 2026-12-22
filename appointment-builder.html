@@ -349,7 +349,7 @@ const BIZ_TERMS = [
    `<b>Your health and safety duties.</b> As a business client, you keep your own duties under the Construction (Design and Management) Regulations (Northern Ireland) 2016. These include appointing a principal designer and principal contractor in writing where more than one contractor will work on the project, and giving everyone the information you hold about the site. We act as a designer only, and not as principal designer unless agreed separately in writing.`];
 function terms(me, biz){
   const who = me.me_name ? esc(me.me_name) : '<span class="tbc">[your full name]</span>';
-  const cap = me.me_cap ? esc(me.me_cap) : '<span class="tbc">[liability cap]</span>';
+  const capV = me.me_cap ?? $("me_cap").value, cap = capV ? esc(capV) : '<span class="tbc">[liability cap]</span>';
   return [
   ["About us",[
    `<b>Who we are.</b> Studio Dúchas is the trading name of ${who}, architectural designer. Studio Dúchas is an architectural design studio and is not an architect's practice. In these terms "we", "us" and "our" mean Studio Dúchas, and "you" means the client named in this letter.`,
