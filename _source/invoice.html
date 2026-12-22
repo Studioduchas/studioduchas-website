@@ -152,7 +152,8 @@ const isCn = () => type==="cn";
 const amt = l => parseFloat(String(l.amt).replace(/[£,]/g,""))||0;
 
 function loadMe(){ const me=getJSON("sdi-me",{}); ME.forEach(k=>{ if(me[k]!==undefined) $(k).value=me[k]; }); $("me_cash").checked = me.me_cash!==false; if(!me.me_name) $("meBox").open=true; }
-function saveMe(){ const me=getJSON("sdi-me",{}); ME.forEach(k=>me[k]=$(k).value); me.me_cash=$("me_cash").checked; LS.setItem("sdi-me", JSON.stringify(me)); }
+/* Save only the box being typed in: a device that hasn't loaded your details yet must never blank them */
+function saveMe(e){ const el = e && e.target; if (!el || !/^me_/.test(el.id||"")) return; const me=getJSON("sdi-me",{}); me[el.id] = el.type==="checkbox" ? el.checked : el.value; LS.setItem("sdi-me", JSON.stringify(me)); }
 
 let stgSel = [];
 function stageItems(){
@@ -212,7 +213,6 @@ function drawLines(){
 }
 
 function render(){
-  saveMe();
   const s = state(), me = getJSON("sdi-me",{});
   document.querySelectorAll("#types button").forEach(b=>b.classList.toggle("on", b.dataset.ty===type));
   $("fullOpts").style.display = type==="full" ? "block" : "none";
@@ -350,6 +350,7 @@ $("f").addEventListener("change", e=>{
       if (e.target.id==="cnOf" || !lines[0] || !lines[0].amt) lines=[{desc:`${$("cnWhy").value}: credit against invoice ${inv.num}`, amt:Math.abs(+inv.total||0).toFixed(2)}]; else lines[0].desc=`${$("cnWhy").value}: credit against invoice ${inv.num}`; drawLines(); render(); } }
 });
 $("f").addEventListener("input", e=>{
+  saveMe(e);
   if (e.target.dataset.sk) { const k=e.target.dataset.sk; stgSel = e.target.checked ? [...new Set([...stgSel,k])] : stgSel.filter(x=>x!==k); linesFromQuote(); render(); return; }
   if (e.target.id==="biz") { drawBiz(); if (e.target.checked && +$("days").value===14) $("days").value=30; if (!e.target.checked && +$("days").value===30) $("days").value=14; }
   const i=e.target.dataset.li; if(i!==undefined) lines[i][e.target.dataset.k]=e.target.value;
