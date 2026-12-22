@@ -213,6 +213,14 @@ const VISUAL_JOBS = ["ext1","ext2","newhome","rm"];
 const ALL = {}; DATA.groups.forEach(g=>g.items.forEach(s=>ALL[s.id]=s));
 const price = o => tier==="f" ? o.f : o.s;
 
+// Lighting and M&E ticked together become the joint price; with a layout plan too, the full interior set
+function bundleInterior(){
+  const b = id => document.querySelector(`[data-s="${id}"]`), swap = (from, to) => { if (from.every(id=>b(id).checked)) { from.forEach(id=>b(id).checked=false); b(to).checked = true; } };
+  swap(["lighting","mep"], "lightmep"); swap(["layout","lightmep"], "interior");
+  if (b("interior").checked) ["layout","lighting","mep","lightmep"].forEach(id=>b(id).checked=false);
+  if (b("lightmep").checked) ["lighting","mep"].forEach(id=>b(id).checked=false);
+}
+
 function adhocRow(a, i){
   return `<div class="adhoc"><input type="text" placeholder="${a.kind==='d'?'Discount, e.g. Returning client':'Charge, e.g. Extra site visit'}" value="${esc(a.desc)}" data-ad="${i}" data-k="desc">
   <input type="text" placeholder="${a.kind==='d'?'£ or %':'£'}" value="${esc(a.amt)}" data-ad="${i}" data-k="amt">
@@ -383,6 +391,7 @@ ${sdSign(FN(), "hello@studioduchas.com")}`;
 // events
 $("f").addEventListener("input", e=>{
   if (issued && !e.target.closest(".keep")) return;
+  if (e.target.dataset.s) bundleInterior();
   if (e.target.id==="osMap") osTouched = true;
   if (e.target.id==="acct" && !e.target.checked) $("upfront").value = 50;
   if ((e.target.dataset.s || e.target.dataset.q) && !osTouched) $("osMap").checked = [...document.querySelectorAll("[data-s]:checked")].some(c=>ALL[c.dataset.s].stages || ALL[c.dataset.s].os) || [...document.querySelectorAll("[data-q]")].some(c=>+c.value>0 && ALL[c.dataset.q].os);
@@ -465,7 +474,7 @@ $("issueBtn").onclick = ()=>{
 };
 
 /* ---------- link to a project card in the tracker (and its website enquiry) ---------- */
-const INTEREST = {"Planning drawings: new home":"newhome","Planning drawings: extension or alteration":"ext1","Certificate of Lawfulness":"clopud","Paperwork for work already built":"built","Site check":"sitecheck","Concept design":"concept","Architectural visuals":"vconcept","Design consultation":"consult","Measured or site survey":"msurvey","Remote drawings (no site visit)":"remote","Spatial layouts":"layout"};
+const INTEREST = {"Planning drawings: new home":"newhome","Planning drawings: extension or alteration":"ext1","Certificate of Lawfulness":"clopud","Paperwork for work already built":"built","Site check":"sitecheck","Concept design":"concept","Architectural visuals":"vconcept","Design consultation":"consult","Measured or site survey":"msurvey","Remote drawings (no site visit)":"remote","Spatial layouts":"layout","Layout plan":"layout","Lighting plan":"lighting","M&E plan":"mep","Full interior set":"interior"};
 function linkBack(st, total){
   const box = $("linkInfo");
   if (!st.pid) { box.innerHTML = ""; return; }
@@ -495,6 +504,7 @@ function startFromProject(){
   pid = f.pid; fromMsg = f.message || "";
   $("client").value = f.client||""; $("email").value = f.email||""; $("project").value = f.project && !/,/.test(f.project) && !INTEREST[f.project] ? f.project : ""; $("site").value = f.site||"";
   (f.interests||[]).forEach(n => { const id = INTEREST[n]; const c = id && document.querySelector(`[data-s="${id}"]`); if (c) c.checked = true; const q = id && document.querySelector(`[data-q="${id}"]`); if (q && !+q.value) q.value = 1; });
+  bundleInterior();
   if ((f.interests||[]).some(n=>/^Trade:/.test(n))) { $("trade").checked = true; $("co").value = (fromMsg.match(/^Company: *(.+)$/m)||[])[1] || ""; }
   return true;
 }

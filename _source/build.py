@@ -18,8 +18,12 @@ OS_MAP = 60
 SURVEY = (125, 200)
 # Remote drawings only, from the client's measurements and photos, no site visit (Brian, 20 Dec 2026)
 REMOTE = (195, 295)
-# Spatial layout options for the inside of an existing home, no planning (Brian, 20 Dec 2026)
-LAYOUT = (150, 250)
+# Interior plans, for a home up to about 150 m² (Brian, 22 Dec 2026). Lighting and M&E plans show positions only, no engineering.
+LAYOUT = (150, 250)  # was "Spatial layouts"; options, then the chosen one drawn up with dimensions
+LIGHTING = (95, 145)
+MEP = (145, 215)
+LIGHT_MEP = (195, 295)
+INTERIOR = (295, 445)  # layout, lighting and M&E together
 TOPO_FEE = 95
 # Site check before buying or applying; comes off the fee for outline planning (Brian, 22 Dec 2026)
 SITE_CHECK = (150, 250)
@@ -107,7 +111,7 @@ LD_BIZ = {"@context": "https://schema.org", "@type": "ProfessionalService", "@id
   "areaServed": [{"@type": "City", "name": a} for a in AREAS_NW] + [{"@type": "AdministrativeArea", "name": "County Donegal"}] + [{"@type": "Place", "name": a} for a in AREAS_DL],
   "sameAs": [INSTAGRAM, "https://www.facebook.com/studioduchas"],
   "knowsAbout": ["Planning drawings", "Concept design", "Architectural visualisation", "House extensions", "One-off houses", "Certificate of Lawfulness", "Measured building surveys"],
-  "makesOffer": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": n}} for n in ("Concept design", "Planning drawings", "Architectural visuals", "Measured surveys")]}
+  "makesOffer": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": n}} for n in ("Concept design", "Planning drawings", "Architectural visuals", "Measured surveys", "Layout, lighting and M&E plans")]}
 FAQS = [
  ("What else might I need to pay for?", "Your written quote lists everything we charge, so there are no surprises. Depending on the project, there may be other costs paid directly to others, such as council fees, consultants or specialist reports. We'll tell you early on what your project is likely to need, so you can budget for it."),
  ("Do I need planning permission for my extension?", "Not always. In Northern Ireland many smaller extensions are permitted development. A Certificate of Lawfulness from the council confirms that in writing, which is useful when you sell. We'll tell you at the first call which route your project needs."),
@@ -115,9 +119,10 @@ FAQS = [
  ("How long does planning take in Donegal?", "Donegal County Council normally decides within 8 weeks of a valid application, unless it asks for further information. There is then a four-week appeal period before the final grant. You'll need a newspaper notice and a site notice before you apply, which we'll prepare with you."),
  ("Do you work in Donegal as well as Northern Ireland?", "Yes. We work across Derry, the North West and Donegal. The two planning systems are different, and we'll explain what yours needs."),
  ("Can you do drawings without visiting the site?", "Yes, for a single-storey extension or dormer. You send your measurements, photos and a rough sketch, and we draw the plans and elevations ready for you to submit. If anything is unclear we'll ask before drawing. If the house is complex, or you'd rather not measure it yourself, a site visit is the safer route."),
+ ("Is an M&amp;E plan the same as an electrical or heating design?", "No. Our lighting and M&amp;E plans show where things go: lights, switches, sockets, radiators, extractor fans and so on. Your electrician or heating engineer uses the plan to price the job, then designs the circuits, sizes the heating, and installs and certifies their own work."),
  ("Do you do Building Regulations drawings?", "They're considered case by case. Tell us about your project and we can discuss whether Building Regulations drawings can be included, and we'll quote for them separately."),
 ]
-LD_FAQ = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQS]}
+LD_FAQ = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q.replace("&amp;", "&"), "acceptedAnswer": {"@type": "Answer", "text": a.replace("&amp;", "&")}} for q, a in FAQS]}
 def ld(obj):
     return '<script type="application/ld+json">' + _json.dumps(obj, ensure_ascii=False).replace("</", "<\\/") + '</script>'
 WHERE = f'''<section><div class="wrap grid-2" style="align-items:start">
@@ -130,7 +135,7 @@ NAV = [("index.html", "Home"), ("about.html", "About Us"), ("services.html", "Se
 # Pages that open from the Services item in the menu, so the main menu stays short (Brian, 22 Dec 2026)
 SUBNAV = {"services.html": [("", [("services.html", "All services")]),
   ("Your project", [("house-extensions.html", "Extensions"), ("new-homes.html", "New homes")]),
-  ("What we do", [("services.html#concept", "Concept design"), ("services.html#planning", "Planning drawings"), ("services.html#visuals", "Visuals"), ("services.html#surveys", "Surveys")])]}
+  ("What we do", [("services.html#concept", "Concept design"), ("services.html#planning", "Planning drawings"), ("services.html#visuals", "Visuals"), ("services.html#surveys", "Surveys"), ("services.html#interior", "Interior plans")])]}
 SERVICE_PAGES = ("services.html", "house-extensions.html", "new-homes.html", "pricing.html", "fee-guide.html")
 LEGAL_PAGES = ("legal.html", "terms.html", "privacy.html", "accessibility.html")
 
@@ -296,7 +301,7 @@ home = f'''
     <div class="card">{plate("planning")}<span class="num">02</span><h3>Planning Drawings</h3><p class="muted">Clear, accurate drawings for your council in Northern Ireland or Donegal, with the application prepared and submitted for you.</p><a class="link" href="services.html#planning">Learn more</a></div>
     <div class="card">{plate("visuals")}<span class="num">03</span><h3>Architectural Visuals</h3><p class="muted">See your project before it's built, with concept and photoreal images for decisions, approval or marketing.</p><a class="link" href="services.html#visuals">Learn more</a></div>
   </div>
-  <p style="margin-top:36px">We also do <a href="services.html#surveys">measured and site surveys</a>.</p><p style="margin-top:16px"><a class="link" href="services.html">See all services</a></p>
+  <p style="margin-top:36px">We also do <a href="services.html#surveys">measured and site surveys</a>, and <a href="services.html#interior">layout, lighting and M&amp;E plans</a>.</p><p style="margin-top:16px"><a class="link" href="services.html">See all services</a></p>
 </div></section>
 
 <section><div class="wrap grid-2" style="align-items:start">
@@ -338,16 +343,17 @@ services = f'''
   <div class="tcards">
     {project("An extension or conversion", "More space at the back, above or in the loft or garage.", [("surveys", "Survey"), ("concept", "Concept design"), ("planning", "Planning drawings")], "house-extensions.html", "See extensions")}
     {project("A new home", "A one-off or replacement house, from checking the site to full planning.", [("concept", "Concept design"), ("planning", "Planning drawings"), ("visuals", "Visuals")], "new-homes.html", "See new homes")}
-    {project("A better layout inside", "Rearranging the rooms you already have, with no extension.", [("surveys", "Survey"), ("concept", "Concept design")], "pricing.html#concept", "See layout prices")}
+    {project("A better layout inside", "Rearranging the rooms you already have, with no extension.", [("surveys", "Survey"), ("interior", "Interior plans")], "pricing.html#interior", "See interior plan prices")}
     {project("Paperwork for past work", "Drawings and an application for work already built, often before a sale. Northern Ireland only.", [("surveys", "Survey"), ("planning", "Planning drawings")], "pricing.html#extensions", "See prices")}
   </div>
 </div></section>
 <section><div class="wrap">
-  <div class="stack" style="max-width:640px;margin-bottom:24px"><span class="eyebrow">What we do</span><h2>The four services behind every project</h2><p class="lead">Most projects use two or three of these together. You can also ask for just one.</p></div>
-{service("concept","01","Concept Design","Turn an idea into a clear direction. We study your site and how you want to use the space, then develop layout options through hand sketches.",["Site visit and brief","Hand-sketched layout options","A preferred layout, ready to develop","A short design summary","Spatial layouts: furniture-scaled options for rearranging the inside of your home"],"Extensions, renovations, new homes, and anyone not sure what's possible yet.")}
+  <div class="stack" style="max-width:640px;margin-bottom:24px"><span class="eyebrow">What we do</span><h2>The five services behind every project</h2><p class="lead">Most projects use two or three of these together. You can also ask for just one.</p></div>
+{service("concept","01","Concept Design","Turn an idea into a clear direction. We study your site and how you want to use the space, then develop layout options through hand sketches.",["Site visit and brief","Hand-sketched layout options","A preferred layout, ready to develop","A short design summary"],"Extensions, renovations, new homes, and anyone not sure what's possible yet.")}
 {service("planning","02","Planning Drawings","Everything your council needs to make a decision. We draw clear, accurate plans, elevations and sections, then prepare and submit the application for you.",["Measured survey of the existing building","Existing and proposed plans, elevations and sections","Site and location plans","A design statement where needed","A lower-cost remote option, drawn from your own measurements and photos","Drawings for work already built without paperwork, often needed before a sale","A site check before you buy a plot or apply"],"Extensions, dormers, loft and garage conversions, and new and replacement homes, in Northern Ireland and Donegal. Certificates of Lawfulness in Northern Ireland. Building Regulations drawings can be discussed case by case.",flip=True,more='<a class="link" href="house-extensions.html">Extensions</a><a class="link" href="new-homes.html">New homes</a>')}
 {service("visuals","03","Architectural Visuals","See your project before it's built. Concept visuals and photoreal images that help you make decisions, win approval or market a property.",["Single images or sets of three","Interior or exterior views","Hand-drawn perspective sketches","One round of changes"],"Homeowners, self-builders, developers, estate agents, and planning or funding bids.")}
 {service("surveys","04","Surveys","Accurate drawings of what's there now. We measure your house and draw it up, and for new homes we can arrange the site survey the council needs.",["Measured survey of an existing house","Existing floor plans and elevations as PDF","Topographical site surveys sourced through the studio, as an add-on to any service","Survey drawings checked and used as the base for your design"],"Homeowners planning work, builders and kitchen or interior companies who need existing drawings, sellers, and self-builders who need a site survey.",flip=True)}
+{service("interior","05","Interior Plans","Settle the inside of your home on paper before work starts. We plan the rooms, then show where the lights, sockets, heating and ventilation go, so everyone on site works from the same drawing.",["Layout plans: two or three furnished options, then your chosen one drawn up with dimensions","Lighting plans: positions of lights, switches and dimmers, room by room","M&amp;E (mechanical and electrical) plans: positions of sockets, data points, radiators or underfloor heating, the boiler or heat pump, extractor fans and alarms","Any one on its own, all three as a full interior set, or added to an extension or new home"],"Renovations, rewires, new kitchens and bathrooms, extensions and new homes. The plans show positions only. Your electrician and heating engineer design, install and certify the systems.")}
 </div></section>
 <section class="band-paper" style="padding-block:56px"><div class="wrap grid-2">
   <p class="lead">Not sure which you need? Start with a free 30-minute intro call, or book a focused 1-hour design consultation.</p>
@@ -399,7 +405,7 @@ contact = f'''
     <div class="two"><label for="first">First name<input id="first" type="text" name="First name" required autocomplete="given-name"></label>
     <label for="last">Last name<input id="last" type="text" name="Last name" required autocomplete="family-name"></label></div>
     <label for="email">Email<input id="email" type="email" name="email" required autocomplete="email"></label>
-    <fieldset class="opts"><legend>What are you interested in? <span>(tick any)</span></legend><div class="opt-grid"><label class="check"><input type="checkbox" name="Interested in: Planning drawings: new home" value="Yes"><span>Planning drawings: new home</span></label><label class="check"><input type="checkbox" name="Interested in: Planning drawings: extension or alteration" value="Yes"><span>Planning drawings: extension or alteration</span></label><label class="check"><input type="checkbox" name="Interested in: Certificate of Lawfulness" value="Yes"><span>Certificate of Lawfulness</span></label><label class="check"><input type="checkbox" name="Interested in: Concept design" value="Yes"><span>Concept design</span></label><label class="check"><input type="checkbox" name="Interested in: Spatial layouts" value="Yes"><span>Spatial layouts</span></label><label class="check"><input type="checkbox" name="Interested in: Architectural visuals" value="Yes"><span>Architectural visuals</span></label><label class="check"><input type="checkbox" name="Interested in: Measured or site survey" value="Yes"><span>Measured or site survey</span></label><label class="check"><input type="checkbox" name="Interested in: Remote drawings (no site visit)" value="Yes"><span>Remote drawings (no site visit)</span></label><label class="check"><input type="checkbox" name="Interested in: Site check" value="Yes"><span>Site check</span></label><label class="check"><input type="checkbox" name="Interested in: Paperwork for work already built" value="Yes"><span>Paperwork for work already built</span></label><label class="check"><input type="checkbox" name="Interested in: Design consultation" value="Yes"><span>Design consultation</span></label><label class="check"><input type="checkbox" name="Interested in: Not sure yet" value="Yes"><span>Not sure yet</span></label></div></fieldset>
+    <fieldset class="opts"><legend>What are you interested in? <span>(tick any)</span></legend><div class="opt-grid"><label class="check"><input type="checkbox" name="Interested in: Planning drawings: new home" value="Yes"><span>Planning drawings: new home</span></label><label class="check"><input type="checkbox" name="Interested in: Planning drawings: extension or alteration" value="Yes"><span>Planning drawings: extension or alteration</span></label><label class="check"><input type="checkbox" name="Interested in: Certificate of Lawfulness" value="Yes"><span>Certificate of Lawfulness</span></label><label class="check"><input type="checkbox" name="Interested in: Concept design" value="Yes"><span>Concept design</span></label><label class="check"><input type="checkbox" name="Interested in: Layout plan" value="Yes"><span>Layout plan</span></label><label class="check"><input type="checkbox" name="Interested in: Lighting plan" value="Yes"><span>Lighting plan</span></label><label class="check"><input type="checkbox" name="Interested in: M&amp;E plan" value="Yes"><span>M&amp;E plan</span></label><label class="check"><input type="checkbox" name="Interested in: Full interior set" value="Yes"><span>Full interior set</span></label><label class="check"><input type="checkbox" name="Interested in: Architectural visuals" value="Yes"><span>Architectural visuals</span></label><label class="check"><input type="checkbox" name="Interested in: Measured or site survey" value="Yes"><span>Measured or site survey</span></label><label class="check"><input type="checkbox" name="Interested in: Remote drawings (no site visit)" value="Yes"><span>Remote drawings (no site visit)</span></label><label class="check"><input type="checkbox" name="Interested in: Site check" value="Yes"><span>Site check</span></label><label class="check"><input type="checkbox" name="Interested in: Paperwork for work already built" value="Yes"><span>Paperwork for work already built</span></label><label class="check"><input type="checkbox" name="Interested in: Design consultation" value="Yes"><span>Design consultation</span></label><label class="check"><input type="checkbox" name="Interested in: Not sure yet" value="Yes"><span>Not sure yet</span></label></div></fieldset>
     <label for="message">Message<textarea id="message" name="Message" required placeholder="Where is the site, and what would you like to do?"></textarea></label>
     <label for="found"><span style="font-weight:600">How did you hear about us? <span class="muted" style="font-weight:400">(optional)</span></span><select id="found" name="How they found us" style="font:inherit;font-weight:400;color:var(--oak);background:var(--paper);border:1.5px solid var(--stone);border-radius:8px;padding:12px 14px;width:100%;margin-top:6px"><option value="">Choose one</option><option>Instagram</option><option>Facebook</option><option>Google search</option><option>Recommended by someone</option><option>A builder or trade partner</option><option>Saw our work or a sign</option><option>Other</option></select></label>
     <label class="check" for="news"><input id="news" type="checkbox" name="News and new work" value="Yes"><span>Send me occasional news and new work</span></label>
@@ -518,7 +524,6 @@ pricing = f'''
   </div>
   <div class="pgroup" id="concept"><span class="eyebrow">01</span><h2>Concept Design</h2>
     {prow("Concept pack", "Site visit, brief, hand-sketched options and a preferred layout with a short design summary.", "325", "450")}
-    {prow("Spatial layouts", "Two or three furniture-scaled floor plan options for rearranging the inside of your home, such as an open-plan kitchen, a new bathroom or a reworked upstairs. No planning application needed. A measured survey can be added if you don't have plans.", LAYOUT[0], LAYOUT[1])}
   </div>
   <div class="pgroup" id="planning"><span class="eyebrow">02 · Planning Drawings</span><h2>New Homes</h2>
     {prow("Outline planning", "Site location and layout plans with an indicative design, to establish the principle of a house on the site.", "395", "650")}
@@ -542,6 +547,15 @@ pricing = f'''
     {prow("Measured survey of a house", "A site visit to measure your house, drawn up as existing floor plans and elevations, sent as PDF. For a typical house up to about 150 m². Already included in every extension and Certificate of Lawfulness job, except remote drawings.", SURVEY[0], SURVEY[1])}
     <div class="prow"><div><h3>Topographical survey · add-on</h3><p class="muted">Can be added to any service above. A site survey sourced through the studio from a local surveyor, and checked before it's used as the base for your design. The price depends on the site and project.</p></div><div class="pp"><span class="now" style="font-size:22px">Priced at quote</span></div></div>
   </div>
+  <div class="pgroup" id="interior"><span class="eyebrow">05</span><h2>Interior Plans</h2>
+    <p class="muted" style="margin:0 0 20px">For a home up to about 150 m². Order one on its own or add it to any project. We need a floor plan to draw on: send us yours, or add a measured survey.</p>
+    {prow("Layout plan", "Two or three furnished floor plan options for rearranging the inside of your home, such as an open-plan kitchen, a new bathroom or a reworked upstairs. Your chosen option is then drawn up with dimensions. No planning application needed.", LAYOUT[0], LAYOUT[1])}
+    {prow("Lighting plan", "Your floor plan with the position of every light, switch and dimmer, and a key to the type of fitting.", LIGHTING[0], LIGHTING[1])}
+    {prow("M&amp;E plan", "Mechanical and electrical: the positions of sockets, data points, radiators or underfloor heating, the boiler or heat pump, extractor fans and smoke alarms.", MEP[0], MEP[1])}
+    {prow("Lighting and M&amp;E plans together", "Both plans for the same home, checked against each other.", LIGHT_MEP[0], LIGHT_MEP[1])}
+    {prow("Full interior set", "Layout, lighting and M&amp;E plans together, for less than buying them separately.", INTERIOR[0], INTERIOR[1])}
+    <p class="muted" style="font-size:14px;margin-top:16px">Lighting and M&amp;E plans show positions only. They don't include circuit design, heat-loss or load calculations, or certificates, which come from your electrician or heating engineer.</p>
+  </div>
 </div></section>
 <section class="band-paper" id="costs"><div class="wrap">
   <div class="stack" style="max-width:640px"><span class="eyebrow">Good to know</span><h2>What your fee covers, and what else to budget for</h2></div>
@@ -551,7 +565,7 @@ pricing = f'''
     <div class="stack-sm"><h3>Added to your quote if needed</h3>
       <ul class="ticks"><li>Official map and licence for the site location plan (Ordnance Survey, or Tailte Éireann in Donegal): £{OS_MAP} on every planning application</li><li>Topographical survey, sourced through the studio: priced in your quote, as it depends on the site and project</li><li>Travel beyond 15 miles of Derry: 45p a mile</li><li>Extra work beyond the quote: £40 an hour, always agreed with you first</li><li>Building Regulations drawings, if you want them: discussed and quoted case by case</li></ul></div>
     <div class="stack-sm"><h3>Paid separately, to others</h3>
-      <ul class="ticks no"><li>The council's planning fee, paid to the council: £347 for a householder application in Northern Ireland and about £174 for a Certificate of Lawfulness for a planned extension. For a new home it depends on the application and site</li><li>A structural engineer, if the design needs one</li><li>Surveys and reports the site may need, such as a tree, bat or drainage survey</li><li>Building control fees, if your project needs Building Regulations approval</li></ul></div>
+      <ul class="ticks no"><li>The council's planning fee, paid to the council: £347 for a householder application in Northern Ireland and about £174 for a Certificate of Lawfulness for a planned extension. For a new home it depends on the application and site</li><li>A structural engineer, if the design needs one</li><li>Your electrician and heating engineer, who design, install and certify their own work</li><li>Surveys and reports the site may need, such as a tree, bat or drainage survey</li><li>Building control fees, if your project needs Building Regulations approval</li></ul></div>
   </div>
   <p class="muted" style="font-size:14px;margin-top:28px">Everything we charge is listed on your written quote, and the quote is fixed. We'll tell you early on which of the "paid separately" costs your project is likely to need. Payment: 50% to start, 50% on completion. No VAT is charged on Northern Ireland projects. For Donegal, your written quote will confirm whether VAT applies.</p>
 </div></section>
@@ -694,8 +708,8 @@ trade = f'''
   <div class="stack" style="max-width:640px"><span class="eyebrow">Who it's for</span><h2>Built around how you work</h2></div>
   <div class="tcards">
     <div class="tcard"><span class="num">01</span><h3>Developers and self-build companies</h3><p class="muted">Outline, full planning and reserved matters drawings for single plots and small sites, with house types drawn once and reused across plots.</p></div>
-    <div class="tcard"><span class="num">02</span><h3>Builders and contractors</h3><p class="muted">Planning drawings and Certificates of Lawfulness for your customers' extensions and alterations, so jobs can get moving sooner.</p></div>
-    <div class="tcard"><span class="num">03</span><h3>Interior designers and showrooms</h3><p class="muted">Concept and photoreal visuals of kitchens, bathrooms and interiors that help your clients say yes.</p></div>
+    <div class="tcard"><span class="num">02</span><h3>Builders and contractors</h3><p class="muted">Planning drawings and Certificates of Lawfulness for your customers' extensions and alterations, plus lighting and M&amp;E position plans for your electrician and plumber to price from.</p></div>
+    <div class="tcard"><span class="num">03</span><h3>Interior designers and showrooms</h3><p class="muted">Concept and photoreal visuals of kitchens, bathrooms and interiors that help your clients say yes, with layout, lighting and M&amp;E plans to match.</p></div>
     <div class="tcard"><span class="num">04</span><h3>Estate agents</h3><p class="muted">A pack for homes with room to grow: a measured floor plan and one sketch of what the property could be, so buyers can picture it. The sketch is an idea, not a planning permission.</p></div>
   </div>
   <p class="muted" style="margin-top:28px"><strong>Landlords:</strong> planning drawings and measured floor plans for shared houses (HMOs) are available too, priced on enquiry.</p>
@@ -796,7 +810,8 @@ extensions = f'''
 <section><div class="wrap grid-2" style="align-items:start">
   <div class="stack"><span class="eyebrow">What you get</span><h2>Everything the council needs to see</h2></div>
   <div class="stack"><ul class="ticks"><li>A site visit and measured survey of your house</li><li>Layout options as hand sketches for single and two-storey extensions, so you can choose before anything is fixed</li><li>Existing and proposed plans and elevations, with sections where needed</li><li>Site and location plans</li><li>The application prepared and submitted, with the council's questions answered</li><li>One free concept visual of your design, with an extension or dormer</li></ul>
-  <p class="muted">This brings together our <a href="services.html#surveys">survey</a>, <a href="services.html#concept">concept design</a> and <a href="services.html#planning">planning drawings</a> services.</p></div>
+  <p class="muted">This brings together our <a href="services.html#surveys">survey</a>, <a href="services.html#concept">concept design</a> and <a href="services.html#planning">planning drawings</a> services.</p>
+  <p class="muted">You can add <a href="services.html#interior">layout, lighting and M&amp;E plans</a> to show where the furniture, lights, sockets and heating go.</p></div>
 </div></section>
 <section class="band-slate"><div class="wrap grid-2" style="align-items:start">
   <div class="stack"><span class="eyebrow">Planning permission</span><h2>You might not need it</h2></div>
@@ -833,7 +848,8 @@ newhomes = f'''
 <section><div class="wrap grid-2" style="align-items:start">
   <div class="stack"><span class="eyebrow">What you get</span><h2>With full planning</h2></div>
   <div class="stack"><ul class="ticks"><li>A site visit, photos and a planning policy check</li><li>Two or three design options as sketches, showing the layout and where the house sits</li><li>Floor plans, elevations and sections</li><li>Site layout, location plan and a landscaping outline</li><li>A design statement</li><li>The application submitted, with the council's questions answered until a decision</li><li>One free concept visual of your design</li></ul>
-  <p class="muted">This brings together our <a href="services.html#concept">concept design</a>, <a href="services.html#planning">planning drawings</a> and <a href="services.html#visuals">visuals</a> services.</p></div>
+  <p class="muted">This brings together our <a href="services.html#concept">concept design</a>, <a href="services.html#planning">planning drawings</a> and <a href="services.html#visuals">visuals</a> services.</p>
+  <p class="muted">You can add <a href="services.html#interior">layout, lighting and M&amp;E plans</a> to show where the furniture, lights, sockets and heating go.</p></div>
 </div></section>
 <section class="band-slate"><div class="wrap grid-2" style="align-items:start">
   <div class="stack"><span class="eyebrow">Approach</span><h2>The site comes first</h2></div>
@@ -886,14 +902,13 @@ if os.environ.get("QUOTE_BUILDER", "1") == "1":
     qdata = {"rate": 40, "osMap": OS_MAP,
      "tierNote": {"f": "2027 launch prices apply.", "v": "One free concept visual of your design is included.", "s": ""},
      "notIncluded": ["Council planning fees, paid directly to the council (about £347 for a householder application, about £174 for a Certificate of Lawfulness for a planned extension or £347 if it is already built; for a new home it depends on the application and site)",
-                     "Structural engineering and calculations", "Topographical, drainage, tree, bat or other specialist surveys",
+                     "Structural engineering and calculations", "Electrical, heating and ventilation design, calculations and certificates", "Topographical, drainage, tree, bat or other specialist surveys",
                      "Building Regulations drawings (can be discussed and quoted separately, case by case) and building control fees", "Travel beyond 15 miles of Derry, unless listed above"],
      "groups": [
       {"name": "Consultation and concept", "items": [
         {"id": "consult", "name": "Design consultation (1 hour)", "f": 95, "s": 95, "inc": "Video or on-site session with options sketched together"},
         {"id": "sitecheck", "name": "Site check", "f": SITE_CHECK[0], "s": SITE_CHECK[1], "inc": "Site visit, planning history and policy check, and a short written note on what's likely to be acceptable. Taken off the outline planning fee if the project goes ahead"},
-        {"id": "concept", "name": "Concept pack", "f": 325, "s": 450, "inc": "Site visit, brief, hand-sketched options and a preferred layout with a short design summary"},
-        {"id": "layout", "name": "Spatial layouts", "f": LAYOUT[0], "s": LAYOUT[1], "inc": "Two or three furniture-scaled floor plan options for rearranging the inside of the home"}]},
+        {"id": "concept", "name": "Concept pack", "f": 325, "s": 450, "inc": "Site visit, brief, hand-sketched options and a preferred layout with a short design summary"}]},
       {"name": "Planning drawings: new homes", "items": [pkg("outline", "Outline planning"), pkg("newhome", "Full planning: one new or replacement house"), pkg("rm", "Reserved matters")]},
       {"name": "Planning drawings: extensions", "items": [pkg("ext1", "Single-storey extension or dormer"), pkg("ext2", "Two-storey extension"), pkg("clopud", "Certificate of Lawfulness"),
         {"id": "conv", "name": "Loft or garage conversion", "f": 395, "s": 550, "os": 1, "plan": 1, "inc": "Survey, existing and proposed plans and elevations, and in Northern Ireland a Certificate of Lawfulness application if planning permission isn't needed"},
@@ -906,6 +921,12 @@ if os.environ.get("QUOTE_BUILDER", "1") == "1":
       {"name": "Surveys", "items": [
         {"id": "msurvey", "name": "Measured survey of a house", "f": SURVEY[0], "s": SURVEY[1], "inc": "Site visit and measured survey, drawn up as existing floor plans and elevations (PDF)"},
         {"id": "topo", "name": "Topographical survey (sourcing and checking)", "f": TOPO_FEE, "s": TOPO_FEE, "inc": "Topographical survey sourced through the studio, briefed and checked before use"}]},
+      {"name": "Interior plans (up to about 150 m²)", "items": [
+        {"id": "layout", "name": "Layout plan", "f": LAYOUT[0], "s": LAYOUT[1], "inc": "Two or three furnished floor plan options, then the chosen one drawn up with dimensions"},
+        {"id": "lighting", "name": "Lighting plan", "f": LIGHTING[0], "s": LIGHTING[1], "inc": "Positions of lights, switches and dimmers on the floor plan, with a key. Positions only: the electrician designs the circuits"},
+        {"id": "mep", "name": "M&E plan", "f": MEP[0], "s": MEP[1], "inc": "Positions of sockets, data points, heating, extractor fans and alarms on the floor plan. Positions only: no calculations or system design"},
+        {"id": "lightmep", "name": "Lighting and M&E plans together", "f": LIGHT_MEP[0], "s": LIGHT_MEP[1], "inc": "Both plans for the same home, checked against each other. Positions only: no calculations or system design"},
+        {"id": "interior", "name": "Full interior set", "f": INTERIOR[0], "s": INTERIOR[1], "inc": "Layout, lighting and M&E plans together. Lighting and M&E show positions only: no calculations or system design"}]},
       # Trade prices: keep in step with the trade price sheet (trade/source/sheet.html)
       {"name": "Trade: extra plots or house types, same site (20% off, enter how many)", "trade": 1, "items": [
         {"id": "xoutline", "name": "Extra plot, outline planning", "f": 316, "s": 520, "qty": 1, "trade": 1, "plan": 1, "inc": "Same site and same instruction as the first plot"},
