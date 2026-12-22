@@ -176,7 +176,7 @@ def page(fname, title, desc, body):
                 f'<svg viewBox="0 0 12 8" width="11" height="8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>'
                 f'<div class="sub" id="sub-services">{sub_links(h)}</div></div>')
     navlinks = "".join(nav_item(h, t) for h, t in NAV)
-    menulinks = "".join(f'<a href="{h}">{t}</a>' + (f'<div class="menu-sub">{sub_links(h, h)}</div>' if h in SUBNAV else "") for h, t in NAV)
+    menulinks = "".join(f'<details class="msub"><summary>{t}</summary><div class="menu-sub">{sub_links(h)}</div></details>' if h in SUBNAV else f'<a href="{h}">{t}</a>' for h, t in NAV)
     full_title = TITLES.get(fname) or f"{title} | Studio Dúchas"
     lds = (ld(LD_BIZ) if fname in TITLES or fname in LEGAL_PAGES else "") + (ld(LD_FAQ) if fname == "pricing.html" else "")
     canon = SITE + "/" + ("" if fname == "index.html" else fname)

@@ -303,3 +303,7 @@ details.stages .pp .now{font-size:22px}
 .service{scroll-margin-top:80px}
 .menu-sub a{white-space:nowrap}
 .link{display:inline-block}
+.menu .msub summary{font-weight:500;font-size:inherit;padding:0;display:flex;justify-content:space-between;align-items:center}
+.msub summary::after{content:"+";color:var(--turf);font-size:20px;line-height:1}
+.msub[open] summary::after{content:"–"}
+.msub .menu-sub{margin-top:12px}
