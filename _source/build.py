@@ -29,6 +29,10 @@ SB_KEY = os.environ.get("SB_KEY", "sb_publishable_4fKjT--a7NJph1o8OGBT_Q_Q2t_86l
 ACUITY = os.environ.get("ACUITY_URL", "contact.html#book")
 ACUITY_EXTERNAL = ACUITY.startswith("http")
 CONSULT = "https://cal.com/studioduchas/design-consultation"
+WHATSAPP = os.environ.get("WHATSAPP", "447843923018")
+WA_URL = f"https://wa.me/{WHATSAPP}?text=" + "Hi%20Studio%20D%C3%BAchas%2C%20I%27d%20like%20to%20ask%20about%20my%20project." if WHATSAPP else ""
+WA_ICON = '<svg class="wa-i" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.7-1.2 2.2 2.2 0 0 0 .2-1.2c-.1-.1-.3-.2-.5-.3Z"/></svg>'
+WA_BTN = (f'<a class="wa-btn" href="{WA_URL}" target="_blank" rel="noopener">{WA_ICON}Message us on WhatsApp</a>') if WHATSAPP else ""
 BOOK_ALL = "https://cal.com/studioduchas"
 BOOK_ATTR = ' target="_blank" rel="noopener"' if ACUITY_EXTERNAL else ""
 
@@ -196,6 +200,7 @@ def page(fname, title, desc, body):
     </div>
     <div><div class="foot-h">Get in touch</div><ul class="foot-list">
       <li><a href="mailto:{EMAIL}">{EMAIL}</a></li>
+      {('<li><a href="' + WA_URL + '" target="_blank" rel="noopener">WhatsApp us</a></li>') if WHATSAPP else ''}
       <li><a href="{ACUITY}"{BOOK_ATTR}>Book a free intro call</a></li>
       <li><a href="{CONSULT}" target="_blank" rel="noopener">Book a design consultation</a></li>
       <li><a href="{INSTAGRAM}" target="_blank" rel="noopener">Instagram @studio_duchas</a></li></ul></div>
@@ -335,7 +340,7 @@ contact = f'''
       <a class="btn light" style="justify-self:start" href="{ACUITY if ACUITY_EXTERNAL else 'mailto:' + EMAIL + '?subject=Intro%20call'}"{BOOK_ATTR}>Book a call</a></div>
     <div class="aside-card" style="background:var(--oak)"><span class="eyebrow">Ready to start?</span><h3>Design consultation · 1 hour</h3><p>A focused hour on your project, by video or on site. We'll look at your site, brief and budget, sketch out options together and agree clear next steps.</p><p style="font-size:14px;opacity:.85">£95, taken off your first invoice if you go ahead.</p>
       <a class="btn light" style="justify-self:start" href="{CONSULT}" target="_blank" rel="noopener">Book a consultation</a></div>
-    <p class="muted">Or email <a href="mailto:{EMAIL}">{EMAIL}</a></p>
+    <div class="wa-row"><p class="muted">Quick question? Send a message on WhatsApp, or email <a href="mailto:{EMAIL}">{EMAIL}</a></p>{WA_BTN}</div>
   </div>
   <form class="form" action="https://api.web3forms.com/submit" method="POST">
     <input type="hidden" name="access_key" value="{FORM_KEY}">
@@ -397,9 +402,9 @@ terms = legal("Legal", "Terms and Conditions", "These terms cover your use of th
 
 privacy = legal("Legal", "Privacy Statement", "How Studio Dúchas collects, uses and looks after your personal data.", [
  ("Who I am", f"<p>Studio Dúchas is a design studio based in Northern Ireland, and is responsible for the personal data collected through this website. Contact: <a href=\"mailto:{EMAIL}\">{EMAIL}</a>.</p>"),
- ("What I collect", "<ul><li>Your name, email and message when you use the contact form</li><li>Your name, email, phone (if given) and appointment details when you book a call</li><li>Your email (and name, if given), if you join the mailing list in the website footer or tick the box for news and new work</li></ul>"),
+ ("What I collect", "<ul><li>Your name, email and message when you use the contact form</li><li>Your name, email, phone (if given) and appointment details when you book a call</li><li>Your email (and name, if given), if you join the mailing list in the website footer or tick the box for news and new work</li>" + ("<li>Your phone number, WhatsApp name and messages if you message the studio on WhatsApp</li>" if WHATSAPP else "") + "</ul>"),
  ("Why I use it", "<p>To reply to your enquiry, arrange and hold consultations, and prepare a quote if you ask for one. That's because you asked me to, or because it's needed to provide a service. News emails are sent only if you opt in, a few times a year, and every one has an unsubscribe link. You can also unsubscribe at <a href=\"unsubscribe.html\">studioduchas.com/unsubscribe.html</a> or by replying to any email.</p>"),
- ("Who else handles it", "<p>Your data passes through the services that run this site: GitHub Pages (hosting), Web3Forms (delivering contact form messages by email), Supabase (storing enquiries, the mailing list and any feedback or review you choose to give, securely, in London), Cal.com (bookings), Stripe (consultation payments) and Google Workspace (email)" + (", and GoatCounter (anonymous visitor counts)" if GOATCOUNTER else "") + ". Some of these may store data outside the UK under approved safeguards. I never sell your data or share it for marketing.</p>"),
+ ("Who else handles it", "<p>Your data passes through the services that run this site: GitHub Pages (hosting), Web3Forms (delivering contact form messages by email), Supabase (storing enquiries, the mailing list and any feedback or review you choose to give, securely, in London), Cal.com (bookings), Stripe (consultation payments)" + (", WhatsApp Business (messages you choose to send on WhatsApp, run by Meta)" if WHATSAPP else "") + " and Google Workspace (email)" + (", and GoatCounter (anonymous visitor counts)" if GOATCOUNTER else "") + ". Some of these may store data outside the UK under approved safeguards. I never sell your data or share it for marketing.</p>"),
  ("How long I keep it", "<p>Enquiries that don't become projects are deleted after 12 months. Project records are kept for 6 years, for tax and insurance reasons. Mailing list details are kept until you unsubscribe.</p>"),
  ("Your rights", "<p>You can ask to see, correct or delete your data, or object to how it's used. Email me and I'll reply within one month. If you're unhappy with how I've handled your data, you can complain to the Information Commissioner's Office at <a href=\"https://ico.org.uk\" target=\"_blank\" rel=\"noopener\">ico.org.uk</a>.</p>"),
  ("Cookies and visitor counts" if GOATCOUNTER else "Cookies", ("<p>This website doesn't use cookies or advertising trackers, and its fonts are hosted on the site itself. To see how many people visit, it uses GoatCounter, a privacy-friendly counter that sets no cookies and doesn't identify you. It records only which pages are viewed, the site you came from, your browser and screen size, and your country.</p><p>" if GOATCOUNTER else "<p>This website doesn't use cookies, analytics or tracking, and its fonts are hosted on the site itself. ") + "The booking pages, run by Cal.com, and the payment page, run by Stripe, may set their own essential cookies.</p>"),
@@ -699,7 +704,7 @@ trade = f'''
 <section class="band-paper" id="trade-form"><div class="wrap grid-2" style="align-items:start">
   <div class="stack"><span class="eyebrow">Get started</span><h2>Open a trade account</h2>
     <p class="lead">Tell me about your business and the kind of work you have coming up. I'll reply within two working days to arrange a short call.</p>
-    <p class="muted">Or email <a href="mailto:{EMAIL}">{EMAIL}</a></p></div>
+    <p class="muted">Or email <a href="mailto:{EMAIL}">{EMAIL}</a>, or send a quick message on WhatsApp.</p>{WA_BTN}</div>
   <form class="form" id="tradeF" action="https://api.web3forms.com/submit" method="POST">
     <input type="hidden" name="access_key" value="{FORM_KEY}">
     <input type="hidden" name="subject" value="New TRADE enquiry from studioduchas.com">
