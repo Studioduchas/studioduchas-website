@@ -109,28 +109,28 @@ LD_BIZ = {"@context": "https://schema.org", "@type": "ProfessionalService", "@id
   "knowsAbout": ["Planning drawings", "Concept design", "Architectural visualisation", "House extensions", "One-off houses", "Certificate of Lawfulness", "Measured building surveys"],
   "makesOffer": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": n}} for n in ("Concept design", "Planning drawings", "Architectural visuals", "Measured surveys")]}
 FAQS = [
- ("What else might I need to pay for?", "Your written quote lists everything I charge, so there are no surprises. Depending on the project, there may be other costs paid directly to others, such as council fees, consultants or specialist reports. I'll tell you early on what your project is likely to need, so you can budget for it."),
- ("Do I need planning permission for my extension?", "Not always. In Northern Ireland many smaller extensions are permitted development. A Certificate of Lawfulness from the council confirms that in writing, which is useful when you sell. I'll tell you at the first call which route your project needs."),
- ("How long does planning take in Northern Ireland?", "The target for local applications is 15 weeks, but the average across Northern Ireland's councils was 19.6 weeks in 2025/26. It varies by council and by project, so I'd plan for around five months."),
- ("How long does planning take in Donegal?", "Donegal County Council normally decides within 8 weeks of a valid application, unless it asks for further information. There is then a four-week appeal period before the final grant. You'll need a newspaper notice and a site notice before you apply, which I'll prepare with you."),
- ("Do you work in Donegal as well as Northern Ireland?", "Yes. I work across Derry, the North West and Donegal, and I'm used to both planning systems."),
- ("Can you do drawings without visiting the site?", "Yes, for a single-storey extension or dormer. You send your measurements, photos and a rough sketch, and I draw the plans and elevations ready for you to submit. If anything is unclear I'll ask before drawing. If the house is complex, or you'd rather not measure it yourself, a site visit is the safer route."),
- ("Do you do Building Regulations drawings?", "They're considered case by case. Tell me about your project and we can discuss whether Building Regulations drawings can be included, and I'll quote for them separately."),
+ ("What else might I need to pay for?", "Your written quote lists everything we charge, so there are no surprises. Depending on the project, there may be other costs paid directly to others, such as council fees, consultants or specialist reports. We'll tell you early on what your project is likely to need, so you can budget for it."),
+ ("Do I need planning permission for my extension?", "Not always. In Northern Ireland many smaller extensions are permitted development. A Certificate of Lawfulness from the council confirms that in writing, which is useful when you sell. We'll tell you at the first call which route your project needs."),
+ ("How long does planning take in Northern Ireland?", "The target for local applications is 15 weeks, but the average across Northern Ireland's councils was 19.6 weeks in 2025/26. It varies by council and by project, so plan for around five months."),
+ ("How long does planning take in Donegal?", "Donegal County Council normally decides within 8 weeks of a valid application, unless it asks for further information. There is then a four-week appeal period before the final grant. You'll need a newspaper notice and a site notice before you apply, which we'll prepare with you."),
+ ("Do you work in Donegal as well as Northern Ireland?", "Yes. We work across Derry, the North West and Donegal. The two planning systems are different, and we'll explain what yours needs."),
+ ("Can you do drawings without visiting the site?", "Yes, for a single-storey extension or dormer. You send your measurements, photos and a rough sketch, and we draw the plans and elevations ready for you to submit. If anything is unclear we'll ask before drawing. If the house is complex, or you'd rather not measure it yourself, a site visit is the safer route."),
+ ("Do you do Building Regulations drawings?", "They're considered case by case. Tell us about your project and we can discuss whether Building Regulations drawings can be included, and we'll quote for them separately."),
 ]
 LD_FAQ = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQS]}
 def ld(obj):
     return '<script type="application/ld+json">' + _json.dumps(obj, ensure_ascii=False).replace("</", "<\\/") + '</script>'
 WHERE = f'''<section><div class="wrap grid-2" style="align-items:start">
-  <div class="stack"><span class="eyebrow">Where I work</span><h2>Derry, the North West and Donegal</h2></div>
-  <div class="stack"><p class="lead">Based in Derry, I work on homes and extensions across the North West and Donegal.</p>
-  <p class="muted">Planning works differently on each side of the border. I prepare applications for Northern Ireland councils and for Donegal County Council, and I'll explain what yours needs.</p></div>
+  <div class="stack"><span class="eyebrow">Where we work</span><h2>Derry, the North West and Donegal</h2></div>
+  <div class="stack"><p class="lead">Based in Derry, we work on homes and extensions across the North West and Donegal.</p>
+  <p class="muted">Planning works differently on each side of the border. We prepare applications for Northern Ireland councils and for Donegal County Council, and we'll explain what yours needs.</p></div>
 </div></section>'''
 
 NAV = [("index.html", "Home"), ("about.html", "About Us"), ("services.html", "Services"), ("projects.html", "Projects"), ("trade.html", "Trade"), ("contact.html", "Contact"), ("legal.html", "Legal")]
 # Pages that open from the Services item in the menu, so the main menu stays short (Brian, 22 Dec 2026)
 SUBNAV = {"services.html": [("", [("services.html", "All services")]),
   ("Your project", [("house-extensions.html", "Extensions"), ("new-homes.html", "New homes")]),
-  ("What I do", [("services.html#concept", "Concept design"), ("services.html#planning", "Planning drawings"), ("services.html#visuals", "Visuals"), ("services.html#surveys", "Surveys")])]}
+  ("What we do", [("services.html#concept", "Concept design"), ("services.html#planning", "Planning drawings"), ("services.html#visuals", "Visuals"), ("services.html#surveys", "Surveys")])]}
 SERVICE_PAGES = ("services.html", "house-extensions.html", "new-homes.html", "pricing.html", "fee-guide.html")
 LEGAL_PAGES = ("legal.html", "terms.html", "privacy.html", "accessibility.html")
 
@@ -269,7 +269,7 @@ def plate(key):
 
 CTA = f'''<section class="band-slate"><div class="wrap grid-2">
   <div class="stack"><span class="eyebrow">Start here</span><h2>Have a project in mind?</h2>
-  <p class="lead">Tell me about your site, your ideas and your timescale, and I'll come back to you with how I can help.</p></div>
+  <p class="lead">Tell us about your site, your ideas and your timescale, and we'll come back to you with how we can help.</p></div>
   <div class="btn-row"><a class="btn light" href="contact.html">Send an enquiry</a><a class="btn ghost" style="color:var(--lime);border-color:var(--lime)" href="{ACUITY}"{BOOK_ATTR}>Book a free intro call</a></div>
 </div></section>'''
 
@@ -290,18 +290,18 @@ home = f'''
 </div></section>
 
 <section class="band-paper"><div class="wrap">
-  <div class="stack" style="max-width:640px"><span class="eyebrow">What I do</span><h2>For extensions, new homes and the house you have</h2><p class="lead">Planning <a href="house-extensions.html">an extension</a> or <a href="new-homes.html">a new home</a>? These are the services that get you there.</p></div>
+  <div class="stack" style="max-width:640px"><span class="eyebrow">What we do</span><h2>For extensions, new homes and the house you have</h2><p class="lead">Planning <a href="house-extensions.html">an extension</a> or <a href="new-homes.html">a new home</a>? These are the services that get you there.</p></div>
   <div class="cards">
     <div class="card">{plate("concept")}<span class="num">01</span><h3>Concept Design</h3><p class="muted">Turn an idea into a clear direction, through site study, sketch options and a preferred layout.</p><a class="link" href="services.html#concept">Learn more</a></div>
     <div class="card">{plate("planning")}<span class="num">02</span><h3>Planning Drawings</h3><p class="muted">Clear, accurate drawings for your council in Northern Ireland or Donegal, with the application prepared and submitted for you.</p><a class="link" href="services.html#planning">Learn more</a></div>
     <div class="card">{plate("visuals")}<span class="num">03</span><h3>Architectural Visuals</h3><p class="muted">See your project before it's built, with concept and photoreal images for decisions, approval or marketing.</p><a class="link" href="services.html#visuals">Learn more</a></div>
   </div>
-  <p style="margin-top:36px">I also do <a href="services.html#surveys">measured and site surveys</a>.</p><p style="margin-top:16px"><a class="link" href="services.html">See all services</a></p>
+  <p style="margin-top:36px">We also do <a href="services.html#surveys">measured and site surveys</a>.</p><p style="margin-top:16px"><a class="link" href="services.html">See all services</a></p>
 </div></section>
 
 <section><div class="wrap grid-2" style="align-items:start">
   <div class="stack"><span class="eyebrow">Approach</span><h2>Design that belongs to its place</h2></div>
-  <div class="stack"><p class="lead">Every project begins with the site, its history and the people who will use it. I balance how a space looks with how it works day to day: light, warmth, materials and budget.</p>
+  <div class="stack"><p class="lead">Every project begins with the site, its history and the people who will use it. We balance how a space looks with how it works day to day: light, warmth, materials and budget.</p>
   <p class="muted">Dúchas is the Irish word for heritage. It's a reminder to build forward from where you come from, and to make places that feel like they were always meant to be there.</p>
   <a class="link" href="about.html" style="justify-self:start">About the studio</a></div>
 </div></section>
@@ -331,7 +331,7 @@ def project(title, text, uses, href, cta):
 services = f'''
 <section class="hero" style="padding-bottom:24px"><div class="wrap stack">
   <span class="eyebrow">Services</span><h1 style="max-width:16ch">Design and drawings for your home</h1>
-  <p class="lead">Extensions, new homes and changes to the house you have, across Derry, the North West and Donegal. Start with what you're planning, and I'll bring together the services it needs. <a href="pricing.html">See guide prices</a>.</p>
+  <p class="lead">Extensions, new homes and changes to the house you have, across Derry, the North West and Donegal. Start with what you're planning, and we'll bring together the services it needs. <a href="pricing.html">See guide prices</a>.</p>
 </div></section>
 <section class="band-paper" id="projects" style="padding-block:clamp(48px,6vw,80px)"><div class="wrap">
   <div class="stack" style="max-width:640px"><span class="eyebrow">Your project</span><h2>What are you planning?</h2></div>
@@ -343,11 +343,11 @@ services = f'''
   </div>
 </div></section>
 <section><div class="wrap">
-  <div class="stack" style="max-width:640px;margin-bottom:24px"><span class="eyebrow">What I do</span><h2>The four services behind every project</h2><p class="lead">Most projects use two or three of these together. You can also ask for just one.</p></div>
-{service("concept","01","Concept Design","Turn an idea into a clear direction. I study your site and how you want to use the space, then develop layout options through hand sketches.",["Site visit and brief","Hand-sketched layout options","A preferred layout, ready to develop","A short design summary","Spatial layouts: furniture-scaled options for rearranging the inside of your home"],"Extensions, renovations, new homes, and anyone not sure what's possible yet.")}
-{service("planning","02","Planning Drawings","Everything your council needs to make a decision. I draw clear, accurate plans, elevations and sections, then prepare and submit the application for you.",["Measured survey of the existing building","Existing and proposed plans, elevations and sections","Site and location plans","A design statement where needed","A lower-cost remote option, drawn from your own measurements and photos","Drawings for work already built without paperwork, often needed before a sale","A site check before you buy a plot or apply"],"Extensions, dormers, loft and garage conversions, and new and replacement homes, in Northern Ireland and Donegal. Certificates of Lawfulness in Northern Ireland. Building Regulations drawings can be discussed case by case.",flip=True,more='<a class="link" href="house-extensions.html">Extensions</a><a class="link" href="new-homes.html">New homes</a>')}
+  <div class="stack" style="max-width:640px;margin-bottom:24px"><span class="eyebrow">What we do</span><h2>The four services behind every project</h2><p class="lead">Most projects use two or three of these together. You can also ask for just one.</p></div>
+{service("concept","01","Concept Design","Turn an idea into a clear direction. We study your site and how you want to use the space, then develop layout options through hand sketches.",["Site visit and brief","Hand-sketched layout options","A preferred layout, ready to develop","A short design summary","Spatial layouts: furniture-scaled options for rearranging the inside of your home"],"Extensions, renovations, new homes, and anyone not sure what's possible yet.")}
+{service("planning","02","Planning Drawings","Everything your council needs to make a decision. We draw clear, accurate plans, elevations and sections, then prepare and submit the application for you.",["Measured survey of the existing building","Existing and proposed plans, elevations and sections","Site and location plans","A design statement where needed","A lower-cost remote option, drawn from your own measurements and photos","Drawings for work already built without paperwork, often needed before a sale","A site check before you buy a plot or apply"],"Extensions, dormers, loft and garage conversions, and new and replacement homes, in Northern Ireland and Donegal. Certificates of Lawfulness in Northern Ireland. Building Regulations drawings can be discussed case by case.",flip=True,more='<a class="link" href="house-extensions.html">Extensions</a><a class="link" href="new-homes.html">New homes</a>')}
 {service("visuals","03","Architectural Visuals","See your project before it's built. Concept visuals and photoreal images that help you make decisions, win approval or market a property.",["Single images or sets of three","Interior or exterior views","Hand-drawn perspective sketches","One round of changes"],"Homeowners, self-builders, developers, estate agents, and planning or funding bids.")}
-{service("surveys","04","Surveys","Accurate drawings of what's there now. I measure your house and draw it up, and for new homes I can arrange the site survey the council needs.",["Measured survey of an existing house","Existing floor plans and elevations as PDF","Topographical site surveys sourced through the studio, as an add-on to any service","Survey drawings checked and used as the base for your design"],"Homeowners planning work, builders and kitchen or interior companies who need existing drawings, sellers, and self-builders who need a site survey.",flip=True)}
+{service("surveys","04","Surveys","Accurate drawings of what's there now. We measure your house and draw it up, and for new homes we can arrange the site survey the council needs.",["Measured survey of an existing house","Existing floor plans and elevations as PDF","Topographical site surveys sourced through the studio, as an add-on to any service","Survey drawings checked and used as the base for your design"],"Homeowners planning work, builders and kitchen or interior companies who need existing drawings, sellers, and self-builders who need a site survey.",flip=True)}
 </div></section>
 <section class="band-paper" style="padding-block:56px"><div class="wrap grid-2">
   <p class="lead">Not sure which you need? Start with a free 30-minute intro call, or book a focused 1-hour design consultation.</p>
@@ -363,16 +363,16 @@ about = f'''
 
 <section class="band-slate"><div class="wrap grid-2" style="align-items:start">
   <div class="stack"><span class="say">Dúchas · noun · DOO-khas</span><p class="meaning">Heritage, birthright, and a sense of belonging to a place.</p></div>
-  <div class="stack"><p>Every project starts with listening. I want to understand the site, its history and materials, and the people who will live with the result. From there I develop ideas through hand sketches, careful drawings and clear visuals, so you can see and feel a design before a single decision is fixed.</p>
-  <p>Based in Derry, I offer architectural visuals, concept design and planning drawings for homeowners, small businesses and community projects across the North West and Donegal. The work is personal, considered and honest about what each stage involves.</p>
-  <p>Good design should feel like it belongs. My aim is to create spaces that respect where they come from and are ready for what comes next.</p></div>
+  <div class="stack"><p>Every project starts with listening. We want to understand the site, its history and materials, and the people who will live with the result. From there we develop ideas through hand sketches, careful drawings and clear visuals, so you can see and feel a design before a single decision is fixed.</p>
+  <p>Based in Derry, we offer architectural visuals, concept design and planning drawings for homeowners, small businesses and community projects across the North West and Donegal. The work is personal, considered and honest about what each stage involves.</p>
+  <p>Good design should feel like it belongs. Our aim is to create spaces that respect where they come from and are ready for what comes next.</p></div>
 </div></section>
 
 <section><div class="wrap">
-  <div class="stack" style="max-width:640px"><span class="eyebrow">How I work</span><h2>Site first, then sketch, then decide together</h2></div>
+  <div class="stack" style="max-width:640px"><span class="eyebrow">How we work</span><h2>Site first, then sketch, then decide together</h2></div>
   <div class="steps">
     <div><h3>Listen</h3><p class="muted">Your site, how you want to live or work there, and the practical needs: space, light, budget and planning rules.</p></div>
-    <div><h3>Explore</h3><p class="muted">I research the site and its context, then test ideas through hand sketches and drawings.</p></div>
+    <div><h3>Explore</h3><p class="muted">We research the site and its context, then test ideas through hand sketches and drawings.</p></div>
     <div><h3>Decide</h3><p class="muted">You're involved at each step, so you can see the design develop and make decisions with confidence.</p></div>
   </div>
 </div></section>
@@ -382,7 +382,7 @@ contact = f'''
 <section class="hero"><div class="wrap grid-2" style="align-items:start">
   <div class="stack">
     <span class="eyebrow">Contact</span><h1>Let's talk about your project</h1>
-    <p class="lead">Tell me a little about your site and what you have in mind. I'll reply within two working days with how I can help and what the next steps would be.</p>
+    <p class="lead">Tell us a little about your site and what you have in mind. We'll reply within two working days with how we can help and what the next steps would be.</p>
     <p class="muted">{AREA_LINE}</p>
     <div class="aside-card" id="book"><span class="eyebrow">Prefer to talk?</span><h3>Book a free 30-minute intro call</h3><p>A relaxed chat about your site and your ideas, what's possible, and which service fits best.</p>
       <a class="btn light" style="justify-self:start" href="{ACUITY if ACUITY_EXTERNAL else 'mailto:' + EMAIL + '?subject=Intro%20call'}"{BOOK_ATTR}>Book a call</a></div>
@@ -401,7 +401,7 @@ contact = f'''
     <label for="email">Email<input id="email" type="email" name="email" required autocomplete="email"></label>
     <fieldset class="opts"><legend>What are you interested in? <span>(tick any)</span></legend><div class="opt-grid"><label class="check"><input type="checkbox" name="Interested in: Planning drawings: new home" value="Yes"><span>Planning drawings: new home</span></label><label class="check"><input type="checkbox" name="Interested in: Planning drawings: extension or alteration" value="Yes"><span>Planning drawings: extension or alteration</span></label><label class="check"><input type="checkbox" name="Interested in: Certificate of Lawfulness" value="Yes"><span>Certificate of Lawfulness</span></label><label class="check"><input type="checkbox" name="Interested in: Concept design" value="Yes"><span>Concept design</span></label><label class="check"><input type="checkbox" name="Interested in: Spatial layouts" value="Yes"><span>Spatial layouts</span></label><label class="check"><input type="checkbox" name="Interested in: Architectural visuals" value="Yes"><span>Architectural visuals</span></label><label class="check"><input type="checkbox" name="Interested in: Measured or site survey" value="Yes"><span>Measured or site survey</span></label><label class="check"><input type="checkbox" name="Interested in: Remote drawings (no site visit)" value="Yes"><span>Remote drawings (no site visit)</span></label><label class="check"><input type="checkbox" name="Interested in: Site check" value="Yes"><span>Site check</span></label><label class="check"><input type="checkbox" name="Interested in: Paperwork for work already built" value="Yes"><span>Paperwork for work already built</span></label><label class="check"><input type="checkbox" name="Interested in: Design consultation" value="Yes"><span>Design consultation</span></label><label class="check"><input type="checkbox" name="Interested in: Not sure yet" value="Yes"><span>Not sure yet</span></label></div></fieldset>
     <label for="message">Message<textarea id="message" name="Message" required placeholder="Where is the site, and what would you like to do?"></textarea></label>
-    <label for="found"><span style="font-weight:600">How did you hear about us? <span class="muted" style="font-weight:400">(optional)</span></span><select id="found" name="How they found us" style="font:inherit;font-weight:400;color:var(--oak);background:var(--paper);border:1.5px solid var(--stone);border-radius:8px;padding:12px 14px;width:100%;margin-top:6px"><option value="">Choose one</option><option>Instagram</option><option>Facebook</option><option>Google search</option><option>Recommended by someone</option><option>A builder or trade partner</option><option>Saw my work or a sign</option><option>Other</option></select></label>
+    <label for="found"><span style="font-weight:600">How did you hear about us? <span class="muted" style="font-weight:400">(optional)</span></span><select id="found" name="How they found us" style="font:inherit;font-weight:400;color:var(--oak);background:var(--paper);border:1.5px solid var(--stone);border-radius:8px;padding:12px 14px;width:100%;margin-top:6px"><option value="">Choose one</option><option>Instagram</option><option>Facebook</option><option>Google search</option><option>Recommended by someone</option><option>A builder or trade partner</option><option>Saw our work or a sign</option><option>Other</option></select></label>
     <label class="check" for="news"><input id="news" type="checkbox" name="News and new work" value="Yes"><span>Send me occasional news and new work</span></label>
     <p class="muted" style="font-size:14px">By sending this form you agree to the <a href="privacy.html">Privacy Statement</a>.</p>
     <button class="btn" type="submit" style="justify-self:start">Send enquiry</button>
@@ -427,7 +427,7 @@ document.querySelector("form.form").addEventListener("submit", function(e){{
 thanks = f'''
 <section class="hero"><div class="wrap stack" style="max-width:720px">
   <span class="eyebrow">Message sent</span><h1>Thank you, your enquiry has been sent.</h1>
-  <p class="lead">I'll read it properly and come back to you within two working days. In the meantime, you can see drawings and ideas on Instagram.</p>
+  <p class="lead">We'll read it properly and come back to you within two working days. In the meantime, you can see drawings and ideas on Instagram.</p>
   <div class="btn-row"><a class="btn" href="{INSTAGRAM}" target="_blank" rel="noopener">Follow @studio_duchas</a><a class="btn ghost" href="index.html">Back to home</a></div>
 </div></section>'''
 
@@ -445,25 +445,25 @@ terms = legal("Legal", "Terms and Conditions", "These terms cover your use of th
  ("Information on this site", "<p>Content on this site is general information about the services offered. It is not professional advice for your project. Services, availability and prices can change, and any work is agreed in writing before it starts.</p>"),
  ("Bookings and enquiries", "<p>Sending an enquiry or booking a consultation does not create a contract for design work. A free intro call carries no obligation. Design consultations cost £95, paid by card when you book. They can be cancelled or moved free of charge up to 24 hours before, with a full refund. Later than that, the fee may be kept.</p>"),
  ("Drawings, images and copyright", "<p>All drawings, visuals, photographs and text on this site belong to Studio Dúchas unless stated otherwise. Please don't copy or reuse them without permission. Sharing a link to a page is always welcome.</p>"),
- ("Liability and law", "<p>I take care to keep this site accurate, but I can't guarantee it is always complete or available. Nothing on it limits your rights as a consumer. These terms are governed by the law of Northern Ireland.</p>"),
+ ("Liability and law", "<p>We take care to keep this site accurate, but we can't guarantee it is always complete or available. Nothing on it limits your rights as a consumer. These terms are governed by the law of Northern Ireland.</p>"),
 ], "Last updated: December 2026")
 
 privacy = legal("Legal", "Privacy Statement", "How Studio Dúchas collects, uses and looks after your personal data.", [
- ("Who I am", f"<p>Studio Dúchas is a design studio based in Northern Ireland, and is responsible for the personal data collected through this website. Contact: <a href=\"mailto:{EMAIL}\">{EMAIL}</a>.</p>"),
- ("What I collect", "<ul><li>Your name, email, message and the options you choose when you use the contact form</li><li>Your company, type of business and phone (if given) as well, when you use the trade form</li><li>Your rating, comments and the name you give, if you leave feedback or a review</li><li>Your name, email, phone (if given) and appointment details when you book a call</li><li>Your email (and name, if given), if you join the mailing list in the website footer or tick the box for news and new work</li>" + ("<li>Your phone number, WhatsApp name and messages if you message the studio on WhatsApp</li>" if WHATSAPP else "") + "</ul>"),
- ("Why I use it", "<p>To reply to your enquiry, arrange and hold consultations, and prepare a quote if you ask for one. That's because you asked me to, or because it's needed to provide a service. News emails are sent only if you opt in, a few times a year, and every one has an unsubscribe link. You can also unsubscribe at <a href=\"unsubscribe.html\">studioduchas.com/unsubscribe.html</a> or by replying to any email.</p>"),
- ("Who else handles it", "<p>Your data passes through the services that run this site: GitHub Pages (hosting), Web3Forms (delivering contact form messages by email), Supabase (storing enquiries, the mailing list and any feedback or review you choose to give, securely, in London), Cal.com (bookings), Stripe (consultation payments)" + (", WhatsApp Business (messages you choose to send on WhatsApp, run by Meta)" if WHATSAPP else "") + " and Google Workspace (email)" + (", and GoatCounter (anonymous visitor counts)" if GOATCOUNTER else "") + ". Some of these may store data outside the UK under approved safeguards. I never sell your data or share it for marketing.</p>"),
- ("How long I keep it", "<p>Enquiries that don't become projects are deleted after 12 months. Project records are kept for 6 years, for tax and insurance reasons. Mailing list details are kept until you unsubscribe.</p>"),
- ("Your rights", "<p>You can ask to see, correct or delete your data, or object to how it's used. Email me and I'll reply within one month. If you're unhappy with how I've handled your data, you can complain to the Information Commissioner's Office at <a href=\"https://ico.org.uk\" target=\"_blank\" rel=\"noopener\">ico.org.uk</a>.</p>"),
+ ("Who we are", f"<p>Studio Dúchas is a design studio based in Northern Ireland, and is responsible for the personal data collected through this website. Contact: <a href=\"mailto:{EMAIL}\">{EMAIL}</a>.</p>"),
+ ("What we collect", "<ul><li>Your name, email, message and the options you choose when you use the contact form</li><li>Your company, type of business and phone (if given) as well, when you use the trade form</li><li>Your rating, comments and the name you give, if you leave feedback or a review</li><li>Your name, email, phone (if given) and appointment details when you book a call</li><li>Your email (and name, if given), if you join the mailing list in the website footer or tick the box for news and new work</li>" + ("<li>Your phone number, WhatsApp name and messages if you message the studio on WhatsApp</li>" if WHATSAPP else "") + "</ul>"),
+ ("Why we use it", "<p>To reply to your enquiry, arrange and hold consultations, and prepare a quote if you ask for one. That's because you asked us to, or because it's needed to provide a service. News emails are sent only if you opt in, a few times a year, and every one has an unsubscribe link. You can also unsubscribe at <a href=\"unsubscribe.html\">studioduchas.com/unsubscribe.html</a> or by replying to any email.</p>"),
+ ("Who else handles it", "<p>Your data passes through the services that run this site: GitHub Pages (hosting), Web3Forms (delivering contact form messages by email), Supabase (storing enquiries, the mailing list and any feedback or review you choose to give, securely, in London), Cal.com (bookings), Stripe (consultation payments)" + (", WhatsApp Business (messages you choose to send on WhatsApp, run by Meta)" if WHATSAPP else "") + " and Google Workspace (email)" + (", and GoatCounter (anonymous visitor counts)" if GOATCOUNTER else "") + ". Some of these may store data outside the UK under approved safeguards. We never sell your data or share it for marketing.</p>"),
+ ("How long we keep it", "<p>Enquiries that don't become projects are deleted after 12 months. Project records are kept for 6 years, for tax and insurance reasons. Mailing list details are kept until you unsubscribe.</p>"),
+ ("Your rights", "<p>You can ask to see, correct or delete your data, or object to how it's used. Email us and we'll reply within one month. If you're unhappy with how we've handled your data, you can complain to the Information Commissioner's Office at <a href=\"https://ico.org.uk\" target=\"_blank\" rel=\"noopener\">ico.org.uk</a>.</p>"),
  ("Cookies and visitor counts" if GOATCOUNTER else "Cookies", ("<p>This website doesn't use cookies or advertising trackers, and its fonts are hosted on the site itself. To see how many people visit, it uses GoatCounter, a privacy-friendly counter that sets no cookies and doesn't identify you. It records only which pages are viewed, the site you came from, your browser and screen size, and your country.</p><p>" if GOATCOUNTER else "<p>This website doesn't use cookies, analytics or tracking, and its fonts are hosted on the site itself. ") + "The booking pages, run by Cal.com, and the payment page, run by Stripe, may set their own essential cookies.</p>"),
 ], "Last updated: December 2026")
 
-access = legal("Legal", "Accessibility Statement", "I want everyone to be able to use this website.", [
- ("My commitment", "<p>This site is built to work for people who use screen readers, keyboard navigation, magnification or other assistive technology.</p>"),
- ("What I've done", "<ul><li>Text and background colours chosen for clear contrast</li><li>Descriptions (alt text) on images and drawings</li><li>Clear headings and plain language throughout</li><li>Forms that can be completed using a keyboard, and a skip link to the main content</li><li>A layout that works on phones, tablets and desktops, and respects reduced-motion settings</li></ul>"),
+access = legal("Legal", "Accessibility Statement", "We want everyone to be able to use this website.", [
+ ("Our commitment", "<p>This site is built to work for people who use screen readers, keyboard navigation, magnification or other assistive technology.</p>"),
+ ("What we've done", "<ul><li>Text and background colours chosen for clear contrast</li><li>Descriptions (alt text) on images and drawings</li><li>Clear headings and plain language throughout</li><li>Forms that can be completed using a keyboard, and a skip link to the main content</li><li>A layout that works on phones, tablets and desktops, and respects reduced-motion settings</li></ul>"),
  ("Known limits", "<p>Some drawings and visuals may not fully describe their detail in text. If you need a description of any project image, or a drawing in another format, just ask.</p>"),
- ("Other formats", "<p>I'm happy to provide information by email, phone, large print or another format that suits you, and to meet in an accessible location or by video.</p>"),
- ("Feedback", f"<p>If anything on the site is hard to use, please tell me at <a href=\"mailto:{EMAIL}\">{EMAIL}</a>. I aim to reply within five working days and fix problems where I can.</p>"),
+ ("Other formats", "<p>We're happy to provide information by email, phone, large print or another format that suits you, and to meet in an accessible location or by video.</p>"),
+ ("Feedback", f"<p>If anything on the site is hard to use, please tell us at <a href=\"mailto:{EMAIL}\">{EMAIL}</a>. We aim to reply within five working days and fix problems where we can.</p>"),
 ], "Last reviewed: December 2026")
 
 legalhub = f'''<section class="hero"><div class="wrap legal stack">
@@ -508,7 +508,7 @@ pricing = f'''
   <p class="lead">Every project gets a written, fixed-fee quote before any work starts. Prices below are starting points, so you know what to expect before we talk. Larger or more complex projects are quoted individually.</p>{FEE_LINK}
 </div></section>
 <section style="padding-top:8px;padding-bottom:8px"><div class="wrap">
-  <div class="founding"><span class="eyebrow">2027 launch offer</span><p><strong>The studio is new, so every project booked before the end of 2027 gets launch prices,</strong> shown below. Every planning drawings job also includes one free concept visual of your design.</p></div>
+  <div class="founding"><span class="eyebrow">2027 launch offer</span><p><strong>The studio is new, so every project booked before the end of 2027 gets launch prices,</strong> shown below. Extensions, dormers, full planning and reserved matters also include one free concept visual of your design.</p></div>
 </div></section>
 <section><div class="wrap">
   <div class="pgroup" id="consult"><span class="eyebrow">Start here</span><h2>Consultations</h2>
@@ -530,8 +530,8 @@ pricing = f'''
     {prow("Two-storey extension", "As above, for larger or two-storey additions.", "795", "1,550")}
     {prow("Certificate of Lawfulness", "Drawings to confirm your project doesn't need full planning permission. For homes in Northern Ireland.", "395", "550")}
     {prow("Loft or garage conversion", "Survey, existing and proposed plans and elevations, and in Northern Ireland a Certificate of Lawfulness application if planning permission isn't needed. If your loft needs a dormer, see the dormer price above.", "395", "550")}
-    {prow("Work already built without paperwork", "For homes in Northern Ireland, often before a sale. I draw what was built and prepare the application to put it right, either a Certificate of Lawfulness or retrospective planning permission. The council makes the decision, so approval can't be guaranteed. Building Control approval is separate.", "395", "550")}
-    {prow("Remote drawings · no site visit", "For a single-storey extension or dormer. You send your measurements, photos and a rough sketch, and I draw existing and proposed plans and elevations, plus site and location plans, ready for you to submit. Submission and support can be added.", REMOTE[0], REMOTE[1])}
+    {prow("Work already built without paperwork", "For homes in Northern Ireland, often before a sale. We draw what was built and prepare the application to put it right, either a Certificate of Lawfulness or retrospective planning permission. The council makes the decision, so approval can't be guaranteed. Building Control approval is separate.", "395", "550")}
+    {prow("Remote drawings · no site visit", "For a single-storey extension or dormer. You send your measurements, photos and a rough sketch, and we draw existing and proposed plans and elevations, plus site and location plans, ready for you to submit. Submission and support can be added.", REMOTE[0], REMOTE[1])}
   </div>
   <div class="pgroup" id="visuals"><span class="eyebrow">03</span><h2>Architectural Visuals</h2>
     {prow("Concept visual", "A single clear image to test an idea or explain a design.", "125", "175")}
@@ -540,20 +540,20 @@ pricing = f'''
   </div>
   <div class="pgroup" id="surveys"><span class="eyebrow">04</span><h2>Surveys</h2>
     {prow("Measured survey of a house", "A site visit to measure your house, drawn up as existing floor plans and elevations, sent as PDF. For a typical house up to about 150 m². Already included in every extension and Certificate of Lawfulness job, except remote drawings.", SURVEY[0], SURVEY[1])}
-    <div class="prow"><div><h3>Topographical survey · add-on</h3><p class="muted">Can be added to any service above. A site survey sourced through the studio from a trusted local surveyor, and checked before it's used as the base for your design. The price depends on the site and project.</p></div><div class="pp"><span class="now" style="font-size:22px">Priced at quote</span></div></div>
+    <div class="prow"><div><h3>Topographical survey · add-on</h3><p class="muted">Can be added to any service above. A site survey sourced through the studio from a local surveyor, and checked before it's used as the base for your design. The price depends on the site and project.</p></div><div class="pp"><span class="now" style="font-size:22px">Priced at quote</span></div></div>
   </div>
 </div></section>
 <section class="band-paper" id="costs"><div class="wrap">
   <div class="stack" style="max-width:640px"><span class="eyebrow">Good to know</span><h2>What your fee covers, and what else to budget for</h2></div>
   <div class="costs">
     <div class="stack-sm"><h3>Included in the fee</h3>
-      <ul class="ticks"><li>A fixed quote in writing before work starts</li><li>One round of changes on each stage</li><li>Drawings sent as PDF, ready to submit or print</li><li>Travel within 15 miles of Derry</li><li>One free concept visual of your design with every planning drawings job</li></ul></div>
+      <ul class="ticks"><li>A fixed quote in writing before work starts</li><li>One round of changes on each stage</li><li>Drawings sent as PDF, ready to submit or print</li><li>Travel within 15 miles of Derry</li><li>One free concept visual of your design with an extension, dormer, full planning or reserved matters job (not remote drawings)</li></ul></div>
     <div class="stack-sm"><h3>Added to your quote if needed</h3>
       <ul class="ticks"><li>Official map and licence for the site location plan (Ordnance Survey, or Tailte Éireann in Donegal): £{OS_MAP} on every planning application</li><li>Topographical survey, sourced through the studio: priced in your quote, as it depends on the site and project</li><li>Travel beyond 15 miles of Derry: 45p a mile</li><li>Extra work beyond the quote: £40 an hour, always agreed with you first</li><li>Building Regulations drawings, if you want them: discussed and quoted case by case</li></ul></div>
     <div class="stack-sm"><h3>Paid separately, to others</h3>
       <ul class="ticks no"><li>The council's planning fee, paid to the council: £347 for a householder application in Northern Ireland and about £174 for a Certificate of Lawfulness for a planned extension. For a new home it depends on the application and site</li><li>A structural engineer, if the design needs one</li><li>Surveys and reports the site may need, such as a tree, bat or drainage survey</li><li>Building control fees, if your project needs Building Regulations approval</li></ul></div>
   </div>
-  <p class="muted" style="font-size:14px;margin-top:28px">Everything I charge is listed on your written quote, and the quote is fixed. I'll tell you early on which of the "paid separately" costs your project is likely to need. Payment: 50% to start, 50% on completion. No VAT is charged.</p>
+  <p class="muted" style="font-size:14px;margin-top:28px">Everything we charge is listed on your written quote, and the quote is fixed. We'll tell you early on which of the "paid separately" costs your project is likely to need. Payment: 50% to start, 50% on completion. No VAT is charged on Northern Ireland projects. For Donegal, your written quote will confirm whether VAT applies.</p>
 </div></section>
 <section id="faq"><div class="wrap" style="max-width:820px">
   <div class="stack"><span class="eyebrow">Questions</span><h2>Common questions</h2></div>
@@ -595,11 +595,11 @@ review = f'''<section class="hero"><div class="wrap stack" style="max-width:640p
   <label for="rvn" style="font-weight:600">Name to show <span class="muted" style="font-weight:400">(for example, Aoife, Derry)</span></label>
   <input id="rvn" type="text" maxlength="60" required autocomplete="given-name">
   <label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="rvok" style="width:20px;height:20px;margin-top:2px;accent-color:var(--slate)"> <span>I'm happy for Studio Dúchas to show this review, with the name above, on its website and social media.</span></label>
-  <p class="muted" style="font-size:14px">Your review comes straight to me. See the <a href="privacy.html">Privacy Statement</a>.</p>
+  <p class="muted" style="font-size:14px">Your review comes straight to us. See the <a href="privacy.html">Privacy Statement</a>.</p>
   <div class="btn-row"><button class="btn" type="submit" id="rvSend">Send review</button></div>
-  <p id="rvErr" style="color:#a4462f;display:none">Sorry, that didn't send. Please try again, or just reply to my email instead.</p>
+  <p id="rvErr" style="color:#a4462f;display:none">Sorry, that didn't send. Please try again, or just reply to our email instead.</p>
 </form>
-<div id="rvDone" class="stack" style="display:none"><h2>Thank you so much</h2><p class="lead">I really appreciate you taking the time. Good luck with the next stage of your project.</p><div class="btn-row"><a class="btn ghost" href="index.html">Visit the website</a></div></div>
+<div id="rvDone" class="stack" style="display:none"><h2>Thank you so much</h2><p class="lead">We really appreciate you taking the time. Good luck with the next stage of your project.</p><div class="btn-row"><a class="btn ghost" href="index.html">Visit the website</a></div></div>
 </div></section>
 <script>
 (function(){{
@@ -626,15 +626,15 @@ FB_REASONS = ["The price", "I went with another designer", "The project is on ho
 feedback = f'''<section class="hero"><div class="wrap stack" style="max-width:640px">
 <span class="eyebrow">Quick feedback</span>
 <h1>Thank you for considering Studio Dúchas</h1>
-<p class="lead">If you have a moment, what made you decide not to go ahead? Tap whichever fits best. Your answer comes straight to me and nowhere else, and there are no wrong answers.</p>
+<p class="lead">If you have a moment, what made you decide not to go ahead? Tap whichever fits best. Your answer comes straight to us and nowhere else, and there are no wrong answers.</p>
 <form id="fb" class="stack" style="margin-top:8px">
   <div class="fbopts" style="display:grid;gap:10px">{"".join(f'<label class="fbopt" style="display:flex;gap:12px;align-items:center;background:var(--paper,#fff);border:1.5px solid var(--stone);border-radius:10px;padding:14px 16px;cursor:pointer;font-weight:500"><input type="radio" name="r" value="{r}" required style="accent-color:var(--slate);width:20px;height:20px"> {r}</label>' for r in FB_REASONS)}</div>
   <label for="fbc" style="font-weight:600">Anything you'd like to add? (optional)</label>
   <textarea id="fbc" maxlength="1000" placeholder="Even one line really helps." style="min-height:110px"></textarea>
   <div class="btn-row"><button class="btn" type="submit" id="fbSend">Send feedback</button></div>
-  <p id="fbErr" style="color:#a4462f;display:none">Sorry, that didn't send. Please try again, or just reply to my email instead.</p>
+  <p id="fbErr" style="color:#a4462f;display:none">Sorry, that didn't send. Please try again, or just reply to our email instead.</p>
 </form>
-<div id="fbDone" class="stack" style="display:none"><h2>Thank you, that really helps</h2><p class="lead">I appreciate you taking the time. If anything changes in the future, I'd be delighted to help with your project.</p><div class="btn-row"><a class="btn ghost" href="index.html">Visit the website</a></div></div>
+<div id="fbDone" class="stack" style="display:none"><h2>Thank you, that really helps</h2><p class="lead">We appreciate you taking the time. If anything changes in the future, we'd be delighted to help with your project.</p><div class="btn-row"><a class="btn ghost" href="index.html">Visit the website</a></div></div>
 </div></section>
 <style>.fbopt:has(input:checked){{border-color:var(--slate);box-shadow:0 0 0 3px rgba(79,107,110,.18)}}</style>
 <script>
@@ -663,7 +663,7 @@ unsubscribe = f'''<section class="hero"><div class="wrap stack" style="max-width
   <div class="btn-row"><button class="btn" type="submit" id="unB">Unsubscribe</button></div>
   <p id="unErr" style="color:#a4462f;display:none">Sorry, that didn't work. Please try again, or reply "unsubscribe" to any email.</p>
 </form>
-<div id="unDone" class="stack" style="display:none"><h2>You're unsubscribed</h2><p class="lead">You won't get any more news emails. If you're working with me on a project, emails about your project will still come as normal.</p><div class="btn-row"><a class="btn ghost" href="index.html">Visit the website</a></div></div>
+<div id="unDone" class="stack" style="display:none"><h2>You're unsubscribed</h2><p class="lead">You won't get any more news emails. If you're working with us on a project, emails about your project will still come as normal.</p><div class="btn-row"><a class="btn ghost" href="index.html">Visit the website</a></div></div>
 </div></section>
 <script>
 (function(){{
@@ -703,7 +703,7 @@ trade = f'''
 
 <section id="trade-pricing"><div class="wrap grid-2" style="align-items:start">
   <div class="stack"><span class="eyebrow">Trade pricing</span><h2>Priced on enquiry</h2>
-    <p class="lead">Every business works differently, so trade work is quoted to suit the job, the volume and how often we work together. Tell me what you have coming up and I'll send a clear, fixed quote.</p>
+    <p class="lead">Every business works differently, so trade work is quoted to suit the job, the volume and how often we work together. Tell us what you have coming up and we'll send a clear, fixed quote.</p>
     <div class="btn-row"><a class="btn" href="#trade-form">Ask for a trade quote</a></div></div>
   <div class="stack">
     <div class="bundle"><div><h3>More than one plot or house type</h3><p class="muted">House types are drawn once and reused, so each extra plot on the same site costs less.</p></div></div>
@@ -728,13 +728,13 @@ trade = f'''
 
 <section><div class="wrap grid-2" style="align-items:start">
   <div class="stack"><span class="eyebrow">Working together</span><h2>Good work goes both ways</h2></div>
-  <div class="stack"><p class="lead">When a client needs a builder, an engineer or an interior designer, I recommend trusted partners in my handover pack. Work with me and you'll be on that list, with your permission.</p>
+  <div class="stack"><p class="lead">When a client needs a builder, an engineer or an interior designer, we recommend trusted partners in our handover pack. Work with us and you'll be on that list, with your permission.</p>
   <p class="muted">There are no referral fees either way. Clients get honest recommendations, and good trades get good work.</p></div>
 </div></section>
 
 <section class="band-paper" id="trade-form"><div class="wrap grid-2" style="align-items:start">
   <div class="stack"><span class="eyebrow">Get started</span><h2>Open a trade account</h2>
-    <p class="lead">Tell me about your business and the kind of work you have coming up. I'll reply within two working days to arrange a short call.</p>
+    <p class="lead">Tell us about your business and the kind of work you have coming up. We'll reply within two working days to arrange a short call.</p>
     <p class="muted">Or email <a href="mailto:{EMAIL}">{EMAIL}</a>, or send a quick message on WhatsApp.</p>{WA_BTN}</div>
   <form class="form" id="tradeF" action="https://api.web3forms.com/submit" method="POST">
     <input type="hidden" name="access_key" value="{FORM_KEY}">
@@ -771,20 +771,20 @@ def mini(title, text, price): return f'<div class="tcard"><h3>{title}</h3><p cla
 HOLD = '<figure style="margin:0"><div class="ph" role="img" aria-label="Image coming soon"><img src="img/logo-stacked-lime.svg" alt=""></div></figure>'
 
 EXT_QS = [
- ("Do I need planning permission for my extension?", 'Not always. In Northern Ireland, many single-storey rear extensions are permitted development if they stay within set limits. <a href="journal-extension-planning-permission-northern-ireland.html">Read the guide to those limits</a>, or ask me on a free intro call.'),
- ("Can you help if an extension was built without permission?", "Yes, for homes in Northern Ireland. I draw what was built and prepare either a Certificate of Lawfulness or a retrospective planning application. The council makes the decision, so I'll tell you what I think your chances are before you commit."),
- ("Can you draw it without visiting?", "Yes, for a single-storey extension or dormer. You send measurements, photos and a rough sketch, and I draw from those. It costs less, and a site visit is still the safer route for a complicated house."),
+ ("Do I need planning permission for my extension?", 'Not always. In Northern Ireland, many single-storey rear extensions are permitted development if they stay within set limits. <a href="journal-extension-planning-permission-northern-ireland.html">Read the guide to those limits</a>, or ask us on a free intro call.'),
+ ("Can you help if an extension was built without permission?", "Yes, for homes in Northern Ireland. We draw what was built and prepare either a Certificate of Lawfulness or a retrospective planning application. The council makes the decision, so we'll tell you what we think your chances are before you commit."),
+ ("Can you draw it without visiting?", "Yes, for a single-storey extension or dormer. You send measurements, photos and a rough sketch, and we draw from those. It costs less, and a site visit is still the safer route for a complicated house."),
  ("What about Building Regulations?", "Most extensions and loft conversions need Building Control approval as well as any planning permission. Building Regulations drawings are considered case by case, and quoted separately."),
 ]
 extensions = f'''
 <section class="hero"><div class="wrap grid-2">
   <div class="stack"><span class="eyebrow"><a href="services.html" style="color:inherit">Services</a> · Extensions</span><h1>House extensions, drawn and ready for planning</h1>
   <p class="lead">Planning drawings for extensions, dormers, loft and garage conversions across Derry, the North West and Donegal. You get a fixed fee before any work starts.</p>
-  <div class="btn-row" style="margin-top:8px"><a class="btn" href="contact.html">Tell me about your extension</a><a class="btn ghost" href="pricing.html#extensions">See full pricing</a></div></div>
+  <div class="btn-row" style="margin-top:8px"><a class="btn" href="contact.html">Tell us about your extension</a><a class="btn ghost" href="pricing.html#extensions">See full pricing</a></div></div>
   {HOLD}
 </div></section>
 <section class="band-paper"><div class="wrap">
-  <div class="stack" style="max-width:640px"><span class="eyebrow">What I draw</span><h2>From a back kitchen to a bigger house</h2></div>
+  <div class="stack" style="max-width:640px"><span class="eyebrow">What we draw</span><h2>From a back kitchen to a bigger house</h2></div>
   <div class="tcards">
     {mini("Single-storey or dormer", "A bigger kitchen, a sunroom, or a loft room with a dormer.", "from £595")}
     {mini("Two-storey", "Extra bedrooms above a bigger ground floor.", "from £795")}
@@ -795,12 +795,12 @@ extensions = f'''
 </div></section>
 <section><div class="wrap grid-2" style="align-items:start">
   <div class="stack"><span class="eyebrow">What you get</span><h2>Everything the council needs to see</h2></div>
-  <div class="stack"><ul class="ticks"><li>A site visit and measured survey of your house</li><li>Layout options as hand sketches for single and two-storey extensions, so you can choose before anything is fixed</li><li>Existing and proposed plans and elevations, with sections where needed</li><li>Site and location plans</li><li>The application prepared and submitted, with the council's questions answered</li><li>One free concept visual of your design</li></ul>
-  <p class="muted">This brings together my <a href="services.html#surveys">survey</a>, <a href="services.html#concept">concept design</a> and <a href="services.html#planning">planning drawings</a> services.</p></div>
+  <div class="stack"><ul class="ticks"><li>A site visit and measured survey of your house</li><li>Layout options as hand sketches for single and two-storey extensions, so you can choose before anything is fixed</li><li>Existing and proposed plans and elevations, with sections where needed</li><li>Site and location plans</li><li>The application prepared and submitted, with the council's questions answered</li><li>One free concept visual of your design, with an extension or dormer</li></ul>
+  <p class="muted">This brings together our <a href="services.html#surveys">survey</a>, <a href="services.html#concept">concept design</a> and <a href="services.html#planning">planning drawings</a> services.</p></div>
 </div></section>
 <section class="band-slate"><div class="wrap grid-2" style="align-items:start">
   <div class="stack"><span class="eyebrow">Planning permission</span><h2>You might not need it</h2></div>
-  <div class="stack"><p class="lead">In Northern Ireland, a smaller extension can often go ahead without planning permission. A Certificate of Lawfulness puts that in writing, which helps when you sell.</p><p>Donegal has its own rules and its own process, and I'll explain what applies to your house.</p>
+  <div class="stack"><p class="lead">In Northern Ireland, a smaller extension can often go ahead without planning permission. A Certificate of Lawfulness puts that in writing, which helps when you sell.</p><p>Donegal has its own rules and its own process, and we'll explain what applies to your house.</p>
   <a class="btn light" style="justify-self:start" href="journal-extension-planning-permission-northern-ireland.html">Read the Northern Ireland guide</a></div>
 </div></section>
 <section><div class="wrap" style="max-width:820px"><div class="stack"><span class="eyebrow">Questions</span><h2>Common questions</h2></div>{qa(EXT_QS)}</div></section>
@@ -808,16 +808,16 @@ extensions = f'''
 
 NEW_QS = [
  ("Should I apply for outline or full planning first?", "Outline is useful when you need to know whether a house is acceptable in principle, for example before you buy or sell a site. If you already own the site and know what you want, going straight to full planning can save a step."),
- ("Can you look at a site before I buy it?", f"Yes. A site check costs £{SITE_CHECK[0]} at launch prices. I visit, look at the planning history and policy, and send a short written note on what's likely to be acceptable. It isn't a guarantee of permission, and the fee comes off your outline planning fee if you go ahead."),
+ ("Can you look at a site before I buy it?", f"Yes. A site check costs £{SITE_CHECK[0]} at launch prices. We visit, look at the planning history and policy, and send a short written note on what's likely to be acceptable. It isn't a guarantee of permission, and the fee comes off your outline planning fee if you go ahead."),
  ("Is it harder to get permission in the countryside?", "It can be. Rural sites have extra policy tests in Northern Ireland, and in rural Donegal the council may ask you to show a housing need in the area. It's worth checking this before you spend money on a design."),
- ("What does the council charge?", "In Northern Ireland, the planning fee for one new house is £515 for outline or reserved matters and £1,035 for full planning. You pay that to the council, separately from my fee. Donegal has its own fees."),
- ("Will I need other surveys?", "Often a topographical survey, which I can source for you. Some sites also need a drainage, tree or wildlife report. I'll tell you early on which ones are likely."),
+ ("What does the council charge?", "In Northern Ireland, the planning fee for one new house is £515 for outline or reserved matters and £1,035 for full planning. You pay that to the council, separately from our fee. Donegal has its own fees."),
+ ("Will I need other surveys?", "Often a topographical survey, which we can source for you. Some sites also need a drainage, tree or wildlife report. We'll tell you early on which ones are likely."),
 ]
 newhomes = f'''
 <section class="hero"><div class="wrap grid-2">
   <div class="stack"><span class="eyebrow"><a href="services.html" style="color:inherit">Services</a> · New homes</span><h1>A new home that suits its site</h1>
   <p class="lead">Design and planning drawings for one-off and replacement houses across Derry, the North West and Donegal, starting with the land and how you want to live on it.</p>
-  <div class="btn-row" style="margin-top:8px"><a class="btn" href="contact.html">Tell me about your site</a><a class="btn ghost" href="pricing.html#planning">See full pricing</a></div></div>
+  <div class="btn-row" style="margin-top:8px"><a class="btn" href="contact.html">Tell us about your site</a><a class="btn ghost" href="pricing.html#planning">See full pricing</a></div></div>
   {HOLD}
 </div></section>
 <section class="band-paper"><div class="wrap">
@@ -833,11 +833,11 @@ newhomes = f'''
 <section><div class="wrap grid-2" style="align-items:start">
   <div class="stack"><span class="eyebrow">What you get</span><h2>With full planning</h2></div>
   <div class="stack"><ul class="ticks"><li>A site visit, photos and a planning policy check</li><li>Two or three design options as sketches, showing the layout and where the house sits</li><li>Floor plans, elevations and sections</li><li>Site layout, location plan and a landscaping outline</li><li>A design statement</li><li>The application submitted, with the council's questions answered until a decision</li><li>One free concept visual of your design</li></ul>
-  <p class="muted">This brings together my <a href="services.html#concept">concept design</a>, <a href="services.html#planning">planning drawings</a> and <a href="services.html#visuals">visuals</a> services.</p></div>
+  <p class="muted">This brings together our <a href="services.html#concept">concept design</a>, <a href="services.html#planning">planning drawings</a> and <a href="services.html#visuals">visuals</a> services.</p></div>
 </div></section>
 <section class="band-slate"><div class="wrap grid-2" style="align-items:start">
   <div class="stack"><span class="eyebrow">Approach</span><h2>The site comes first</h2></div>
-  <div class="stack"><p class="lead">Before drawing a house, I look at the sun, the wind, the views, the road and the buildings around it.</p><p>Older homes in this part of the country were placed with care: tucked into the land, sheltered and turned to the light. Those lessons still make a warmer and more comfortable house.</p></div>
+  <div class="stack"><p class="lead">Before drawing a house, we look at the sun, the wind, the views, the road and the buildings around it.</p><p>Older homes in this part of the country were placed with care: tucked into the land, sheltered and turned to the light. Those lessons still make a warmer and more comfortable house.</p></div>
 </div></section>
 <section><div class="wrap" style="max-width:820px"><div class="stack"><span class="eyebrow">Questions</span><h2>Common questions</h2></div>{qa(NEW_QS)}</div></section>
 {CTA}'''
@@ -884,7 +884,7 @@ if os.environ.get("QUOTE_BUILDER", "1") == "1":
     def pkg(pid, name):
         return {"id": pid, "name": name, "stages": [{"name": n, "f": a, "s": b, "inc": inc} for n, a, b, inc in PK[pid][3]]}
     qdata = {"rate": 40, "osMap": OS_MAP,
-     "tierNote": {"f": "2027 launch prices apply. One free concept visual of your design is included with planning drawings.", "s": ""},
+     "tierNote": {"f": "2027 launch prices apply.", "v": "One free concept visual of your design is included.", "s": ""},
      "notIncluded": ["Council planning fees, paid directly to the council (about £347 for a householder application, about £174 for a Certificate of Lawfulness for a planned extension or £347 if it is already built; for a new home it depends on the application and site)",
                      "Structural engineering and calculations", "Topographical, drainage, tree, bat or other specialist surveys",
                      "Building Regulations drawings (can be discussed and quoted separately, case by case) and building control fees", "Travel beyond 15 miles of Derry, unless listed above"],

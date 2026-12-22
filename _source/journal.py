@@ -40,9 +40,9 @@ ARTICLES = [
 <p><small>Checked on 22 December 2026 against the <a href="https://www.legislation.gov.uk/nisr/2015/70/schedule/part/1/made">permitted development rules for houses</a>, the <a href="https://www.legislation.gov.uk/nisr/2025/49/made">2025 planning fees</a>, the <a href="https://www.legislation.gov.uk/nia/2011/25/section/132">enforcement time limits</a> and <a href="https://www.derrystrabane.com/services/building-control/frequently-asked-questions">Derry City and Strabane's Building Control advice</a>. This is general guidance, not advice on your house. The rules are different in Donegal.</small></p>""",
   "href": "house-extensions.html", "cta": "See house extensions"},
  {"slug": "bubbles-first-walls-later", "date": "2026-12-19", "title": "Bubbles first, walls later",
-  "summary": "Before drawing a single wall, I sketch a bubble diagram of how the rooms connect. Here's why it makes for a better plan.",
+  "summary": "Before drawing a single wall, we sketch a bubble diagram of how the rooms connect. Here's why it makes for a better plan.",
   "alt": "Concept sketch: a bubble diagram of garden, living, kitchen, hall, bath and bed joined by lines, with an arrow to a simple floor plan of the same rooms.",
-  "body": """<p>Before I draw a single wall, I draw bubbles. Each bubble is a room or space, and a line between two bubbles means "these need to be next to each other".</p>
+  "body": """<p>Before we draw a single wall, we draw bubbles. Each bubble is a room or space, and a line between two bubbles means "these need to be next to each other".</p>
 <h2>Start with the links</h2>
 <p>The kitchen should open to the living room. The living room should open to the garden. The hall should lead straight to the kitchen, and the bathroom should be close to the bedroom. Once those links are right, the plan almost draws itself.</p>
 <p>If you start with walls, it's easy to end up with a lovely room in the wrong place.</p>
@@ -61,7 +61,7 @@ ARTICLES = [
 <li>A north point and a scale, so the planners can find and measure it</li></ul>
 <h2>Why the red line matters</h2>
 <p>The red line sets out exactly what you're asking permission for. It needs to include everything the works will touch, such as visibility splays, new entrances and drainage. If part of the work falls outside it, the council may ask for a new plan, and the clock can start again.</p>
-<p>It's the first drawing in every planning set I prepare, whether the project is in Northern Ireland or Donegal.</p>""",
+<p>It's the first drawing in every planning set we prepare, whether the project is in Northern Ireland or Donegal.</p>""",
   "service": "planning", "cta": "See planning drawings"},
 ]
 

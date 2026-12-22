@@ -53,6 +53,6 @@ def build(CTA):
   <div class="btn-row"><button class="btn ghost" onclick="window.print()">Print or save as PDF</button></div>
 </div></section>
 <section style="padding-top:8px"><div class="wrap">{blocks}
-<p class="muted" style="font-size:14px">Added to each planning application: £60 for the Ordnance Survey map and licence used for the site location plan. Not included: council planning fees, structural engineer, topographical or specialist surveys, Building Regulations drawings (these can be discussed and quoted case by case). No VAT is charged. Your written quote is fixed before work starts.</p>
+<p class="muted" style="font-size:14px">Added to each planning application: £60 for the Ordnance Survey map and licence used for the site location plan. Not included: council planning fees, structural engineer, topographical or specialist surveys, Building Regulations drawings (these can be discussed and quoted case by case). No VAT is charged on Northern Ireland projects. For Donegal, your written quote will confirm whether VAT applies. Your written quote is fixed before work starts.</p>
 </div></section>
 {CTA}'''

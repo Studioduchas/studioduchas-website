@@ -202,6 +202,7 @@ for (const g of DATA.groups) {
 }
 $("svc").insertAdjacentHTML("beforeend", html);
 $("rate").textContent = DATA.rate; $("osP").textContent = DATA.osMap;
+const VISUAL_JOBS = ["ext1","ext2","newhome","rm"];
 const ALL = {}; DATA.groups.forEach(g=>g.items.forEach(s=>ALL[s.id]=s));
 const price = o => tier==="f" ? o.f : o.s;
 
@@ -300,7 +301,7 @@ function render(){
   ${st.note?`<p class="note">${esc(st.note)}</p>`:`<p class="note">Thank you for asking Studio Dúchas to help with your project. This quote sets out what's included and what it will cost.</p>`}
   <h2>Your quote</h2>
   <table><tr><th>Item</th><th class="a">Fee</th></tr>${rows}</table>
-  <p class="small">No VAT is charged. The fee is fixed for the work described. Any extra work is agreed with you in writing first, at £${DATA.rate} an hour. ${DATA.tierNote[tier]}</p>
+  <p class="small">No VAT is charged. The fee is fixed for the work described. Any extra work is agreed with you in writing first, at £${DATA.rate} an hour. ${DATA.tierNote[tier]}${tier==="f" && VISUAL_JOBS.some(id=>st.sel[id]) ? " "+DATA.tierNote.v : ""}</p>
   <h2>Payment</h2>
   <table><tr><td>On acceptance, before work starts (${up}%)</td><td class="a">${gbp(total*up/100)}</td></tr>
   <tr><td>On completion (${100-up}%)</td><td class="a">${gbp(total*(100-up)/100)}</td></tr></table>
