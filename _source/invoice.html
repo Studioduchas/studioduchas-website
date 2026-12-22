@@ -236,7 +236,7 @@ function render(){
   $("sheet").innerHTML = `
   <div class="qhead"><img src="img/logo-stacked-lime.svg" alt="Studio Dúchas"><div class="meta"><b>${title}</b>${esc(s.num)}<br>Date ${fmtDate(s.date)}<br>${s.paid?"Paid with thanks":"Due by "+due}${s.supplied&&["bal","stage","custom"].includes(type)?"<br>Work finished "+fmtDate(s.supplied):""}${s.qref?"<br>Quote "+esc(s.qref):""}${s.biz&&s.po?"<br>Your PO "+esc(s.po):""}</div></div>
   <div class="to"><div><div class="k">Billed to</div>${s.biz?`${esc(s.co)||'<span class="empty">Company name</span>'}${s.coNo?" (company no. "+esc(s.coNo)+")":""}${s.client?"<br>FAO "+esc(s.client):""}`:(esc(s.client)||'<span class="empty">Client name</span>')}${s.addr?"<br>"+esc(s.addr):""}${s.email?"<br>"+esc(s.email):""}</div>
-  <div><div class="k">Project</div>${esc(s.project)||'<span class="empty">Project</span>'}${s.site&&s.site.trim()!==(s.addr||"").trim()?"<br>"+esc(s.site):""}</div></div>
+  <div><div class="k">Project</div>${esc(s.project)||'<span class="empty">Project</span>'}${s.site.trim()&&!(s.addr||"").toLowerCase().includes(s.site.trim().toLowerCase())?"<br>"+esc(s.site):""}</div></div>
   <table><tr><th>Description</th><th class="a">Amount</th></tr>${rows}</table>
   <div class="due"><span>${s.paid?"Amount paid":cashOnly?"Amount due <b style=\"font-family:Karla;font-size:15px;font-weight:700\">in cash</b>":"Amount due"}${cashOnly&&!s.paid?`<br><span class="small">Includes the ${cashPct()}% cash discount. ${quote?`If paying another way, the ${cashPct()===5?"standard fee":"5% pay-in-full price"} of ${gbp(quote.total*(cashPct()===5?1:0.95))} applies.`:""}</span>`:""}</span>${s.paid?`<div class="stamp">PAID<small>${fmtDate(s.paidOn)} · ${esc(s.paidBy)}</small></div>`:""}<b>${gbp(total)}</b></div>
   <p class="small">No VAT is charged.</p>
@@ -254,7 +254,7 @@ function renderCn(s, total, me){
   $("sheet").innerHTML = `
   <div class="qhead"><img src="img/logo-stacked-lime.svg" alt="Studio Dúchas"><div class="meta"><b>Credit note</b>${esc(s.num)}<br>Date ${fmtDate(s.date)}${s.cnOf?"<br>Against invoice "+esc(s.cnOf):""}${s.qref?"<br>Quote "+esc(s.qref):""}</div></div>
   <div class="to"><div><div class="k">Credited to</div>${s.biz?`${esc(s.co)||'<span class="empty">Company name</span>'}${s.client?"<br>FAO "+esc(s.client):""}`:(esc(s.client)||'<span class="empty">Client name</span>')}${s.addr?"<br>"+esc(s.addr):""}${s.email?"<br>"+esc(s.email):""}</div>
-  <div><div class="k">Project</div>${esc(s.project)||'<span class="empty">Project</span>'}${s.site&&s.site.trim()!==(s.addr||"").trim()?"<br>"+esc(s.site):""}</div></div>
+  <div><div class="k">Project</div>${esc(s.project)||'<span class="empty">Project</span>'}${s.site.trim()&&!(s.addr||"").toLowerCase().includes(s.site.trim().toLowerCase())?"<br>"+esc(s.site):""}</div></div>
   <table><tr><th>Description</th><th class="a">Credit</th></tr>${rows}</table>
   <div class="due"><span>Total credited${s.paid?`<br><span class="small">${refund?"Refunded":"Taken off the next invoice"}</span>`:""}</span>${s.paid?`<div class="stamp">${refund?"REFUNDED":"APPLIED"}<small>${fmtDate(s.paidOn)}${refund?" · "+esc(s.cnHow.replace("Refund ","").replace(/^by |^in |^to /,"")):""}</small></div>`:""}<b>${gbp(cr)}</b></div>
   <p class="small">No VAT is charged.</p>
