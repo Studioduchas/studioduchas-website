@@ -720,7 +720,7 @@ trade = f'''
     <p class="lead">Every business works differently, so trade work is quoted to suit the job, the volume and how often we work together. Tell us what you have coming up and we'll send a clear, fixed quote.</p>
     <div class="btn-row"><a class="btn" href="#trade-form">Ask for a trade quote</a></div></div>
   <div class="stack">
-    <div class="bundle"><div><h3>More than one plot or house type</h3><p class="muted">House types are drawn once and reused, so each extra plot on the same site costs less.</p></div></div>
+    <div class="bundle"><div><h3>More than one plot or house type</h3><p class="muted">House types are drawn once and reused, so each extra plot on the same site costs less. Interior plans for several homes, ordered together, cost less each too.</p></div></div>
     <div class="bundle"><div><h3>Visual packs</h3><p class="muted">Several concept or photoreal images of one project, priced together for less than buying them one at a time.</p></div></div>
     <div class="bundle"><div><h3>Repeat work</h3><p class="muted">Regular work through the year gets better rates. The more we work together, the better it gets.</p></div></div>
     <div class="bundle"><div><h3>Small developments</h3><p class="muted">Site layout, house types, plot drawings and the planning application priced as parts, instead of a full fee per house. Larger schemes are quoted individually.</p></div></div>
@@ -938,6 +938,12 @@ if os.environ.get("QUOTE_BUILDER", "1") == "1":
         {"id": "dexist", "name": "Your existing house type", "f": 295, "s": 295, "qty": 1, "trade": 1, "inc": "Your own standard type drawn up for planning"},
         {"id": "dplot", "name": "Plot drawings", "f": 75, "s": 75, "qty": 1, "unit": "plot", "trade": 1, "inc": "Handing, levels and boundaries for each plot"},
         {"id": "dapp", "name": "Application pack", "f": 425, "s": 425, "qty": 1, "os": 1, "trade": 1, "inc": "Forms, design statement, submission and liaison until a decision"}]},
+      {"name": "Trade: interior plans, each extra home (20% off, enter how many)", "trade": 1, "items": [
+        {"id": "xlayout", "name": "Extra home, layout plan", "f": 120, "s": 200, "qty": 1, "trade": 1, "inc": "Ordered together with the first home"},
+        {"id": "xlighting", "name": "Extra home, lighting plan", "f": 76, "s": 116, "qty": 1, "trade": 1, "inc": "Ordered together with the first home. Positions only: no calculations or system design"},
+        {"id": "xmep", "name": "Extra home, M&E plan", "f": 116, "s": 172, "qty": 1, "trade": 1, "inc": "Ordered together with the first home. Positions only: no calculations or system design"},
+        {"id": "xlightmep", "name": "Extra home, lighting and M&E plans", "f": 156, "s": 236, "qty": 1, "trade": 1, "inc": "Ordered together with the first home. Positions only: no calculations or system design"},
+        {"id": "xinterior", "name": "Extra home, full interior set", "f": 236, "s": 356, "qty": 1, "trade": 1, "inc": "Ordered together with the first home. Lighting and M&E show positions only: no calculations or system design"}]},
       {"name": "Trade: visual packs (enter how many)", "trade": 1, "items": [
         {"id": "vc5", "name": "Pack of 5 concept visuals", "f": 500, "s": 700, "qty": 1, "trade": 1, "inc": "Images of one project, delivered together, with one round of changes per image"},
         {"id": "vc10", "name": "Pack of 10 concept visuals", "f": 875, "s": 1225, "qty": 1, "trade": 1, "inc": "Images of one project, delivered together, with one round of changes per image"},
