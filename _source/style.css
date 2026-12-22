@@ -290,3 +290,16 @@ details.stages .pp .now{font-size:22px}
 .jbody table{width:100%;border-collapse:collapse;margin:8px 0 18px;font-size:16px}
 .jbody th,.jbody td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--line)}
 .jbody th{font-weight:600}
+.sub-h{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--turf)}
+.sub .sub-h{padding:12px 12px 4px;border-top:1px solid var(--line);margin-top:6px}
+.nav .sub a{padding-block:8px}
+.menu-panel{max-height:calc(100dvh - 90px);overflow-y:auto}
+.tcard.proj{grid-template-rows:auto 1fr auto auto;align-content:stretch}
+.tcard.proj .link{justify-self:start;margin-top:6px}
+.uses{display:flex;flex-wrap:wrap;gap:6px;font-size:14px}
+.uses span{flex-basis:100%;color:var(--muted)}
+.uses a{padding:4px 10px;border:1px solid var(--stone);border-radius:99px;text-decoration:none}
+.uses a:hover{border-color:var(--slate);color:var(--slate)}
+.service{scroll-margin-top:80px}
+.menu-sub a{white-space:nowrap}
+.link{display:inline-block}

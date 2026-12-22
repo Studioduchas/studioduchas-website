@@ -128,7 +128,9 @@ WHERE = f'''<section><div class="wrap grid-2" style="align-items:start">
 
 NAV = [("index.html", "Home"), ("about.html", "About Us"), ("services.html", "Services"), ("projects.html", "Projects"), ("trade.html", "Trade"), ("contact.html", "Contact"), ("legal.html", "Legal")]
 # Pages that open from the Services item in the menu, so the main menu stays short (Brian, 22 Dec 2026)
-SUBNAV = {"services.html": [("services.html", "All services"), ("house-extensions.html", "Extensions"), ("new-homes.html", "New homes")]}
+SUBNAV = {"services.html": [("", [("services.html", "All services")]),
+  ("Your project", [("house-extensions.html", "Extensions"), ("new-homes.html", "New homes")]),
+  ("What I do", [("services.html#concept", "Concept design"), ("services.html#planning", "Planning drawings"), ("services.html#visuals", "Visuals"), ("services.html#surveys", "Surveys")])]}
 SERVICE_PAGES = ("services.html", "house-extensions.html", "new-homes.html", "pricing.html", "fee-guide.html")
 LEGAL_PAGES = ("legal.html", "terms.html", "privacy.html", "accessibility.html")
 
@@ -161,7 +163,12 @@ def page(fname, title, desc, body):
     def current(h):
         on = h == fname or (h == "legal.html" and fname in LEGAL_PAGES) or (h == "services.html" and fname in SERVICE_PAGES)
         return ' aria-current="page"' if on else ""
-    def sub_links(h): return "".join(f'<a href="{sh}"{" aria-current=\"page\"" if sh == fname else ""}>{st}</a>' for sh, st in SUBNAV[h])
+    def sub_links(h, skip=""):
+        out = ""
+        for head, links in SUBNAV[h]:
+            ls = "".join(f'<a href="{sh}"{" aria-current=\"page\"" if sh == fname else ""}>{st}</a>' for sh, st in links if sh != skip)
+            if ls: out += (f'<span class="sub-h">{head}</span>' if head else "") + ls
+        return out
     def nav_item(h, t):
         link = f'<a href="{h}"{current(h)}>{t}</a>'
         if h not in SUBNAV: return link
@@ -169,7 +176,7 @@ def page(fname, title, desc, body):
                 f'<svg viewBox="0 0 12 8" width="11" height="8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>'
                 f'<div class="sub" id="sub-services">{sub_links(h)}</div></div>')
     navlinks = "".join(nav_item(h, t) for h, t in NAV)
-    menulinks = "".join(f'<a href="{h}">{t}</a>' + ("<div class=\"menu-sub\">" + "".join(f'<a href="{sh}">{st}</a>' for sh, st in SUBNAV[h] if sh != h) + "</div>" if h in SUBNAV else "") for h, t in NAV)
+    menulinks = "".join(f'<a href="{h}">{t}</a>' + (f'<div class="menu-sub">{sub_links(h, h)}</div>' if h in SUBNAV else "") for h, t in NAV)
     full_title = TITLES.get(fname) or f"{title} | Studio Dúchas"
     lds = (ld(LD_BIZ) if fname in TITLES or fname in LEGAL_PAGES else "") + (ld(LD_FAQ) if fname == "pricing.html" else "")
     canon = SITE + "/" + ("" if fname == "index.html" else fname)
@@ -283,12 +290,13 @@ home = f'''
 </div></section>
 
 <section class="band-paper"><div class="wrap">
-  <div class="stack" style="max-width:640px"><span class="eyebrow">What I do</span><h2>Three ways to move your project forward</h2></div>
+  <div class="stack" style="max-width:640px"><span class="eyebrow">What I do</span><h2>For extensions, new homes and the house you have</h2><p class="lead">Planning <a href="house-extensions.html">an extension</a> or <a href="new-homes.html">a new home</a>? These are the services that get you there.</p></div>
   <div class="cards">
     <div class="card">{plate("concept")}<span class="num">01</span><h3>Concept Design</h3><p class="muted">Turn an idea into a clear direction, through site study, sketch options and a preferred layout.</p><a class="link" href="services.html#concept">Learn more</a></div>
     <div class="card">{plate("planning")}<span class="num">02</span><h3>Planning Drawings</h3><p class="muted">Clear, accurate drawings ready to submit to your council in Northern Ireland or Donegal, with guidance on what the application needs.</p><a class="link" href="services.html#planning">Learn more</a></div>
     <div class="card">{plate("visuals")}<span class="num">03</span><h3>Architectural Visuals</h3><p class="muted">See your project before it's built, with concept and photoreal images for decisions, approval or marketing.</p><a class="link" href="services.html#visuals">Learn more</a></div>
   </div>
+  <p style="margin-top:36px">I also do <a href="services.html#surveys">measured and site surveys</a>.</p><p style="margin-top:16px"><a class="link" href="services.html">See all services</a></p>
 </div></section>
 
 <section><div class="wrap grid-2" style="align-items:start">
@@ -316,12 +324,26 @@ def service(id_, num, title, intro, includes, suited, flip=False, more=""):
 </div>'''
 
 
+def project(title, text, uses, href, cta):
+    tags = "".join(f'<a href="#{i}">{t}</a>' for i, t in uses)
+    return f'<div class="tcard proj"><h3>{title}</h3><p class="muted">{text}</p><div class="uses"><span>Usually uses</span>{tags}</div><a class="link" href="{href}">{cta}</a></div>'
+
 services = f'''
 <section class="hero" style="padding-bottom:24px"><div class="wrap stack">
-  <span class="eyebrow">Services</span><h1 style="max-width:16ch">Each one can stand alone, or work together</h1>
-  <p class="lead">Concept design, planning drawings, architectural visuals and surveys for homes and small projects across Derry, the North West and Donegal. Every project starts with a conversation about your site, your ideas and your budget. <a href="pricing.html">See guide prices</a>.</p>
+  <span class="eyebrow">Services</span><h1 style="max-width:16ch">Design and drawings for your home</h1>
+  <p class="lead">Extensions, new homes and changes to the house you have, across Derry, the North West and Donegal. Start with what you're planning, and I'll bring together the services it needs. <a href="pricing.html">See guide prices</a>.</p>
 </div></section>
-<section style="padding-top:24px"><div class="wrap">
+<section class="band-paper" id="projects" style="padding-block:clamp(48px,6vw,80px)"><div class="wrap">
+  <div class="stack" style="max-width:640px"><span class="eyebrow">Your project</span><h2>What are you planning?</h2></div>
+  <div class="tcards">
+    {project("An extension or conversion", "More space at the back, above or in the loft or garage.", [("surveys", "Survey"), ("concept", "Concept design"), ("planning", "Planning drawings")], "house-extensions.html", "See extensions")}
+    {project("A new home", "A one-off or replacement house, from checking the site to full planning.", [("concept", "Concept design"), ("planning", "Planning drawings"), ("visuals", "Visuals")], "new-homes.html", "See new homes")}
+    {project("A better layout inside", "Rearranging the rooms you already have, with no extension.", [("surveys", "Survey"), ("concept", "Concept design")], "pricing.html#concept", "See layout prices")}
+    {project("Paperwork for past work", "Drawings and an application for work already built, often before a sale. Northern Ireland only.", [("surveys", "Survey"), ("planning", "Planning drawings")], "pricing.html#extensions", "See prices")}
+  </div>
+</div></section>
+<section><div class="wrap">
+  <div class="stack" style="max-width:640px;margin-bottom:24px"><span class="eyebrow">What I do</span><h2>The four services behind every project</h2><p class="lead">Most projects use two or three of these together. You can also ask for just one.</p></div>
 {service("concept","01","Concept Design","Turn an idea into a clear direction. I study your site and how you want to use the space, then develop layout options through hand sketches.",["Site visit and brief","Hand-sketched layout options","A preferred layout, ready to develop","A short design summary","Spatial layouts: furniture-scaled options for rearranging the inside of your home"],"Extensions, renovations, new homes, and anyone not sure what's possible yet.")}
 {service("planning","02","Planning Drawings","Drawings ready to submit to your council. I prepare clear, accurate plans, elevations and sections, and guide you through what the application needs.",["Measured survey of the existing building","Existing and proposed plans, elevations and sections","Site and location plans","A design statement where needed","A lower-cost remote option, drawn from your own measurements and photos","Drawings for work already built without paperwork, often needed before a sale","A site check before you buy a plot or apply"],"Extensions, dormers, loft and garage conversions, and new and replacement homes, in Northern Ireland and Donegal. Certificates of Lawfulness in Northern Ireland. Building Regulations drawings can be discussed case by case.",flip=True,more='<a class="link" href="house-extensions.html">Extensions</a><a class="link" href="new-homes.html">New homes</a>')}
 {service("visuals","03","Architectural Visuals","See your project before it's built. Concept visuals and photoreal images that help you make decisions, win approval or market a property.",["Single images or sets of three","Interior or exterior views","Hand-drawn perspective sketches","One round of changes"],"Homeowners, self-builders, developers, estate agents, and planning or funding bids.")}
@@ -773,7 +795,8 @@ extensions = f'''
 </div></section>
 <section><div class="wrap grid-2" style="align-items:start">
   <div class="stack"><span class="eyebrow">What you get</span><h2>Everything the council needs to see</h2></div>
-  <div class="stack"><ul class="ticks"><li>A site visit and measured survey of your house</li><li>Layout options as hand sketches for single and two-storey extensions, so you can choose before anything is fixed</li><li>Existing and proposed plans and elevations, with sections where needed</li><li>Site and location plans</li><li>The application prepared and submitted, with the council's questions answered</li><li>One free concept visual of your design</li></ul></div>
+  <div class="stack"><ul class="ticks"><li>A site visit and measured survey of your house</li><li>Layout options as hand sketches for single and two-storey extensions, so you can choose before anything is fixed</li><li>Existing and proposed plans and elevations, with sections where needed</li><li>Site and location plans</li><li>The application prepared and submitted, with the council's questions answered</li><li>One free concept visual of your design</li></ul>
+  <p class="muted">This brings together my <a href="services.html#surveys">survey</a>, <a href="services.html#concept">concept design</a> and <a href="services.html#planning">planning drawings</a> services.</p></div>
 </div></section>
 <section class="band-slate"><div class="wrap grid-2" style="align-items:start">
   <div class="stack"><span class="eyebrow">Planning permission</span><h2>You might not need it</h2></div>
@@ -809,7 +832,8 @@ newhomes = f'''
 </div></section>
 <section><div class="wrap grid-2" style="align-items:start">
   <div class="stack"><span class="eyebrow">What you get</span><h2>With full planning</h2></div>
-  <div class="stack"><ul class="ticks"><li>A site visit, photos and a planning policy check</li><li>Two or three design options as sketches, showing the layout and where the house sits</li><li>Floor plans, elevations and sections</li><li>Site layout, location plan and a landscaping outline</li><li>A design statement</li><li>The application submitted, with the council's questions answered until a decision</li><li>One free concept visual of your design</li></ul></div>
+  <div class="stack"><ul class="ticks"><li>A site visit, photos and a planning policy check</li><li>Two or three design options as sketches, showing the layout and where the house sits</li><li>Floor plans, elevations and sections</li><li>Site layout, location plan and a landscaping outline</li><li>A design statement</li><li>The application submitted, with the council's questions answered until a decision</li><li>One free concept visual of your design</li></ul>
+  <p class="muted">This brings together my <a href="services.html#concept">concept design</a>, <a href="services.html#planning">planning drawings</a> and <a href="services.html#visuals">visuals</a> services.</p></div>
 </div></section>
 <section class="band-slate"><div class="wrap grid-2" style="align-items:start">
   <div class="stack"><span class="eyebrow">Approach</span><h2>The site comes first</h2></div>
