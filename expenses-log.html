@@ -335,7 +335,7 @@ const del = async id => { await delRaw(id); FS.removed(id); };
 const getAll = () => tx("readonly", s=>s.getAll());
 let ITEMS = [], photo = "";
 
-function projOpts(){ const P=getJSON("sdt-projects",[]); return `<option value="">None</option>` + P.map(p=>`<option value="${esc(p.client+" – "+p.project)}">${esc(p.client)} – ${esc(p.project)}</option>`).join(""); }
+function projOpts(){ const P=getJSON("sdt-projects",[]); return `<option value="">None</option>` + P.map(p=>`<option value="${esc(p.client+" – "+p.project)}" data-pid="${esc(p.id)}">${esc(p.client)} – ${esc(p.project)}</option>`).join(""); }
 
 function mileage(trips){
   // chronological across the tax year: first 10,000 miles at 45p, then 25p
@@ -381,12 +381,12 @@ function resetExp(){ $("e_date").value=today(); ["e_amt","e_sup","e_note"].forEa
 $("t_add").onclick = async ()=>{
   const one=parseFloat($("t_miles").value); if(!$("t_date").value || !one) { $("t_miles").focus(); return; }
   const ret=$("t_return").checked;
-  await put({id:"t"+Date.now().toString(36), type:"trip", date:$("t_date").value, from:$("t_from").value||"Home", to:$("t_to").value, purpose:$("t_purpose").value, proj:$("t_proj").value, ret, miles:+(ret?one*2:one).toFixed(1), bill:$("t_bill").checked});
+  await put({id:"t"+Date.now().toString(36), type:"trip", date:$("t_date").value, from:$("t_from").value||"Home", to:$("t_to").value, purpose:$("t_purpose").value, proj:$("t_proj").value, pid:$("t_proj").selectedOptions[0].dataset.pid||"", ret, miles:+(ret?one*2:one).toFixed(1), bill:$("t_bill").checked});
   LS.setItem("sde-from", $("t_from").value); resetTrip(); load();
 };
 $("e_add").onclick = async ()=>{
   const amt=parseFloat($("e_amt").value); if(!$("e_date").value || !amt){ $("e_amt").focus(); return; }
-  await put({id:"e"+Date.now().toString(36), type:"exp", date:$("e_date").value, amt:+amt.toFixed(2), sup:$("e_sup").value, cat:$("e_cat").value, proj:$("e_proj").value, note:$("e_note").value, photo});
+  await put({id:"e"+Date.now().toString(36), type:"exp", date:$("e_date").value, amt:+amt.toFixed(2), sup:$("e_sup").value, cat:$("e_cat").value, proj:$("e_proj").value, pid:$("e_proj").selectedOptions[0].dataset.pid||"", note:$("e_note").value, photo});
   resetExp(); load();
 };
 $("e_photo").onchange = async e=>{
