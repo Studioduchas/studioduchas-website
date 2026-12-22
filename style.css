@@ -274,3 +274,19 @@ details.stages .pp .now{font-size:22px}
 .wa-btn:hover{background:var(--slate);color:var(--lime)}
 .wa-row{display:grid;gap:10px}
 .wa-row p{margin:0}
+/* Services dropdown (22 Dec 2026) */
+.has-sub{position:relative;display:flex;align-items:center;gap:4px}
+.sub-t{background:none;border:0;color:inherit;padding:10px 6px;margin-right:-6px;cursor:pointer;display:grid;place-items:center;border-radius:4px}
+.sub-t svg{transition:transform .2s}
+.has-sub.open .sub-t svg,.has-sub:hover .sub-t svg{transform:rotate(180deg)}
+.sub{display:none;position:absolute;left:-18px;top:100%;min-width:190px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px;box-shadow:0 10px 30px rgba(43,42,39,.12)}
+.has-sub:hover .sub,.has-sub.open .sub{display:grid}
+.nav .sub a{padding:10px 12px;border-radius:6px}
+.nav .sub a:hover{background:var(--lime)}
+.menu-sub{display:grid;gap:12px;padding-left:14px;border-left:2px solid var(--line);margin-top:-4px}
+.links{display:flex;flex-wrap:wrap;gap:12px 24px}
+.tcard .mp{font-family:var(--serif);font-size:24px;color:var(--slate)}
+.faq details p a{color:var(--slate)}
+.jbody table{width:100%;border-collapse:collapse;margin:8px 0 18px;font-size:16px}
+.jbody th,.jbody td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--line)}
+.jbody th{font-weight:600}

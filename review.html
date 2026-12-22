@@ -25,9 +25,19 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-head"><div class="wrap">
   <a class="brand" href="index.html" aria-label="Studio Dúchas home"><img src="img/logo-stacked-lime-on-slate.svg" alt="Studio Dúchas" width="748" height="405"></a>
-  <nav class="nav" aria-label="Main"><a href="index.html">Home</a><a href="about.html">About Us</a><a href="services.html">Services</a><a href="projects.html">Projects</a><a href="trade.html">Trade</a><a href="contact.html">Contact</a><a href="legal.html">Legal</a><a class="btn" href="https://cal.com/studioduchas" target="_blank" rel="noopener">Book a call</a></nav>
-  <details class="menu"><summary aria-label="Open menu">Menu</summary><div class="menu-panel"><a href="index.html">Home</a><a href="about.html">About Us</a><a href="services.html">Services</a><a href="projects.html">Projects</a><a href="trade.html">Trade</a><a href="contact.html">Contact</a><a href="legal.html">Legal</a><a class="btn" href="https://cal.com/studioduchas" target="_blank" rel="noopener">Book a call</a></div></details>
+  <nav class="nav" aria-label="Main"><a href="index.html">Home</a><a href="about.html">About Us</a><div class="has-sub"><a href="services.html">Services</a><button type="button" class="sub-t" aria-expanded="false" aria-controls="sub-services" aria-label="More under Services"><svg viewBox="0 0 12 8" width="11" height="8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><div class="sub" id="sub-services"><a href="services.html">All services</a><a href="house-extensions.html">Extensions</a><a href="new-homes.html">New homes</a></div></div><a href="projects.html">Projects</a><a href="trade.html">Trade</a><a href="contact.html">Contact</a><a href="legal.html">Legal</a><a class="btn" href="https://cal.com/studioduchas" target="_blank" rel="noopener">Book a call</a></nav>
+  <details class="menu"><summary aria-label="Open menu">Menu</summary><div class="menu-panel"><a href="index.html">Home</a><a href="about.html">About Us</a><a href="services.html">Services</a><div class="menu-sub"><a href="house-extensions.html">Extensions</a><a href="new-homes.html">New homes</a></div><a href="projects.html">Projects</a><a href="trade.html">Trade</a><a href="contact.html">Contact</a><a href="legal.html">Legal</a><a class="btn" href="https://cal.com/studioduchas" target="_blank" rel="noopener">Book a call</a></div></details>
 </div></header>
+<script>
+(function(){
+  var box = document.querySelector(".has-sub"), btn = box.querySelector(".sub-t");
+  function set(open){ box.classList.toggle("open", open); btn.setAttribute("aria-expanded", open); }
+  btn.addEventListener("click", function(){ set(!box.classList.contains("open")); });
+  box.addEventListener("focusout", function(e){ if (!box.contains(e.relatedTarget)) set(false); });
+  document.addEventListener("click", function(e){ if (!box.contains(e.target)) set(false); });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape" && box.classList.contains("open")) { set(false); btn.focus(); } });
+})();
+</script>
 <main id="main">
 <section class="hero"><div class="wrap stack" style="max-width:640px">
 <span class="eyebrow">Your review</span>

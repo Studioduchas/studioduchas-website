@@ -1,10 +1,44 @@
 # Studio Dúchas Journal: one short article a week, reusing the best approved Instagram post.
 # Add new articles at the TOP of ARTICLES. Image goes in website-source/journal-img/<slug>.jpg (copied to img/journal/).
 # Each: slug, date (YYYY-MM-DD), title, summary (one line for the list and meta description), alt, body (HTML paragraphs),
-#       service (anchor on services.html), cta (link text).
+#       service (anchor on services.html) or href (any page), cta (link text).
 import html, os, shutil, datetime
 
 ARTICLES = [
+ {"slug": "extension-planning-permission-northern-ireland", "date": "2026-12-22", "title": "Do I need planning permission for an extension in Northern Ireland?",
+  "summary": "Often you don't, if the extension stays within set limits. Here are the main ones in plain English, and how to get the answer in writing.",
+  "alt": "Diagram: a house plan with three rear extension limits. Single storey on a detached house up to 4 metres, single storey on other houses up to 3 metres, and two storey up to 3 metres.",
+  "body": """<p>Smaller extensions are often "permitted development". That means the permission is already given in law, as long as you stay inside the limits. Go past any one of them and you need to apply.</p>
+<h2>Extending out the back</h2>
+<table><tr><th>Type</th><th>How far from the original rear wall</th><th>Other limits</th></tr>
+<tr><td>Single storey, detached house</td><td>Up to 4 m</td><td>No higher than 4 m, and at least 3.5 m from a road boundary behind</td></tr>
+<tr><td>Single storey, any other house</td><td>Up to 3 m</td><td>The same</td></tr>
+<tr><td>Two storey</td><td>Up to 3 m</td><td>At least 7 m from the boundary behind</td></tr></table>
+<p>The "original" house matters. If someone has already extended it, that counts towards the limit.</p>
+<h2>Extending to the side</h2>
+<p>A side extension can be up to 4 m high and no wider than half the width of the original house. It can't come forward of a front or side wall that faces a road.</p>
+<h2>Limits for every extension</h2>
+<ul><li>Extensions and outbuildings together can cover no more than half the land around the original house</li>
+<li>It can't be higher than the existing roof, and its eaves can't be higher than the existing eaves</li>
+<li>Within 2 m of a boundary, the eaves can be no higher than 3 m</li>
+<li>The materials should look similar to the existing house</li>
+<li>Upstairs side windows close to a neighbour may need obscured glass</li></ul>
+<h2>Lofts, dormers and garages</h2>
+<p>Converting a loft inside the existing roof doesn't usually need planning permission. A dormer may not either, if it stays below the ridge and at least half a metre in from the ridge, eaves and party walls. It also can't stand more than 15 cm out from a roof slope that faces a road.</p>
+<p>Turning a garage into a room for your own house is often mostly internal work. Check the original permission for your house first, because some have conditions that limit changes.</p>
+<h2>When the rules are tighter</h2>
+<ul><li>Conservation areas and Areas of Outstanding Natural Beauty, where extensions are limited to one storey and some cladding needs permission. In a conservation area, dormers need permission too</li>
+<li>Listed buildings and their grounds, where you're likely to need listed building consent</li>
+<li>Flats and shared houses, which don't have these extension rights</li>
+<li>Homes where a past planning condition has removed the rights</li></ul>
+<h2>Get it in writing</h2>
+<p>A Certificate of Lawfulness is the council's written confirmation that your extension doesn't need planning permission. You don't have to have one, but it's useful when you sell. For a planned house extension the council's fee is half the planning fee, so about £174 instead of £347.</p>
+<h2>Already built?</h2>
+<p>In Northern Ireland, the council generally has five years from when building work was substantially finished to take enforcement action. After that you may be able to apply for a Certificate of Lawfulness for what's there, unless enforcement action has already been taken. If it's more recent, a retrospective planning application may be the route.</p>
+<h2>Building Control is separate</h2>
+<p>Even if you don't need planning permission, most extensions and all loft conversions need Building Control approval from your council.</p>
+<p><small>Checked on 22 December 2026 against the <a href="https://www.legislation.gov.uk/nisr/2015/70/schedule/part/1/made">permitted development rules for houses</a>, the <a href="https://www.legislation.gov.uk/nisr/2025/49/made">2025 planning fees</a>, the <a href="https://www.legislation.gov.uk/nia/2011/25/section/132">enforcement time limits</a> and <a href="https://www.derrystrabane.com/services/building-control/frequently-asked-questions">Derry City and Strabane's Building Control advice</a>. This is general guidance, not advice on your house. The rules are different in Donegal.</small></p>""",
+  "href": "house-extensions.html", "cta": "See house extensions"},
  {"slug": "bubbles-first-walls-later", "date": "2026-12-19", "title": "Bubbles first, walls later",
   "summary": "Before drawing a single wall, I sketch a bubble diagram of how the rooms connect. Here's why it makes for a better plan.",
   "alt": "Concept sketch: a bubble diagram of garden, living, kitchen, hall, bath and bed joined by lines, with an arrow to a simple floor plan of the same rooms.",
@@ -53,7 +87,7 @@ def build(OUT, HERE, page, CTA):
   <p class="lead">{html.escape(a["summary"])}</p>
   {f'<figure class="jfig"><img src="{img}" alt="{html.escape(a["alt"])}" width="1080" height="1350"></figure>' if img else ""}
   <div class="jbody">{a["body"]}</div>
-  <div class="btn-row" style="margin-top:28px"><a class="btn" href="services.html#{a["service"]}">{html.escape(a["cta"])}</a><a class="btn ghost" href="journal.html">More from the journal</a></div>
+  <div class="btn-row" style="margin-top:28px"><a class="btn" href="{a.get("href") or "services.html#" + a["service"]}">{html.escape(a["cta"])}</a><a class="btn ghost" href="journal.html">More from the journal</a></div>
 </div></article>
 {CTA}'''
         open(os.path.join(OUT, fn), "w", encoding="utf-8").write(page(fn, a["title"], a["summary"], body))

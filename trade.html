@@ -25,9 +25,19 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-head"><div class="wrap">
   <a class="brand" href="index.html" aria-label="Studio Dúchas home"><img src="img/logo-stacked-lime-on-slate.svg" alt="Studio Dúchas" width="748" height="405"></a>
-  <nav class="nav" aria-label="Main"><a href="index.html">Home</a><a href="about.html">About Us</a><a href="services.html">Services</a><a href="projects.html">Projects</a><a href="trade.html" aria-current="page">Trade</a><a href="contact.html">Contact</a><a href="legal.html">Legal</a><a class="btn" href="https://cal.com/studioduchas" target="_blank" rel="noopener">Book a call</a></nav>
-  <details class="menu"><summary aria-label="Open menu">Menu</summary><div class="menu-panel"><a href="index.html">Home</a><a href="about.html">About Us</a><a href="services.html">Services</a><a href="projects.html">Projects</a><a href="trade.html">Trade</a><a href="contact.html">Contact</a><a href="legal.html">Legal</a><a class="btn" href="https://cal.com/studioduchas" target="_blank" rel="noopener">Book a call</a></div></details>
+  <nav class="nav" aria-label="Main"><a href="index.html">Home</a><a href="about.html">About Us</a><div class="has-sub"><a href="services.html">Services</a><button type="button" class="sub-t" aria-expanded="false" aria-controls="sub-services" aria-label="More under Services"><svg viewBox="0 0 12 8" width="11" height="8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><div class="sub" id="sub-services"><a href="services.html">All services</a><a href="house-extensions.html">Extensions</a><a href="new-homes.html">New homes</a></div></div><a href="projects.html">Projects</a><a href="trade.html" aria-current="page">Trade</a><a href="contact.html">Contact</a><a href="legal.html">Legal</a><a class="btn" href="https://cal.com/studioduchas" target="_blank" rel="noopener">Book a call</a></nav>
+  <details class="menu"><summary aria-label="Open menu">Menu</summary><div class="menu-panel"><a href="index.html">Home</a><a href="about.html">About Us</a><a href="services.html">Services</a><div class="menu-sub"><a href="house-extensions.html">Extensions</a><a href="new-homes.html">New homes</a></div><a href="projects.html">Projects</a><a href="trade.html">Trade</a><a href="contact.html">Contact</a><a href="legal.html">Legal</a><a class="btn" href="https://cal.com/studioduchas" target="_blank" rel="noopener">Book a call</a></div></details>
 </div></header>
+<script>
+(function(){
+  var box = document.querySelector(".has-sub"), btn = box.querySelector(".sub-t");
+  function set(open){ box.classList.toggle("open", open); btn.setAttribute("aria-expanded", open); }
+  btn.addEventListener("click", function(){ set(!box.classList.contains("open")); });
+  box.addEventListener("focusout", function(e){ if (!box.contains(e.relatedTarget)) set(false); });
+  document.addEventListener("click", function(e){ if (!box.contains(e.target)) set(false); });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape" && box.classList.contains("open")) { set(false); btn.focus(); } });
+})();
+</script>
 <main id="main">
 
 <section class="hero"><div class="wrap grid-2">
@@ -45,8 +55,9 @@
     <div class="tcard"><span class="num">01</span><h3>Developers and self-build companies</h3><p class="muted">Outline, full planning and reserved matters drawings for single plots and small sites, with house types drawn once and reused across plots.</p></div>
     <div class="tcard"><span class="num">02</span><h3>Builders and contractors</h3><p class="muted">Planning drawings and Certificates of Lawfulness for your customers' extensions and alterations, so jobs can get moving sooner.</p></div>
     <div class="tcard"><span class="num">03</span><h3>Interior designers and showrooms</h3><p class="muted">Concept and photoreal visuals of kitchens, bathrooms and interiors that help your clients say yes.</p></div>
-    <div class="tcard"><span class="num">04</span><h3>Estate agents</h3><p class="muted">Visuals that show a property's potential, and planning advice and drawings for sites and homes with room to grow.</p></div>
+    <div class="tcard"><span class="num">04</span><h3>Estate agents</h3><p class="muted">A pack for homes with room to grow: a measured floor plan and one sketch of what the property could be, so buyers can picture it. The sketch is an idea, not a planning permission.</p></div>
   </div>
+  <p class="muted" style="margin-top:28px"><strong>Landlords:</strong> planning drawings and measured floor plans for shared houses (HMOs) are available too, priced on enquiry.</p>
 </div></section>
 
 <section id="trade-pricing"><div class="wrap grid-2" style="align-items:start">
@@ -95,7 +106,7 @@
     <label for="tlast">Last name<input id="tlast" type="text" name="Last name" required autocomplete="family-name"></label></div>
     <div class="two"><label for="temail">Email<input id="temail" type="email" name="email" required autocomplete="email"></label>
     <label for="tphone"><span style="font-weight:600">Phone <span class="muted" style="font-weight:400">(optional)</span></span><input id="tphone" type="tel" name="Phone" autocomplete="tel"></label></div>
-    <label for="ttype">Your business<select id="ttype" name="Trade type" required class="sel"><option value="">Choose one</option><option>Developer or self-build company</option><option>Builder or contractor</option><option>Interior designer</option><option>Kitchen, bathroom or interiors showroom</option><option>Estate agent</option><option>Other trade or professional</option></select></label>
+    <label for="ttype">Your business<select id="ttype" name="Trade type" required class="sel"><option value="">Choose one</option><option>Developer or self-build company</option><option>Builder or contractor</option><option>Interior designer</option><option>Kitchen, bathroom or interiors showroom</option><option>Estate agent</option><option>Landlord</option><option>Other trade or professional</option></select></label>
     <label for="tmsg">What do you have coming up?<textarea id="tmsg" name="Message" required placeholder="e.g. Two plots in Eglinton needing full planning, or kitchen visuals for three clients a month"></textarea></label>
     <p class="muted" style="font-size:14px">By sending this form you agree to the <a href="privacy.html">Privacy Statement</a>.</p>
     <button class="btn" type="submit" style="justify-self:start">Send trade enquiry</button>

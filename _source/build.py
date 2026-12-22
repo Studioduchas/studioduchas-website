@@ -21,6 +21,8 @@ REMOTE = (195, 295)
 # Spatial layout options for the inside of an existing home, no planning (Brian, 20 Dec 2026)
 LAYOUT = (150, 250)
 TOPO_FEE = 95
+# Site check before buying or applying; comes off the fee for outline planning (Brian, 22 Dec 2026)
+SITE_CHECK = (150, 250)
 # Booking link (Cal.com).
 FORM_KEY = os.environ.get("FORM_KEY", "9590b66d-44b4-4c16-988c-ec7a45e43f5b")
 # Supabase (publishable key is safe to publish; row level security protects the data)
@@ -89,6 +91,8 @@ AREAS_DL = ["Inishowen", "Buncrana", "Carndonagh", "Moville", "Letterkenny", "Li
 AREA_LINE = "Based in Derry, working across the North West and Donegal."
 TITLES = {
  "index.html": "Studio Dúchas | Architectural Designer in Derry, the North West and Donegal",
+ "house-extensions.html": "House Extension Plans and Planning Drawings in Derry and Donegal | Studio Dúchas",
+ "new-homes.html": "New House Plans and Planning Drawings in Derry and Donegal | Studio Dúchas",
  "services.html": "Planning Drawings, Concept Design and Visuals in Derry and Donegal | Studio Dúchas",
  "pricing.html": "Planning Drawings Cost in Northern Ireland and Donegal: Fixed Fees | Studio Dúchas",
  "about.html": "About Studio Dúchas | Design Studio in Derry",
@@ -123,11 +127,14 @@ WHERE = f'''<section><div class="wrap grid-2" style="align-items:start">
 </div></section>'''
 
 NAV = [("index.html", "Home"), ("about.html", "About Us"), ("services.html", "Services"), ("projects.html", "Projects"), ("trade.html", "Trade"), ("contact.html", "Contact"), ("legal.html", "Legal")]
+# Pages that open from the Services item in the menu, so the main menu stays short (Brian, 22 Dec 2026)
+SUBNAV = {"services.html": [("services.html", "All services"), ("house-extensions.html", "Extensions"), ("new-homes.html", "New homes")]}
+SERVICE_PAGES = ("services.html", "house-extensions.html", "new-homes.html", "pricing.html", "fee-guide.html")
 LEGAL_PAGES = ("legal.html", "terms.html", "privacy.html", "accessibility.html")
 
 
 PH = '<div class="ph" role="img" aria-label="Image coming soon"><img src="img/logo-stacked-lime.svg" alt=""></div>'
-SLOT_PREFIX = {"index.html": "HOME", "about.html": "ABOUT", "services.html": "SERV", "projects.html": "PROJ", "trade.html": "TRADE"}
+SLOT_PREFIX = {"index.html": "HOME", "about.html": "ABOUT", "services.html": "SERV", "projects.html": "PROJ", "trade.html": "TRADE", "house-extensions.html": "EXT", "new-homes.html": "NEW"}
 def slots(fname, body):
     """Give each picture placeholder its slot code (HOME-01...). If website-source/photos/<CODE>.jpg exists, show the photo instead."""
     pre = SLOT_PREFIX.get(fname)
@@ -151,9 +158,18 @@ def html_esc(t): return t.replace("&", "&amp;").replace('"', "&quot;").replace("
 
 def page(fname, title, desc, body):
     body = slots(fname, body)
-    navlinks = "".join(
-        f'<a href="{h}"{" aria-current=\"page\"" if (h == fname or (h == "legal.html" and fname in LEGAL_PAGES) or (h == "services.html" and fname in ("pricing.html", "fee-guide.html"))) else ""}>{t}</a>' for h, t in NAV)
-    menulinks = "".join(f'<a href="{h}">{t}</a>' for h, t in NAV)
+    def current(h):
+        on = h == fname or (h == "legal.html" and fname in LEGAL_PAGES) or (h == "services.html" and fname in SERVICE_PAGES)
+        return ' aria-current="page"' if on else ""
+    def sub_links(h): return "".join(f'<a href="{sh}"{" aria-current=\"page\"" if sh == fname else ""}>{st}</a>' for sh, st in SUBNAV[h])
+    def nav_item(h, t):
+        link = f'<a href="{h}"{current(h)}>{t}</a>'
+        if h not in SUBNAV: return link
+        return (f'<div class="has-sub">{link}<button type="button" class="sub-t" aria-expanded="false" aria-controls="sub-services" aria-label="More under {t}">'
+                f'<svg viewBox="0 0 12 8" width="11" height="8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>'
+                f'<div class="sub" id="sub-services">{sub_links(h)}</div></div>')
+    navlinks = "".join(nav_item(h, t) for h, t in NAV)
+    menulinks = "".join(f'<a href="{h}">{t}</a>' + ("<div class=\"menu-sub\">" + "".join(f'<a href="{sh}">{st}</a>' for sh, st in SUBNAV[h] if sh != h) + "</div>" if h in SUBNAV else "") for h, t in NAV)
     full_title = TITLES.get(fname) or f"{title} | Studio Dúchas"
     lds = (ld(LD_BIZ) if fname in TITLES or fname in LEGAL_PAGES else "") + (ld(LD_FAQ) if fname == "pricing.html" else "")
     canon = SITE + "/" + ("" if fname == "index.html" else fname)
@@ -187,6 +203,16 @@ def page(fname, title, desc, body):
   <nav class="nav" aria-label="Main">{navlinks}<a class="btn" href="{BOOK_ALL}" target="_blank" rel="noopener">Book a call</a></nav>
   <details class="menu"><summary aria-label="Open menu">Menu</summary><div class="menu-panel">{menulinks}<a class="btn" href="{BOOK_ALL}" target="_blank" rel="noopener">Book a call</a></div></details>
 </div></header>
+<script>
+(function(){{
+  var box = document.querySelector(".has-sub"), btn = box.querySelector(".sub-t");
+  function set(open){{ box.classList.toggle("open", open); btn.setAttribute("aria-expanded", open); }}
+  btn.addEventListener("click", function(){{ set(!box.classList.contains("open")); }});
+  box.addEventListener("focusout", function(e){{ if (!box.contains(e.relatedTarget)) set(false); }});
+  document.addEventListener("click", function(e){{ if (!box.contains(e.target)) set(false); }});
+  document.addEventListener("keydown", function(e){{ if (e.key === "Escape" && box.classList.contains("open")) {{ set(false); btn.focus(); }} }});
+}})();
+</script>
 <main id="main">
 {body}
 </main>
@@ -281,12 +307,12 @@ home = f'''
 {CTA}'''
 
 
-def service(id_, num, title, intro, includes, suited, flip=False):
+def service(id_, num, title, intro, includes, suited, flip=False, more=""):
     lis = "".join(f"<li>{i}</li>" for i in includes)
     return f'''<div class="service{' flip' if flip else ''}" id="{id_}">
   {plate(id_)}
   <div class="stack"><span class="num" style="font-family:var(--serif);color:var(--turf)">{num}</span><h2 style="font-size:clamp(30px,3.4vw,42px)">{title}</h2><p class="lead">{intro}</p>
-  <dl class="spec"><dt>Includes</dt><dd><ul>{lis}</ul></dd><dt>Suited to</dt><dd>{suited}</dd></dl><a class="link" style="justify-self:start" href="pricing.html#{id_}">See pricing</a></div>
+  <dl class="spec"><dt>Includes</dt><dd><ul>{lis}</ul></dd><dt>Suited to</dt><dd>{suited}</dd></dl><div class="links"><a class="link" href="pricing.html#{id_}">See pricing</a>{more}</div></div>
 </div>'''
 
 
@@ -297,7 +323,7 @@ services = f'''
 </div></section>
 <section style="padding-top:24px"><div class="wrap">
 {service("concept","01","Concept Design","Turn an idea into a clear direction. I study your site and how you want to use the space, then develop layout options through hand sketches.",["Site visit and brief","Hand-sketched layout options","A preferred layout, ready to develop","A short design summary","Spatial layouts: furniture-scaled options for rearranging the inside of your home"],"Extensions, renovations, new homes, and anyone not sure what's possible yet.")}
-{service("planning","02","Planning Drawings","Drawings ready to submit to your council. I prepare clear, accurate plans, elevations and sections, and guide you through what the application needs.",["Measured survey of the existing building","Existing and proposed plans, elevations and sections","Site and location plans","A design statement where needed","A lower-cost remote option, drawn from your own measurements and photos"],"Single-storey and two-storey extensions, dormers, new and replacement homes and Certificates of Lawfulness, in Northern Ireland and Donegal. Building Regulations drawings can be discussed case by case.",flip=True)}
+{service("planning","02","Planning Drawings","Drawings ready to submit to your council. I prepare clear, accurate plans, elevations and sections, and guide you through what the application needs.",["Measured survey of the existing building","Existing and proposed plans, elevations and sections","Site and location plans","A design statement where needed","A lower-cost remote option, drawn from your own measurements and photos","Drawings for work already built without paperwork, often needed before a sale","A site check before you buy a plot or apply"],"Extensions, dormers, loft and garage conversions, and new and replacement homes, in Northern Ireland and Donegal. Certificates of Lawfulness in Northern Ireland. Building Regulations drawings can be discussed case by case.",flip=True,more='<a class="link" href="house-extensions.html">Extensions</a><a class="link" href="new-homes.html">New homes</a>')}
 {service("visuals","03","Architectural Visuals","See your project before it's built. Concept visuals and photoreal images that help you make decisions, win approval or market a property.",["Single images or sets of three","Interior or exterior views","Hand-drawn perspective sketches","One round of changes"],"Homeowners, self-builders, developers, estate agents, and planning or funding bids.")}
 {service("surveys","04","Surveys","Accurate drawings of what's there now. I measure your house and draw it up, and for new homes I can arrange the site survey the council needs.",["Measured survey of an existing house","Existing floor plans and elevations as PDF","Topographical site surveys sourced through the studio, as an add-on to any service","Survey drawings checked and used as the base for your design"],"Homeowners planning work, builders and kitchen or interior companies who need existing drawings, sellers, and self-builders who need a site survey.",flip=True)}
 </div></section>
@@ -351,7 +377,7 @@ contact = f'''
     <div class="two"><label for="first">First name<input id="first" type="text" name="First name" required autocomplete="given-name"></label>
     <label for="last">Last name<input id="last" type="text" name="Last name" required autocomplete="family-name"></label></div>
     <label for="email">Email<input id="email" type="email" name="email" required autocomplete="email"></label>
-    <fieldset class="opts"><legend>What are you interested in? <span>(tick any)</span></legend><div class="opt-grid"><label class="check"><input type="checkbox" name="Interested in: Planning drawings: new home" value="Yes"><span>Planning drawings: new home</span></label><label class="check"><input type="checkbox" name="Interested in: Planning drawings: extension or alteration" value="Yes"><span>Planning drawings: extension or alteration</span></label><label class="check"><input type="checkbox" name="Interested in: Certificate of Lawfulness" value="Yes"><span>Certificate of Lawfulness</span></label><label class="check"><input type="checkbox" name="Interested in: Concept design" value="Yes"><span>Concept design</span></label><label class="check"><input type="checkbox" name="Interested in: Spatial layouts" value="Yes"><span>Spatial layouts</span></label><label class="check"><input type="checkbox" name="Interested in: Architectural visuals" value="Yes"><span>Architectural visuals</span></label><label class="check"><input type="checkbox" name="Interested in: Measured or site survey" value="Yes"><span>Measured or site survey</span></label><label class="check"><input type="checkbox" name="Interested in: Remote drawings (no site visit)" value="Yes"><span>Remote drawings (no site visit)</span></label><label class="check"><input type="checkbox" name="Interested in: Design consultation" value="Yes"><span>Design consultation</span></label><label class="check"><input type="checkbox" name="Interested in: Not sure yet" value="Yes"><span>Not sure yet</span></label></div></fieldset>
+    <fieldset class="opts"><legend>What are you interested in? <span>(tick any)</span></legend><div class="opt-grid"><label class="check"><input type="checkbox" name="Interested in: Planning drawings: new home" value="Yes"><span>Planning drawings: new home</span></label><label class="check"><input type="checkbox" name="Interested in: Planning drawings: extension or alteration" value="Yes"><span>Planning drawings: extension or alteration</span></label><label class="check"><input type="checkbox" name="Interested in: Certificate of Lawfulness" value="Yes"><span>Certificate of Lawfulness</span></label><label class="check"><input type="checkbox" name="Interested in: Concept design" value="Yes"><span>Concept design</span></label><label class="check"><input type="checkbox" name="Interested in: Spatial layouts" value="Yes"><span>Spatial layouts</span></label><label class="check"><input type="checkbox" name="Interested in: Architectural visuals" value="Yes"><span>Architectural visuals</span></label><label class="check"><input type="checkbox" name="Interested in: Measured or site survey" value="Yes"><span>Measured or site survey</span></label><label class="check"><input type="checkbox" name="Interested in: Remote drawings (no site visit)" value="Yes"><span>Remote drawings (no site visit)</span></label><label class="check"><input type="checkbox" name="Interested in: Site check" value="Yes"><span>Site check</span></label><label class="check"><input type="checkbox" name="Interested in: Paperwork for work already built" value="Yes"><span>Paperwork for work already built</span></label><label class="check"><input type="checkbox" name="Interested in: Design consultation" value="Yes"><span>Design consultation</span></label><label class="check"><input type="checkbox" name="Interested in: Not sure yet" value="Yes"><span>Not sure yet</span></label></div></fieldset>
     <label for="message">Message<textarea id="message" name="Message" required placeholder="Where is the site, and what would you like to do?"></textarea></label>
     <label for="found"><span style="font-weight:600">How did you hear about us? <span class="muted" style="font-weight:400">(optional)</span></span><select id="found" name="How they found us" style="font:inherit;font-weight:400;color:var(--oak);background:var(--paper);border:1.5px solid var(--stone);border-radius:8px;padding:12px 14px;width:100%;margin-top:6px"><option value="">Choose one</option><option>Instagram</option><option>Facebook</option><option>Google search</option><option>Recommended by someone</option><option>A builder or trade partner</option><option>Saw my work or a sign</option><option>Other</option></select></label>
     <label class="check" for="news"><input id="news" type="checkbox" name="News and new work" value="Yes"><span>Send me occasional news and new work</span></label>
@@ -465,7 +491,8 @@ pricing = f'''
 <section><div class="wrap">
   <div class="pgroup" id="consult"><span class="eyebrow">Start here</span><h2>Consultations</h2>
     <div class="prow"><div><h3>Intro call · 30 minutes</h3><p class="muted">A relaxed chat about your site and ideas, and which service fits.</p></div><div class="pp"><span class="now">Free</span></div></div>
-    <div class="prow"><div><h3>Design consultation · 1 hour</h3><p class="muted">A focused hour by video or on site: options sketched together and clear next steps. The fee comes off your first invoice if you go ahead with a project.</p></div><div class="pp"><span class="now">£95</span></div></div>
+    <div class="prow"><div><h3>Design consultation · 1 hour</h3><p class="muted">A focused hour by video or on site: options sketched together and clear next steps. Already have plans? Bring them for a second opinion. The fee comes off your first invoice if you go ahead with a project.</p></div><div class="pp"><span class="now">£95</span></div></div>
+    {prow("Site check", "For a plot you own or are thinking of buying. A site visit, a look at the planning history and policy, and a short written note on what's likely to be acceptable. The fee comes off your outline planning fee if you go ahead.", SITE_CHECK[0], SITE_CHECK[1]).replace('<span class="from">from</span>', "").replace("standard from", "standard")}
   </div>
   <div class="pgroup" id="concept"><span class="eyebrow">01</span><h2>Concept Design</h2>
     {prow("Concept pack", "Site visit, brief, hand-sketched options and a preferred layout with a short design summary.", "325", "450")}
@@ -479,7 +506,9 @@ pricing = f'''
   <div class="pgroup" id="extensions"><span class="eyebrow">02 · Planning Drawings</span><h2>Extensions and alterations</h2>
     {prow("Single-storey extension or dormer", "Survey, existing and proposed plans, elevations and sections, site and location plans.", "595", "950")}
     {prow("Two-storey extension", "As above, for larger or two-storey additions.", "795", "1,550")}
-    {prow("Certificate of Lawfulness", "Drawings to confirm your project doesn't need full planning permission.", "395", "550")}
+    {prow("Certificate of Lawfulness", "Drawings to confirm your project doesn't need full planning permission. For homes in Northern Ireland.", "395", "550")}
+    {prow("Loft or garage conversion", "Survey, existing and proposed plans and elevations, and in Northern Ireland a Certificate of Lawfulness application if planning permission isn't needed. If your loft needs a dormer, see the dormer price above.", "395", "550")}
+    {prow("Work already built without paperwork", "For homes in Northern Ireland, often before a sale. I draw what was built and prepare the application to put it right, either a Certificate of Lawfulness or retrospective planning permission. The council makes the decision, so approval can't be guaranteed. Building Control approval is separate.", "395", "550")}
     {prow("Remote drawings · no site visit", "For a single-storey extension or dormer. You send your measurements, photos and a rough sketch, and I draw existing and proposed plans and elevations, plus site and location plans, ready for you to submit. Submission and support can be added.", REMOTE[0], REMOTE[1])}
   </div>
   <div class="pgroup" id="visuals"><span class="eyebrow">03</span><h2>Architectural Visuals</h2>
@@ -500,7 +529,7 @@ pricing = f'''
     <div class="stack-sm"><h3>Added to your quote if needed</h3>
       <ul class="ticks"><li>Ordnance Survey map and licence for the site location plan: £{OS_MAP} on every planning application</li><li>Topographical survey, sourced through the studio: priced in your quote, as it depends on the site and project</li><li>Travel beyond 15 miles of Derry: 45p a mile</li><li>Extra work beyond the quote: £40 an hour, always agreed with you first</li><li>Building Regulations drawings, if you want them: discussed and quoted case by case</li></ul></div>
     <div class="stack-sm"><h3>Paid separately, to others</h3>
-      <ul class="ticks no"><li>The council's planning fee, paid to the council: about £347 for a householder application and £307 for a Certificate of Lawfulness. For a new home it depends on the application and site</li><li>A structural engineer, if the design needs one</li><li>Surveys and reports the site may need, such as a tree, bat or drainage survey</li><li>Building control fees, if your project needs Building Regulations approval</li></ul></div>
+      <ul class="ticks no"><li>The council's planning fee, paid to the council: £347 for a householder application in Northern Ireland and about £174 for a Certificate of Lawfulness for a planned extension. For a new home it depends on the application and site</li><li>A structural engineer, if the design needs one</li><li>Surveys and reports the site may need, such as a tree, bat or drainage survey</li><li>Building control fees, if your project needs Building Regulations approval</li></ul></div>
   </div>
   <p class="muted" style="font-size:14px;margin-top:28px">Everything I charge is listed on your written quote, and the quote is fixed. I'll tell you early on which of the "paid separately" costs your project is likely to need. Payment: 50% to start, 50% on delivery. No VAT is charged.</p>
 </div></section>
@@ -628,7 +657,7 @@ unsubscribe = f'''<section class="hero"><div class="wrap stack" style="max-width
 }})();
 </script>'''
 
-TRADE_TYPES = ["Developer or self-build company", "Builder or contractor", "Interior designer", "Kitchen, bathroom or interiors showroom", "Estate agent", "Other trade or professional"]
+TRADE_TYPES = ["Developer or self-build company", "Builder or contractor", "Interior designer", "Kitchen, bathroom or interiors showroom", "Estate agent", "Landlord", "Other trade or professional"]
 trade = f'''
 <section class="hero"><div class="wrap grid-2">
   <div class="stack">
@@ -645,8 +674,9 @@ trade = f'''
     <div class="tcard"><span class="num">01</span><h3>Developers and self-build companies</h3><p class="muted">Outline, full planning and reserved matters drawings for single plots and small sites, with house types drawn once and reused across plots.</p></div>
     <div class="tcard"><span class="num">02</span><h3>Builders and contractors</h3><p class="muted">Planning drawings and Certificates of Lawfulness for your customers' extensions and alterations, so jobs can get moving sooner.</p></div>
     <div class="tcard"><span class="num">03</span><h3>Interior designers and showrooms</h3><p class="muted">Concept and photoreal visuals of kitchens, bathrooms and interiors that help your clients say yes.</p></div>
-    <div class="tcard"><span class="num">04</span><h3>Estate agents</h3><p class="muted">Visuals that show a property's potential, and planning advice and drawings for sites and homes with room to grow.</p></div>
+    <div class="tcard"><span class="num">04</span><h3>Estate agents</h3><p class="muted">A pack for homes with room to grow: a measured floor plan and one sketch of what the property could be, so buyers can picture it. The sketch is an idea, not a planning permission.</p></div>
   </div>
+  <p class="muted" style="margin-top:28px"><strong>Landlords:</strong> planning drawings and measured floor plans for shared houses (HMOs) are available too, priced on enquiry.</p>
 </div></section>
 
 <section id="trade-pricing"><div class="wrap grid-2" style="align-items:start">
@@ -714,9 +744,85 @@ document.getElementById("tradeF").addEventListener("submit", function(e){{
 }});
 </script>'''
 
+def qa(items): return '<div class="faq">' + "".join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in items) + '</div>'
+def mini(title, text, price): return f'<div class="tcard"><h3>{title}</h3><p class="muted">{text}</p><p class="mp">{price}</p></div>'
+HOLD = '<figure style="margin:0"><div class="ph" role="img" aria-label="Image coming soon"><img src="img/logo-stacked-lime.svg" alt=""></div></figure>'
+
+EXT_QS = [
+ ("Do I need planning permission for my extension?", 'Not always. In Northern Ireland, many single-storey rear extensions are permitted development if they stay within set limits. <a href="journal-extension-planning-permission-northern-ireland.html">Read the guide to those limits</a>, or ask me on a free intro call.'),
+ ("Can you help if an extension was built without permission?", "Yes, for homes in Northern Ireland. I draw what was built and prepare either a Certificate of Lawfulness or a retrospective planning application. The council makes the decision, so I'll tell you what I think your chances are before you commit."),
+ ("Can you draw it without visiting?", "Yes, for a single-storey extension or dormer. You send measurements, photos and a rough sketch, and I draw from those. It costs less, and a site visit is still the safer route for a complicated house."),
+ ("What about Building Regulations?", "Most extensions and loft conversions need Building Control approval as well as any planning permission. Building Regulations drawings are considered case by case, and quoted separately."),
+]
+extensions = f'''
+<section class="hero"><div class="wrap grid-2">
+  <div class="stack"><span class="eyebrow"><a href="services.html" style="color:inherit">Services</a> · Extensions</span><h1>House extensions, drawn and ready for planning</h1>
+  <p class="lead">Planning drawings for extensions, dormers, loft and garage conversions across Derry, the North West and Donegal. You get a fixed fee before any work starts.</p>
+  <div class="btn-row" style="margin-top:8px"><a class="btn" href="contact.html">Tell me about your extension</a><a class="btn ghost" href="pricing.html#extensions">See full pricing</a></div></div>
+  {HOLD}
+</div></section>
+<section class="band-paper"><div class="wrap">
+  <div class="stack" style="max-width:640px"><span class="eyebrow">What I draw</span><h2>From a back kitchen to a bigger house</h2></div>
+  <div class="tcards">
+    {mini("Single-storey or dormer", "A bigger kitchen, a sunroom, or a loft room with a dormer.", "from £595")}
+    {mini("Two-storey", "Extra bedrooms above a bigger ground floor.", "from £795")}
+    {mini("Loft or garage conversion", "A new room in space you already have, with no dormer or extension.", "from £395")}
+    {mini("Work already built", "Drawings and an application for work done without paperwork, often before a sale. Northern Ireland only.", "from £395")}
+  </div>
+  <p class="muted" style="font-size:14px;margin-top:24px">These are 2027 launch prices. The council's own fee, a structural engineer and the Ordnance Survey map are separate. <a href="pricing.html#costs">See what else to budget for</a>.</p>
+</div></section>
+<section><div class="wrap grid-2" style="align-items:start">
+  <div class="stack"><span class="eyebrow">What you get</span><h2>Everything the council needs to see</h2></div>
+  <div class="stack"><ul class="ticks"><li>A site visit and measured survey of your house</li><li>Layout options as hand sketches for single and two-storey extensions, so you can choose before anything is fixed</li><li>Existing and proposed plans and elevations, with sections where needed</li><li>Site and location plans</li><li>The application prepared and submitted, with the council's questions answered</li><li>One free concept visual of your design</li></ul></div>
+</div></section>
+<section class="band-slate"><div class="wrap grid-2" style="align-items:start">
+  <div class="stack"><span class="eyebrow">Planning permission</span><h2>You might not need it</h2></div>
+  <div class="stack"><p class="lead">In Northern Ireland, a smaller extension can often go ahead without planning permission. A Certificate of Lawfulness puts that in writing, which helps when you sell.</p><p>Donegal has its own rules and its own process, and I'll explain what applies to your house.</p>
+  <a class="btn light" style="justify-self:start" href="journal-extension-planning-permission-northern-ireland.html">Read the Northern Ireland guide</a></div>
+</div></section>
+<section><div class="wrap" style="max-width:820px"><div class="stack"><span class="eyebrow">Questions</span><h2>Common questions</h2></div>{qa(EXT_QS)}</div></section>
+{CTA}'''
+
+NEW_QS = [
+ ("Should I apply for outline or full planning first?", "Outline is useful when you need to know whether a house is acceptable in principle, for example before you buy or sell a site. If you already own the site and know what you want, going straight to full planning can save a step."),
+ ("Can you look at a site before I buy it?", f"Yes. A site check costs £{SITE_CHECK[0]} at launch prices. I visit, look at the planning history and policy, and send a short written note on what's likely to be acceptable. It isn't a guarantee of permission, and the fee comes off your outline planning fee if you go ahead."),
+ ("Is it harder to get permission in the countryside?", "It can be. Rural sites have extra policy tests in Northern Ireland, and in rural Donegal the council may ask you to show a housing need in the area. It's worth checking this before you spend money on a design."),
+ ("What does the council charge?", "In Northern Ireland, the planning fee for one new house is £515 for outline or reserved matters and £1,035 for full planning. You pay that to the council, separately from my fee. Donegal has its own fees."),
+ ("Will I need other surveys?", "Often a topographical survey, which I can source for you. Some sites also need a drainage, tree or wildlife report. I'll tell you early on which ones are likely."),
+]
+newhomes = f'''
+<section class="hero"><div class="wrap grid-2">
+  <div class="stack"><span class="eyebrow"><a href="services.html" style="color:inherit">Services</a> · New homes</span><h1>A new home that suits its site</h1>
+  <p class="lead">Design and planning drawings for one-off and replacement houses across Derry, the North West and Donegal, starting with the land and how you want to live on it.</p>
+  <div class="btn-row" style="margin-top:8px"><a class="btn" href="contact.html">Tell me about your site</a><a class="btn ghost" href="pricing.html#planning">See full pricing</a></div></div>
+  {HOLD}
+</div></section>
+<section class="band-paper"><div class="wrap">
+  <div class="stack" style="max-width:640px"><span class="eyebrow">Where are you now?</span><h2>Start at the stage you're at</h2></div>
+  <div class="tcards">
+    {mini("Thinking of buying a site", "A site check: a visit, a planning search and a short note on what's likely to be acceptable.", f"£{SITE_CHECK[0]}")}
+    {mini("Need a yes in principle", "Outline planning, to find out if a house is acceptable on the site before the design is fixed.", "from £395")}
+    {mini("Outline already granted", "Reserved matters: the detailed design that follows an outline permission.", "from £1,295")}
+    {mini("Ready to design", "Full planning for one new or replacement house, up to about 200 m².", "from £1,595")}
+  </div>
+  <p class="muted" style="font-size:14px;margin-top:24px">These are 2027 launch prices. Council fees, the Ordnance Survey map and any specialist surveys are separate. <a href="pricing.html#costs">See what else to budget for</a>.</p>
+</div></section>
+<section><div class="wrap grid-2" style="align-items:start">
+  <div class="stack"><span class="eyebrow">What you get</span><h2>With full planning</h2></div>
+  <div class="stack"><ul class="ticks"><li>A site visit, photos and a planning policy check</li><li>Two or three design options as sketches, showing the layout and where the house sits</li><li>Floor plans, elevations and sections</li><li>Site layout, location plan and a landscaping outline</li><li>A design statement</li><li>The application submitted, with the council's questions answered until a decision</li><li>One free concept visual of your design</li></ul></div>
+</div></section>
+<section class="band-slate"><div class="wrap grid-2" style="align-items:start">
+  <div class="stack"><span class="eyebrow">Approach</span><h2>The site comes first</h2></div>
+  <div class="stack"><p class="lead">Before drawing a house, I look at the sun, the wind, the views, the road and the buildings around it.</p><p>Older homes in this part of the country were placed with care: tucked into the land, sheltered and turned to the light. Those lessons still make a warmer and more comfortable house.</p></div>
+</div></section>
+<section><div class="wrap" style="max-width:820px"><div class="stack"><span class="eyebrow">Questions</span><h2>Common questions</h2></div>{qa(NEW_QS)}</div></section>
+{CTA}'''
+
 PAGES = {
  "index.html": ("Home", "Architectural design studio in Derry. Concept design, planning drawings and visuals for homes and extensions across the North West and Donegal. Fixed fees, free intro call.", home),
  "services.html": ("Services", "Planning drawings, concept design and architectural visuals in Derry, the North West and Donegal. Extensions, new homes and Certificates of Lawfulness, with fixed fees.", services),
+ "house-extensions.html": ("Extensions", "Planning drawings for house extensions, dormers, loft and garage conversions in Derry, the North West and Donegal. Fixed fees from £395.", extensions),
+ "new-homes.html": ("New homes", "Design and planning drawings for new and replacement houses in Derry, the North West and Donegal. Site checks, outline, full planning and reserved matters.", newhomes),
  "about.html": ("About Us", "Studio Dúchas is a heritage-led design studio based in Derry, working across the North West and Donegal: site first, then sketch, then decide together.", about),
 **({"fee-guide.html": ("Fee guide", "Stage-by-stage fee guide for Studio Dúchas planning packages.", __import__("feeguide").build(CTA))} if os.environ.get("FEE_GUIDE", "1") == "1" else {}),
  "pricing.html": ("Pricing", "Fixed-fee prices for planning drawings, concept design and visuals in Northern Ireland and Donegal. Extensions, new homes, Certificates of Lawfulness and common questions answered.", pricing),
@@ -755,12 +861,13 @@ if os.environ.get("QUOTE_BUILDER", "1") == "1":
         return {"id": pid, "name": name, "stages": [{"name": n, "f": a, "s": b, "inc": inc} for n, a, b, inc in PK[pid][3]]}
     qdata = {"rate": 40, "osMap": OS_MAP,
      "tierNote": {"f": "2027 launch prices apply. One free concept visual of your design is included with planning drawings.", "s": ""},
-     "notIncluded": ["Council planning fees, paid directly to the council (about £347 for a householder application, £307 for a Certificate of Lawfulness; for a new home it depends on the application and site)",
+     "notIncluded": ["Council planning fees, paid directly to the council (about £347 for a householder application, about £174 for a Certificate of Lawfulness for a planned extension or £347 if it is already built; for a new home it depends on the application and site)",
                      "Structural engineering and calculations", "Topographical, drainage, tree, bat or other specialist surveys",
                      "Building Regulations drawings (can be discussed and quoted separately, case by case) and building control fees", "Travel beyond 15 miles of Derry, unless listed above"],
      "groups": [
       {"name": "Consultation and concept", "items": [
         {"id": "consult", "name": "Design consultation (1 hour)", "f": 95, "s": 95, "inc": "Video or on-site session with options sketched together"},
+        {"id": "sitecheck", "name": "Site check", "f": SITE_CHECK[0], "s": SITE_CHECK[1], "inc": "Site visit, planning history and policy check, and a short written note on what's likely to be acceptable. Taken off the outline planning fee if the project goes ahead"},
         {"id": "concept", "name": "Concept pack", "f": 325, "s": 450, "inc": "Site visit, brief, hand-sketched options and a preferred layout with a short design summary"},
         {"id": "layout", "name": "Spatial layouts", "f": LAYOUT[0], "s": LAYOUT[1], "inc": "Two or three furniture-scaled floor plan options for rearranging the inside of the home"}]},
       {"name": "Planning drawings: new homes", "items": [pkg("outline", "Outline planning"), pkg("newhome", "Full planning: one new or replacement house"), pkg("rm", "Reserved matters")]},
