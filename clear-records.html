@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<script src="supabase.js"></script>
+<script src="cloud.js"></script>
+<script src="nav.js"></script>
+<link rel="manifest" href="studio-app.webmanifest">
+<link rel="apple-touch-icon" href="img/app-icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dúchas">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#4F6B6E">
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});</script>
+<title>Clear records | Studio Dúchas</title>
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<style>
+
+@font-face{font-family:Fraunces;src:url(fonts/fraunces.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:Karla;src:url(fonts/karla.woff2) format("woff2");font-weight:200 800}
+:root{--slate:#4F6B6E;--lime:#F2EEE6;--oak:#2B2A27;--turf:#8A6E4B;--stone:#B9B4AA;--line:#d9d3c7}
+*{box-sizing:border-box}
+body{margin:0;font-family:Karla,system-ui,sans-serif;color:var(--oak);background:#e9e4da;font-size:15px;line-height:1.45}
+h1,h2,h3{font-family:Fraunces,serif;font-weight:400;margin:0}
+.app{display:grid;grid-template-columns:minmax(340px,440px) 1fr;min-height:100vh}
+.panel{background:var(--lime);border-right:1px solid var(--line);padding:20px 20px 80px;overflow:auto;max-height:100vh;position:sticky;top:0}
+.panel h1{font-size:26px;margin-bottom:4px}
+.panel .sub{color:#6b665d;font-size:13px;margin:0 0 14px}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:14px 0}
+legend{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--turf);font-weight:700;padding:0 0 8px}
+label.f{display:block;font-size:12px;color:#6b665d;margin:8px 0 3px}
+input[type=text],input[type=email],input[type=date],input[type=number],textarea{width:100%;font:inherit;padding:7px 9px;border:1px solid var(--stone);border-radius:6px;background:#fff}
+textarea{min-height:70px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chk{display:flex;gap:8px;align-items:flex-start;padding:5px 0;cursor:pointer}
+.chk input{margin-top:3px;flex:none;accent-color:var(--slate)}
+.chk .p{margin-left:auto;white-space:nowrap;color:var(--slate);font-weight:600}
+.stages{margin:0 0 6px 24px;padding-left:10px;border-left:2px solid var(--line);display:none}
+.pkg.on .stages{display:block}
+.stages .chk{font-size:13px;padding:2px 0}
+.qty{width:58px!important;padding:3px 6px!important;margin-left:auto}
+.toggle{display:flex;border:1px solid var(--slate);border-radius:999px;overflow:hidden;margin-top:4px}
+.toggle button{flex:1;border:0;background:transparent;font:inherit;padding:7px;cursor:pointer;color:var(--slate)}
+.toggle button.on{background:var(--slate);color:var(--lime)}
+.adhoc{display:grid;grid-template-columns:1fr 92px 28px;gap:6px;margin-bottom:6px}
+.adhoc select{font:inherit;border:1px solid var(--stone);border-radius:6px}
+.x{border:0;background:none;font-size:18px;color:var(--turf);cursor:pointer}
+.btn{display:inline-block;border:1px solid var(--slate);background:var(--slate);color:var(--lime);font:inherit;font-weight:600;padding:9px 16px;border-radius:999px;cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--slate)}
+.btn.small{padding:5px 12px;font-size:13px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;position:sticky;bottom:0;background:var(--lime);padding:12px 0;border-top:1px solid var(--line);margin-top:10px}
+.view{padding:28px;overflow:auto}
+.sheet{background:#fff;max-width:794px;margin:0 auto;padding:56px 60px;box-shadow:0 2px 18px rgba(0,0,0,.08);min-height:1123px}
+.qhead{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--slate);padding-bottom:18px}
+.qhead img{width:120px;background:var(--slate);padding:12px 14px;border-radius:4px}
+.qhead .meta{text-align:right;font-size:13px;color:#6b665d}
+.qhead .meta b{display:block;font-family:Fraunces,serif;font-weight:400;font-size:28px;color:var(--oak);margin-bottom:6px}
+.to{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:22px 0;font-size:14px}
+.to .k{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--turf);font-weight:700;margin-bottom:3px}
+.note{white-space:pre-wrap;font-size:14.5px;margin:0 0 18px}
+.sheet h2{font-size:20px;margin:22px 0 8px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--turf);border-bottom:1px solid var(--line);padding:6px 0}
+td{padding:8px 0;border-bottom:1px solid #eee;vertical-align:top}
+td.a,th.a{text-align:right;white-space:nowrap;padding-left:16px}
+td .inc{display:block;color:#6b665d;font-size:12.5px;margin-top:2px}
+td.sub{padding-left:16px;color:#4a4740}
+tr.disc td{color:var(--turf)}
+.offer{background:var(--lime);border-left:3px solid var(--turf);padding:12px 16px;margin:14px 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.offer .k{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--turf);font-weight:700}
+.offer td{border-bottom:1px solid var(--line)}
+tr.tot td{border-top:2px solid var(--oak);border-bottom:0;font-weight:700;font-size:16px;padding-top:10px}
+tr.tot td.a{font-family:Fraunces,serif;font-weight:400;font-size:24px}
+.small{font-size:12.5px;color:#6b665d}
+.btn.small{color:var(--lime)}.btn.ghost.small{color:var(--slate)}
+ul.ni{margin:4px 0;padding-left:18px;font-size:13px;color:#4a4740}
+.sign{margin-top:28px;font-size:14px}
+.foot{margin-top:34px;border-top:1px solid var(--line);padding-top:10px;font-size:11.5px;color:#6b665d;display:flex;justify-content:space-between}
+.empty{color:#999;font-style:italic}
+#emailBox{display:none;position:fixed;inset:0;background:rgba(43,42,39,.45);align-items:center;justify-content:center;padding:20px;z-index:9}
+#emailBox.on{display:flex}
+#emailBox .card{background:var(--lime);border-radius:10px;max-width:640px;width:100%;padding:20px}
+#emailBox textarea{min-height:300px;font-size:14px}
+@media (max-width:860px){.app{grid-template-columns:1fr}.panel{max-height:none;position:static}.view{padding:10px}.sheet{padding:26px 20px;min-height:0}.to{grid-template-columns:1fr}}
+@media print{
+ @page{size:A4;margin:14mm}
+ body{background:#fff}.panel,#emailBox{display:none!important}.app{display:block}.view{padding:0}
+ .sheet{box-shadow:none;padding:0;max-width:none;min-height:0}
+ .qhead img{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ tr{break-inside:avoid}
+}
+.qsaved{font-size:13px;max-height:240px;overflow:auto}
+.qsaved div{display:flex;gap:6px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
+.qsaved span{flex:1;min-width:0}
+.qsaved .st{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;padding:1px 5px;border-radius:3px;background:#eee;color:#4a4740;margin-left:4px}
+.qsaved .st.is{background:#dbe8df;color:#2f5a3b}
+.qsaved .st.ac{background:#2f5a3b;color:#fff}
+.qsaved .st.rp{background:#e6e3dd;color:#8b867c;text-decoration:line-through}
+.qsaved .cur{background:#fff}
+#issued{font-size:13px;margin:0 0 8px}
+#issued a{color:#4F6B6E;font-weight:700}
+.locked-note{background:#dbe8df;color:#2f5a3b;border-radius:6px;padding:8px 10px;font-size:13px;margin:0 0 10px}
+#f.locked fieldset:not(.keep){opacity:.6}
+
+body{background:var(--lime)}
+.wrap{max-width:660px;margin:0 auto;padding:22px 20px 120px}
+.wrap h1{font-size:28px}
+.step{background:#fff;border-radius:10px;padding:16px 18px;margin-top:14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.step h2{font-size:20px;margin:0 0 6px}
+.step p{font-size:14.5px;margin:0 0 10px;color:#4a4740}
+.step.off{opacity:.45;pointer-events:none}
+.g{display:flex;gap:11px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);cursor:pointer;font-size:15px}
+.g input{width:20px;height:20px;margin:1px 0 0;flex:none}
+.g span{flex:1}.g small{display:block;color:#6b665d;font-size:13px}
+.g b{flex:none}
+.msg{font-weight:700;font-size:14.5px!important;margin-top:10px!important}
+.msg.bad{color:#a4462f}.msg.ok{color:#2f5a3b}
+.danger{background:#a4462f!important;border-color:#a4462f!important;color:#fff!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Clear records</h1>
+  <p class="sub">Clears what is saved in the private tools, here and on your other devices. Close the tools on your other devices first.</p>
+
+  <div class="step off" id="s1"><h2>1. Save a backup</h2>
+    <p>One file with every record and photo. Save it somewhere safe, such as Files on your phone. It includes bank and client details, so keep it private.</p>
+    <button type="button" class="btn" id="make">Prepare the backup</button>
+    <button type="button" class="btn" id="saveB" hidden>Save the backup</button>
+    <p class="msg" id="m1" role="status"></p></div>
+
+  <div class="step off" id="s2"><h2>2. Check it opens</h2>
+    <p>Choose the file you just saved. We compare it with what is saved now.</p>
+    <label class="btn" style="cursor:pointer">Choose the backup<input type="file" id="chk" accept=".json,application/json" hidden></label>
+    <p class="msg" id="m2" role="status"></p></div>
+
+  <div class="step off" id="s3"><h2>3. Choose what to clear</h2>
+    <p>Untick anything you want to keep. Invoices, credit notes and expenses from real work need to be kept for 6 years for tax.</p>
+    <div id="groups"></div>
+    <p style="margin-top:12px">Quote and invoice numbers start again from 001 once those are cleared. Emails already in your inbox and bookings in Cal.com aren't touched.</p>
+    <button type="button" class="btn danger" id="go">Clear the ticked records</button>
+    <p class="msg" id="m3" role="status"></p></div>
+
+  <div class="step" id="done" hidden><h2>Cleared</h2><p id="doneT"></p>
+    <p>Next, open Contacts, tap Import and choose the partner list. Then open Invoices and type in your name, address and bank details if you cleared them.</p>
+    <a class="btn" href="contacts-book.html">Open Contacts</a> <a class="btn ghost" href="invoice-builder.html">Open Invoices</a></div>
+
+  <details class="step"><summary style="cursor:pointer;font-weight:700">Put a backup back</summary>
+    <p style="margin-top:10px">Brings back the records, photos, bookings and newsletter list from a backup file, and keeps anything newer. Website enquiries and feedback stay readable in the file, but can't be put back from this page.</p>
+    <label class="btn ghost" style="cursor:pointer">Choose a backup<input type="file" id="back" accept=".json,application/json" hidden></label>
+    <p class="msg" id="m4" role="status"></p></details>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const BUCKET = "studio-files", NOTE = "sd-cleared";
+const TABLES = ["enquiries","bookings","subscribers","feedback"];
+const size = v => !v ? 0 : Array.isArray(v) ? v.filter(x=>x && !x.deleted).length : typeof v==="object" ? Object.keys(v).length : 1;
+const ph = f => { const n=Object.keys(f).length; return n+(n===1?" photo":" photos"); };
+const val = (B,k) => (B.studio_data.find(r=>r.key===k)||{}).data;
+const photos = (B,kind) => B.studio_data.filter(r=>r.key.startsWith(kind+":") && !(r.data && r.data.deleted));
+/* match: saved items starting with these names. kind: records with photos. table: a table of its own. */
+const G = [
+  {id:"contacts", name:"Contacts", match:["sdc-"], n:B=>size(val(B,"sdc-contacts"))},
+  {id:"projects", name:"Projects", match:["sdt-"], n:B=>size(val(B,"sdt-projects"))},
+  {id:"quotes", name:"Quotes", match:["sdq-"], n:B=>size(val(B,"sdq-all")), more:B=>{ const i=Object.values(val(B,"sdq-all")||{}).filter(x=>x.issued||x.issuedOn||x.locked).length; return i?`${i} issued`:""; }},
+  {id:"letters", name:"Letters of appointment", match:["sda-"], n:B=>size(val(B,"sda-all"))},
+  {id:"invoices", name:"Invoices and credit notes", match:["sdi-all","sdi-current","sdi-n-","sdcn-n-"], n:B=>size(val(B,"sdi-all")), more:B=>{ const p=Object.values(val(B,"sdi-all")||{}).filter(x=>x.paid).length; return p?`${p} marked paid`:""; }},
+  {id:"visits", name:"Site visits and their photos", match:["sdv-"], kind:"sdv", n:B=>photos(B,"sdv").length},
+  {id:"expenses", name:"Expenses, mileage and receipts", match:["sde-"], kind:"sde", n:B=>photos(B,"sde").length},
+  {id:"planning", name:"Planning checklists and handover pack", match:["sdp-","sdh-"], n:B=>size(val(B,"sdp-jobs"))},
+  {id:"enquiries", name:"Website enquiries", table:"enquiries", n:B=>B.tables.enquiries.length},
+  {id:"bookings", name:"Bookings from Cal.com", table:"bookings", n:B=>B.tables.bookings.filter(b=>b.email||b.name).length, more:()=>"Names, emails and notes are wiped. A blank line stays."},
+  {id:"news", name:"Newsletter sign-ups and drafts", match:["sdn-"], table:"subscribers", n:B=>B.tables.subscribers.filter(s=>!s.unsubscribed_at).length, more:()=>"Anyone who unsubscribed stays on record, so we don't email them again."},
+  {id:"me", name:"Your own details", match:["sdi-me"], n:B=>val(B,"sdi-me")?1:0, more:()=>"Name, address and bank details used on invoices"},
+  {id:"reviews", name:"Client feedback and reviews", match:["sdr-"], table:"feedback", off:true, n:B=>B.tables.feedback.length}
+];
+let db = null, made = null, file = null, checked = false;
+const say = (id, t, cls) => { $(id).textContent = t; $(id).className = "msg " + (cls||""); };
+const must = r => { if (r.error) throw r.error; return r.data; };
+const stable = v => JSON.stringify(v, (k,x)=> x && typeof x==="object" && !Array.isArray(x) ? Object.keys(x).sort().reduce((o,i)=>(o[i]=x[i],o),{}) : x);
+
+async function all(table, order){
+  const out = []; for (let i=0;;i+=500){ const d = must(await db.from(table).select("*").order(order).range(i,i+499)) || []; out.push(...d); if (d.length<500) return out; }
+}
+async function read(){
+  const B = {studio_data:(await all("studio_data","key")).filter(r=>r.key!==NOTE), tables:{}};
+  for (const t of TABLES) B.tables[t] = await all(t,"id");
+  return B;
+}
+const toData = b => new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(b); });
+function refs(v, out){ if (typeof v==="string"){ if (v.startsWith("sb:")) out.add(v.slice(3)); } else if (v && typeof v==="object") Object.values(v).forEach(x=>refs(x,out)); return out; }
+
+$("make").onclick = async ()=>{
+  $("make").disabled = true; checked = false; $("s2").classList.add("off"); $("s3").classList.add("off");
+  try {
+    say("m1","Collecting your records…");
+    const B = await read(), files = {}, paths = [...refs(B.studio_data.filter(r=>!(r.data&&r.data.deleted)).map(r=>r.data), new Set())];
+    let i = 0, lost = 0;
+    for (const p of paths){ say("m1",`Collecting photo ${++i} of ${paths.length}…`);
+      const {data, error} = await db.storage.from(BUCKET).download(p);
+      if (error || !data){ if (!navigator.onLine) throw new Error("offline"); lost++; continue; } files[p] = await toData(data); }
+    made = {what:"Studio Dúchas full backup", made:new Date().toISOString(), ...B, files};
+    file = new File([JSON.stringify(made)], `studio-duchas-full-backup-${made.made.slice(0,16).replace(/[:T]/g,"-")}.json`, {type:"application/json"});
+    $("saveB").hidden = false; $("make").textContent = "Prepare it again";
+    say("m1",`Ready: ${G.reduce((n,g)=>n+g.n(B),0)} records and ${ph(files)}.${lost?` ${lost} photo${lost===1?" is":"s are"} already missing from the cloud.`:""} Now tap Save the backup.`,"ok");
+  } catch(e){ say("m1","That didn't work. Check your connection and try again. Nothing has been cleared.","bad"); }
+  $("make").disabled = false;
+};
+$("saveB").onclick = async ()=>{
+  const phone = matchMedia("(pointer:coarse)").matches;
+  try {
+    if (phone && navigator.canShare && navigator.canShare({files:[file]})) await navigator.share({files:[file]});
+    else { const a=document.createElement("a"); a.href=URL.createObjectURL(file); a.download=file.name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),60000); }
+    $("s2").classList.remove("off");
+  } catch(e){ if (e.name!=="AbortError") say("m1","The file couldn't be saved. Try again.","bad"); }
+};
+$("chk").onchange = async e=>{
+  const f = e.target.files[0]; e.target.value=""; if (!f) return; checked = false;
+  try {
+    const d = JSON.parse(await f.text());
+    if (d.made!==made.made || stable(d)!==stable(made)) { say("m2","That isn't the backup you just made. Choose the newest file.","bad"); return; }
+    checked = true; say("m2",`It opens and matches: ${G.reduce((n,g)=>n+g.n(d),0)} records and ${ph(d.files)}.`,"ok");
+    $("groups").innerHTML = G.map(g=>{ const n=g.n(made), m=g.more?g.more(made):""; return `<label class="g"><input type="checkbox" data-g="${g.id}" ${g.off?"":"checked"}><span>${g.name}${m?`<small>${m}</small>`:""}</span><b>${n}</b></label>`; }).join("");
+    $("s3").classList.remove("off");
+  } catch(err){ say("m2","That file doesn't open as a backup. Save it again from step 1.","bad"); }
+};
+const disarm = ()=>{ delete $("go").dataset.arm; $("go").textContent = "Clear the ticked records"; };
+$("groups").onchange = disarm;
+$("go").onclick = async ()=>{
+  const pick = G.filter(g=>{ const el=document.querySelector(`[data-g="${g.id}"]`); return el && el.checked; }), has = id => pick.some(g=>g.id===id);
+  if (!checked || !pick.length) return;
+  const b = $("go"); if (!b.dataset.arm){ b.dataset.arm=1; b.textContent=`Tap again to clear ${pick.reduce((n,g)=>n+g.n(made),0)} records`; return; }
+  b.disabled = true;
+  try {
+    say("m3","Checking nothing has changed since the backup…");
+    if (stable(await read())!==stable({studio_data:made.studio_data, tables:made.tables})){
+      say("m3","Something was saved after the backup. Go back to step 1 and prepare it again. Nothing has been cleared.","bad"); checked=false; $("s3").classList.add("off"); b.disabled=false; disarm(); return; }
+    say("m3","Clearing…");
+    const at = new Date().toISOString(), match = pick.flatMap(g=>g.match||[]);
+    const old = must(await db.from("studio_data").select("data").eq("key",NOTE).maybeSingle());
+    const note = {runs:[...((old&&old.data&&old.data.runs)||[]), {at, match}]};
+    must(await db.from("studio_data").upsert([{key:NOTE, data:note, updated_at:at}],{onConflict:"key"}));   // first, so other devices drop their copies
+    const keys = made.studio_data.map(r=>r.key).filter(k=>!k.includes(":") && match.some(m=>k.startsWith(m)));
+    if (keys.length) must(await db.from("studio_data").delete().in("key",keys));
+    for (const g of pick.filter(g=>g.kind)) for (const r of photos(made,g.kind)){
+      const folder = r.key.replace(":","/"), list = must(await db.storage.from(BUCKET).list(folder,{limit:1000})) || [];
+      if (list.length) must(await db.storage.from(BUCKET).remove(list.map(f=>folder+"/"+f.name)));
+      must(await db.from("studio_data").upsert([{key:r.key, data:{deleted:true, updated:at}, updated_at:at}],{onConflict:"key"}));
+    }
+    const chunks = a => { const o=[]; for (let i=0;i<a.length;i+=80) o.push(a.slice(i,i+80)); return o; };
+    if (has("enquiries")) for (const c of chunks(made.tables.enquiries.map(x=>x.id))) must(await db.from("enquiries").delete().in("id",c));
+    else if (has("projects")) for (const c of chunks(made.tables.enquiries.filter(x=>x.status!=="new").map(x=>x.id))) must(await db.from("enquiries").update({status:"new"}).in("id",c));   // kept enquiries come back as new cards
+    if (has("reviews")) for (const c of chunks(made.tables.feedback.map(x=>x.id))) must(await db.from("feedback").delete().in("id",c));
+    if (has("news")) for (const c of chunks(made.tables.subscribers.filter(x=>!x.unsubscribed_at).map(x=>x.id))) must(await db.from("subscribers").delete().in("id",c));
+    if (has("bookings")) for (const c of chunks(made.tables.bookings.map(x=>x.id))) must(await db.from("bookings").update({name:null,email:null,notes:null,title:null,location:null,status:"tracked"}).in("id",c));
+    else if (has("projects")) for (const c of chunks(made.tables.bookings.map(x=>x.id))) must(await db.from("bookings").update({status:"new"}).in("id",c));
+    sdCloud.applyCleared(note); try { localStorage.removeItem("sd-files-up"); } catch(e){}
+    say("m3","Checking…");
+    const after = await read(), left = pick.filter(g=>g.n(after)>0);
+    if (left.length){ say("m3",`Still there: ${left.map(g=>g.name).join(", ")}. Prepare a new backup and clear again.`,"bad"); checked=false; $("s3").classList.add("off"); b.disabled=false; disarm(); return; }
+    ["s1","s2","s3"].forEach(s=>$(s).hidden=true); $("done").hidden=false;
+    $("doneT").textContent = `${pick.reduce((n,g)=>n+g.n(made),0)} records cleared and checked. Your other devices clear their own copies the next time you open the tools there.`;
+    $("done").scrollIntoView({block:"start"});
+  } catch(e){ say("m3","It stopped part way. Your backup is safe. Check your connection, then start again from step 1.","bad"); checked=false; $("s3").classList.add("off"); b.disabled=false; disarm(); }
+};
+$("back").onchange = async e=>{
+  const f = e.target.files[0]; e.target.value=""; if (!f || !db) return;
+  let d; try { d = JSON.parse(await f.text()); if (!d.studio_data || !d.tables) throw 0; } catch(err){ say("m4","That file isn't a full backup.","bad"); return; }
+  try {
+    say("m4","Putting it back…"); const t = new Date().toISOString();
+    for (const p in d.files){ const blob = await (await fetch(d.files[p])).blob(); const {error} = await db.storage.from(BUCKET).upload(p, blob, {contentType:blob.type, upsert:true}); if (error) throw error; }
+    const now = new Map((await all("studio_data","key")).map(r=>[r.key,r.data]));
+    const rows = d.studio_data.map(r=>{ const have = now.get(r.key);
+      if (r.key.includes(":")) return {key:r.key, data: have && !have.deleted && (have.updated||"")>((r.data||{}).updated||"") ? have : r.data, updated_at:t};
+      const m = have==null ? r.data : sdCloud.merge(r.key, have, r.data); return {key:r.key, data: m===null ? have : m, updated_at:t}; });
+    must(await db.from("studio_data").delete().eq("key",NOTE));
+    for (let i=0;i<rows.length;i+=50) must(await db.from("studio_data").upsert(rows.slice(i,i+50),{onConflict:"key"}));
+    if (d.tables.subscribers.length) must(await db.from("subscribers").upsert(d.tables.subscribers,{onConflict:"id",ignoreDuplicates:true}));
+    for (const b of d.tables.bookings) must(await db.from("bookings").update({name:b.name,email:b.email,notes:b.notes,title:b.title,location:b.location,status:b.status}).eq("id",b.id));
+    say("m4","Done. Open any of the tools to see the records.","ok");
+  } catch(err){ say("m4","It stopped part way. Check your connection and choose the file again.","bad"); }
+};
+if (window.sdCloud) sdCloud.ready.then(c=>{ db=c; $("s1").classList.remove("off"); });
+</script>
+</body>
+</html>

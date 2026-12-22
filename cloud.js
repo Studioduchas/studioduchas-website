@@ -8,12 +8,12 @@
   const REF = SB_URL.replace(/^https:\/\//,"").split(".")[0];
   const TOKEN = "sb-" + REF + "-auth-token";
   const SYNC = /^(sda-all|sda-current|sdc-contacts|sdh-current|sdi-all|sdi-current|sdi-me|sdi-n-\d{4}|sdcn-n-\d{4}|sdn-all|sdn-current|sdp-current|sdp-jobs|sdq-all|sdq-current|sdq-n-\d{4}|sdq-summary|sdr-reviews|sdt-projects)$/;
-  const META = "sd-sync-meta", CONTACTS = "sdc-contacts";
+  const META = "sd-sync-meta", CONTACTS = "sdc-contacts", CLEARED = "sd-cleared", SEEN = "sd-cleared-seen";
   const getMeta = () => { try { return JSON.parse(ls.getItem(META)) || {}; } catch(e) { return {}; } };
   const origSet = Storage.prototype.setItem;
   const setMeta = m => origSet.call(ls, META, JSON.stringify(m));
   let applying = false, queue = new Set(), timer = null, client = null, status = "", readyResolve;
-  const cloud = window.sdCloud = { ready: new Promise(r => readyResolve = r), client: null, signOut, pill, refreshContacts };
+  const cloud = window.sdCloud = { ready: new Promise(r => readyResolve = r), client: null, signOut, pill, refreshContacts, merge, applyCleared };
 
   /* ---------- record every change to a synced key ---------- */
   Storage.prototype.setItem = function(k, v){
@@ -101,11 +101,39 @@ html:has(#emailBox.on) #sdPill,html:has(#fu.on) #sdPill,html:has(#ed.on) #sdPill
     return null; // single documents: newest wins (decided by the caller)
   }
 
+  /* ---------- records cleared on purpose (clear-records.html) ----------
+     The cloud keeps a note of each clear-out: when, and which kinds of record. Every device
+     drops its own older copies before it saves anything, so cleared records can't come back. */
+  function applyCleared(note){
+    const seen = ls.getItem(SEEN) || "", runs = ((note && note.runs) || []).filter(r => r.at > seen).sort((a, b) => a.at < b.at ? -1 : 1);
+    if (!runs.length) return false;
+    const meta = getMeta();
+    runs.forEach(run => {
+      const keys = []; for (let i = 0; i < ls.length; i++) keys.push(ls.key(i));
+      keys.filter(k => run.match.some(m => k.indexOf(m) === 0)).forEach(k => {
+        const v = parse(ls.getItem(k)), fresh = x => stamp(x) > run.at;
+        let keep = null;
+        if ((meta[k] || "") > run.at) {               // changed here since the clear-out: keep only what is new
+          if (Array.isArray(v)) keep = v.filter(fresh);
+          else if (/-all$|-jobs$/.test(k)) { keep = {}; for (const id in v) if (fresh(v[id])) keep[id] = v[id]; }
+          else keep = v;
+        }
+        if (keep && (typeof keep !== "object" || Object.keys(keep).length)) origSet.call(ls, k, typeof keep === "string" ? keep : JSON.stringify(keep));
+        else { ls.removeItem(k); delete meta[k]; queue.delete(k); }
+      });
+      origSet.call(ls, SEEN, run.at);
+    });
+    setMeta(meta);
+    return true;
+  }
+
   /* ---------- pull from the cloud, then push anything newer here ---------- */
   async function pull(){
     const { data, error } = await client.from("studio_data").select("key,data,updated_at").not("key", "like", "%:%");
     if (error) throw error;
-    const meta = getMeta(), remote = {}; let changed = false;
+    const note = (data || []).find(r => r.key === CLEARED);
+    let changed = applyCleared(note && note.data);
+    const meta = getMeta(), remote = {};
     (data || []).forEach(r => { if (SYNC.test(r.key)) remote[r.key] = r; });   // photo records (sdv:/sde:) are handled by files.js
     const keys = new Set(Object.keys(remote));
     for (let i = 0; i < ls.length; i++) { const k = ls.key(i); if (SYNC.test(k)) keys.add(k); }
@@ -141,7 +169,11 @@ html:has(#emailBox.on) #sdPill,html:has(#fu.on) #sdPill,html:has(#ed.on) #sdPill
   async function push(){
     if (!client || !queue.size) return;
     if (!navigator.onLine) { pill("Offline · saved on this device"); return; }
+    const chk = await client.from("studio_data").select("data").eq("key", CLEARED).maybeSingle();
+    if (chk.error) { pill("Not saved to cloud yet · will retry", true); clearTimeout(timer); timer = setTimeout(push, 15000); return; }
+    if (applyCleared(chk.data && chk.data.data)) { location.reload(); return; }   // this page still shows cleared records
     const keys = [...queue]; queue.clear();
+    if (!keys.length) return;
     const retry = () => { keys.forEach(k => queue.add(k)); pill("Not saved to cloud yet · will retry", true); clearTimeout(timer); timer = setTimeout(push, 15000); };
     pill("Saving…");
     if (keys.includes(CONTACTS)) { try { await mergeContacts(); } catch(e) { retry(); return; } }
