@@ -78,7 +78,7 @@ html:has(#emailBox.on) #sdPill,html:has(#fu.on) #sdPill,html:has(#ed.on) #sdPill
 
   /* ---------- merging ---------- */
   const parse = v => { if (v == null) return null; try { return JSON.parse(v); } catch(e) { return v; } };
-  const stamp = o => (o && (o.updated || o.created)) || "";
+  const stamp = o => (o && (o.updated || o.saved || o.created)) || "";
   function merge(key, local, remote){
     if (local == null) return remote;
     if (remote == null) return local;

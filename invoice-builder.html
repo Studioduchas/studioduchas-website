@@ -118,8 +118,10 @@ details.me summary{cursor:pointer;font-weight:600;color:var(--slate)}
 .due b{font-family:Fraunces,serif;font-weight:400;font-size:26px}
 .pay{display:grid;grid-template-columns:1fr 1fr;gap:18px;font-size:13.5px}
 .pay .k{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--turf);font-weight:700;margin-bottom:3px}
-.typeTabs{display:grid;grid-template-columns:repeat(4,1fr)}
-.typeTabs button{font-size:13px;padding:7px 4px}
+.typeTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--slate);border-radius:10px}
+.typeTabs button{font-size:13px;padding:9px 4px;background:#fff}
+.warn{background:#f6e3d6;color:#8a3b12;border-radius:6px;padding:8px 10px;font-size:13px;margin:8px 0 0}
+.warn:empty{display:none}
 @media (max-width:860px){.pay{grid-template-columns:1fr}.stamp{font-size:22px}}
 </style>
 </head>
@@ -142,6 +144,7 @@ details.me summary{cursor:pointer;font-weight:600;color:var(--slate)}
   <fieldset><legend>Choose the job</legend>
     <div id="jobPick"></div>
     <p class="sub" id="qinfo" style="margin:8px 0 0"></p>
+    <div class="warn" id="warn" role="status"></div>
   </fieldset>
 
   <fieldset><legend>Invoice</legend>
@@ -150,11 +153,12 @@ details.me summary{cursor:pointer;font-weight:600;color:var(--slate)}
     </div>
     <div id="fullOpts" style="display:none;margin-top:6px">
       <label class="chk"><input type="radio" name="fo" value="0" checked> Standard fee</label>
-      <label class="chk"><input type="radio" name="fo" value="5"> Paid in full upfront (5% off)</label>
-      <label class="chk"><input type="radio" name="fo" value="10"> Paid in full in cash (10% off)</label>
+      <label class="chk"><input type="radio" name="fo" value="5"> Paid in full upfront by bank transfer (5% off)</label>
+      <label class="chk"><input type="radio" name="fo" value="10"> <span id="cashLbl">Paid in full upfront in cash (10% off)</span></label>
     </div>
     <div class="row2"><div><label class="f">Invoice number</label><input type="text" id="num"></div><div><label class="f">Quote reference</label><input type="text" id="qref"></div></div>
     <div class="row2"><div><label class="f">Invoice date</label><input type="date" id="date"></div><div><label class="f">Payment due (days)</label><input type="number" id="days" value="14" min="0"></div></div>
+    <div id="supRow"><label class="f">Date the work was finished (shown on the invoice)</label><input type="date" id="supplied"></div>
     <div id="cnRow" style="display:none">
       <div class="row2"><div><label class="f">Credits invoice</label><select id="cnOf" style="width:100%;padding:7px;font:inherit;border:1px solid var(--stone);border-radius:6px"></select></div><div><label class="f">Reason</label><select id="cnWhy" style="width:100%;padding:7px;font:inherit;border:1px solid var(--stone);border-radius:6px"><option>Cancelled within the 14-day cancellation period</option><option>Part of the work not carried out</option><option>Overpayment</option><option>Goodwill</option><option>Invoice raised in error</option><option>Other</option></select></div></div>
       <label class="f">Settled by</label><select id="cnHow" style="width:100%;padding:7px;font:inherit;border:1px solid var(--stone);border-radius:6px"><option>Refund by bank transfer</option><option>Refund in cash</option><option>Refund to card</option><option>Taken off the next invoice</option></select>
@@ -174,6 +178,7 @@ details.me summary{cursor:pointer;font-weight:600;color:var(--slate)}
     <label class="f">Email</label><input type="email" id="email">
     <label class="f">Client address</label><input type="text" id="addr">
     <label class="f">Project</label><input type="text" id="project">
+    <label class="f">Site address (if different)</label><input type="text" id="site">
   </fieldset>
 
   <fieldset><legend>Lines</legend>
@@ -319,11 +324,12 @@ const SIGNHTML = () => (FN()?`<span style="font-family:Fraunces,serif;font-size:
 const fmtDate = d => d ? new Date(d+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}) : "";
 const today = () => new Date().toISOString().slice(0,10);
 const ME = ["me_name","me_addr","me_email","me_accname","me_sort","me_acc","me_card"];
-const FIELDS = ["num","qref","date","days","depnum","client","email","addr","project","paidOn","paidBy","cnOf","cnWhy","cnHow","co","po","coNo"];
+const FIELDS = ["num","qref","date","days","depnum","client","email","addr","project","paidOn","paidBy","cnOf","cnWhy","cnHow","co","po","coNo","supplied","site"];
 let type = "dep", lines = [], quote = null;
+let openNum = "";   // the saved invoice this form belongs to; "" while it is new
 
 function getJSON(k, d){ try { return JSON.parse(LS.getItem(k)) ?? d; } catch(e){ return d; } }
-function nextNum(){ const y=new Date().getFullYear(); const n=+(LS.getItem("sdi-n-"+y)||0)+1; return `INV-${y}-${String(n).padStart(3,"0")}`; }
+function nextNum(){ const y=new Date().getFullYear(); let used=0; Object.keys(getJSON("sdi-all",{})).forEach(k=>{ const m=k.match(new RegExp("^INV-"+y+"-(\\d+)$")); if(m) used=Math.max(used,+m[1]); }); const n=Math.max(+(LS.getItem("sdi-n-"+y)||0),used)+1; return `INV-${y}-${String(n).padStart(3,"0")}`; }
 function bumpNum(num){ const m=String(num).match(/INV-(\d{4})-(\d+)/); if(m) LS.setItem("sdi-n-"+m[1], Math.max(+m[2], +(LS.getItem("sdi-n-"+m[1])||0)));
   const c=String(num).match(/CN-(\d{4})-(\d+)/); if(c) LS.setItem("sdcn-n-"+c[1], Math.max(+c[2], +(LS.getItem("sdcn-n-"+c[1])||0))); }
 function nextCn(){ const y=new Date().getFullYear(); let used=0; Object.keys(getJSON("sdi-all",{})).forEach(k=>{ const m=k.match(new RegExp("^CN-"+y+"-(\\d+)$")); if(m) used=Math.max(used,+m[1]); }); const n=Math.max(+(LS.getItem("sdcn-n-"+y)||0),used)+1; return `CN-${y}-${String(n).padStart(3,"0")}`; }
@@ -350,26 +356,42 @@ function drawStages(){
   if (!items.length) { $("stgList").innerHTML = `<p class="sub">Choose a job with a saved quote first.</p>`; return; }
   $("stgList").innerHTML = items.map(x=>`<label class="chk"${billed[x.k]?' style="opacity:.55"':""}><input type="checkbox" data-sk="${x.k}" ${stgSel.includes(x.k)?"checked":""} ${billed[x.k]?"disabled":""}> ${esc(x.name)} <span style="margin-left:auto">${gbp(x.amt)}${billed[x.k]?" · on "+esc(billed[x.k]):""}</span></label>`).join("");
 }
-function state(){ const s={type,lines,quote,stgSel:[...stgSel]}; FIELDS.forEach(k=>s[k]=$(k).value); s.biz=$("biz").checked; s.paid=$("paid").checked; s.fo=+document.querySelector('input[name=fo]:checked').value; return s; }
-function load(s){ type=s.type||"dep"; if (type==="cn") { $("qref").value=s.qref||""; fillCnOf(); } lines=s.lines||[]; quote=s.quote||null; stgSel=s.stgSel||[]; FIELDS.forEach(k=>{ if(s[k]!==undefined) $(k).value=s[k]; }); $("paid").checked=!!s.paid; $("biz").checked=!!s.biz; drawBiz(); document.querySelector(`input[name=fo][value="${s.fo||0}"]`).checked=true; drawLines(); }
+function state(){ const s={type,lines,quote,openNum,stgSel:[...stgSel]}; FIELDS.forEach(k=>s[k]=$(k).value); s.biz=$("biz").checked; s.paid=$("paid").checked; s.fo=+document.querySelector('input[name=fo]:checked').value; return s; }
+function load(s){ type=s.type||"dep"; if (type==="cn") { $("qref").value=s.qref||""; fillCnOf(); } lines=s.lines||[]; quote=s.quote||null; stgSel=s.stgSel||[]; FIELDS.forEach(k=>{ if(s[k]!==undefined) $(k).value=s[k]; });
+  if (s.supplied===undefined) $("supplied").value=""; if (s.site===undefined) $("site").value="";
+  if (!s.paid) $("paidOn").value="";
+  const own = getJSON("sdi-all",{})[s.num]; openNum = s.openNum!==undefined ? s.openNum : (own && own.type===type && own.qref===s.qref ? s.num : "");
+  $("paid").checked=!!s.paid; $("biz").checked=!!s.biz; drawBiz(); document.querySelector(`input[name=fo][value="${s.fo||0}"]`).checked=true; drawLines(); }
 function drawBiz(){ const b=$("biz").checked; $("bizBox").style.display=b?"":"none"; $("clientLbl").textContent=b?"For the attention of":"Client name(s)"; }
 
 function fresh(){
-  load({type:"dep", lines:[], quote:null, num:nextNum(), qref:"", date:today(), days:14, depnum:"", client:"", email:"", addr:"", project:"", co:"", po:"", coNo:"", biz:false, paidOn:today(), paidBy:"Bank transfer", fo:0});
+  load({type:"dep", lines:[], quote:null, openNum:"", num:nextNum(), qref:"", date:today(), days:14, depnum:"", client:"", email:"", addr:"", project:"", co:"", po:"", coNo:"", biz:false, supplied:"", site:"", paidOn:"", paidBy:"Bank transfer", fo:0});
 }
 
+/* Cash price follows the quote: 5% on its own, or 10% where the quote also offers 5% for paying upfront by transfer */
+const cashPct = () => quote && quote.offCash && !quote.offFull ? 5 : 10;
+function depositFor(){ const q = quote ? quote.ref : $("qref").value; if(!q) return null;
+  const L = Object.values(getJSON("sdi-all",{})).filter(i=>i.type==="dep" && i.qref===q).sort((a,b)=>a.num<b.num?1:-1); return L.find(i=>i.paid) || L[0] || null; }
+function warnings(s){
+  const w = [];
+  if (/donegal|\bF9[234]\b/i.test([s.addr,s.site,s.project].join(" "))) w.push(`This looks like a Donegal job. Check with your accountant whether Irish VAT applies before sending, because this ${isCn()?"credit note":"invoice"} says no VAT is charged.`);
+  if (type==="bal" && quote) { const d = depositFor(); if (!d) w.push("There's no saved deposit invoice for this job. Check the deposit was paid before taking it off."); else if (!d.paid) w.push(`Deposit invoice ${d.num} isn't marked as paid yet. Open it below and mark it paid first.`); }
+  return w;
+}
 function linesFromQuote(){
   if(!quote) return;
   const fo = +document.querySelector('input[name=fo]:checked').value;
-  const T = quote.total, up = quote.upfront||50, proj = quote.project||"your project";
+  const T = quote.total, up = quote.upfront ?? 50, proj = quote.project||"your project";
   if (type==="dep") lines=[{desc:`Deposit: ${up}% of the fixed fee of ${gbp(T)} for ${proj}`, amt:+(T*up/100).toFixed(2)}];
-  else if (type==="bal") { lines=[{desc:`Fixed fee for ${proj}`, amt:+T.toFixed(2)},{desc:`Less deposit paid${$("depnum").value?" (invoice "+$("depnum").value+")":""}`, amt:-+(T*up/100).toFixed(2)}];
+  else if (type==="bal") { const dep=depositFor(), dl=dep ? (dep.lines||[]).filter(l=>/^Deposit/.test(l.desc)).reduce((a,l)=>a+amt(l),0) : 0;
+    if (dep && !$("depnum").value) $("depnum").value=dep.num;
+    lines=[{desc:`Fixed fee for ${proj}`, amt:+T.toFixed(2)},{desc:`Less deposit paid${$("depnum").value?" (invoice "+$("depnum").value+")":""}`, amt:-+(dl||T*up/100).toFixed(2)}];
     Object.values(getJSON("sdi-all",{})).filter(i=>i.type==="cn" && i.qref===quote.ref && (i.cnHow||"").startsWith("Taken")).forEach(i=>lines.push({desc:`Less credit note ${i.num}`, amt:-Math.abs(+i.total||0)})); }
   else if (type==="stage") { const items = stageItems(), billed = billedStages();
     if (!stgSel.length) { const nx = items.find(x=>!billed[x.k] && x.amt>0); if (nx) stgSel=[nx.k]; }
     lines = items.filter(x=>stgSel.includes(x.k)).map(x=>({desc:x.name, amt:+x.amt.toFixed(2)})); drawStages(); }
   else if (type==="full") { lines = quote.lines.map(l=>({desc:l.name, amt:+(+l.amt).toFixed(2)})).concat((quote.disc||[]).map(d=>({desc:d.name, amt:+(+d.amt).toFixed(2)})));
-    if (fo) lines.push({desc: fo===10 ? "Paid in full upfront in cash (10% off)" : "Paid in full upfront (5% off)", amt:-+(T*fo/100).toFixed(2)}); }
+    const pct = fo===10 ? cashPct() : fo; if (fo) lines.push({desc: fo===10 ? `Paid in full upfront in cash (${pct}% off)` : "Paid in full upfront (5% off)", amt:-+(T*pct/100).toFixed(2)}); }
   drawLines();
 }
 function drawLines(){
@@ -383,6 +405,9 @@ function render(){
   $("fullOpts").style.display = type==="full" ? "block" : "none";
   $("depRow").style.display = type==="bal" ? "block" : "none";
   $("stgRow").style.display = type==="stage" ? "block" : "none"; if (type==="stage") drawStages();
+  $("supRow").style.display = ["bal","stage","custom"].includes(type) ? "" : "none";
+  $("cashLbl").textContent = `Paid in full upfront in cash (${cashPct()}% off)`;
+  $("warn").innerHTML = warnings(s).map(esc).join("<br><br>");
   $("cnRow").style.display = isCn() ? "block" : "none";
   $("paidByWrap").style.visibility = isCn() ? "hidden" : ""; $("paidOnLbl").textContent = isCn() ? "Settled on" : "Paid on";
   $("paidLbl").textContent = isCn() ? ($("cnHow").value.startsWith("Taken")?"Mark as applied (credit used on the next invoice)":"Mark as refunded (adds a REFUNDED stamp)") : "Mark as paid (adds a PAID stamp)";
@@ -396,14 +421,14 @@ function render(){
   const bank = me.me_acc ? `<div><div class="k">Bank transfer</div>${esc(me.me_accname)}<br>Sort code ${esc(me.me_sort)}<br>Account ${esc(me.me_acc)}<br>Reference: <b>${esc(s.num)}</b></div>` : `<div><div class="k">Bank transfer</div><span class="empty">Add your bank details under "Your details"</span></div>`;
   const other = [me.me_cash!==false ? `<div class="k">Cash</div>Cash is welcome. You'll get a written receipt for every payment.` : "", me.me_card ? `<div class="k" style="margin-top:8px">Card</div><a href="${esc(me.me_card)}">Pay by card online</a>` : ""].join("");
   $("sheet").innerHTML = `
-  <div class="qhead"><img src="img/logo-stacked-lime.svg" alt="Studio Dúchas"><div class="meta"><b>${title}</b>${esc(s.num)}<br>Date ${fmtDate(s.date)}<br>${s.paid?"Paid with thanks":"Due by "+due}${s.qref?"<br>Quote "+esc(s.qref):""}${s.biz&&s.po?"<br>Your PO "+esc(s.po):""}</div></div>
+  <div class="qhead"><img src="img/logo-stacked-lime.svg" alt="Studio Dúchas"><div class="meta"><b>${title}</b>${esc(s.num)}<br>Date ${fmtDate(s.date)}<br>${s.paid?"Paid with thanks":"Due by "+due}${s.supplied&&["bal","stage","custom"].includes(type)?"<br>Work finished "+fmtDate(s.supplied):""}${s.qref?"<br>Quote "+esc(s.qref):""}${s.biz&&s.po?"<br>Your PO "+esc(s.po):""}</div></div>
   <div class="to"><div><div class="k">Billed to</div>${s.biz?`${esc(s.co)||'<span class="empty">Company name</span>'}${s.coNo?" (company no. "+esc(s.coNo)+")":""}${s.client?"<br>FAO "+esc(s.client):""}`:(esc(s.client)||'<span class="empty">Client name</span>')}${s.addr?"<br>"+esc(s.addr):""}${s.email?"<br>"+esc(s.email):""}</div>
-  <div><div class="k">Project</div>${esc(s.project)||'<span class="empty">Project</span>'}</div></div>
+  <div><div class="k">Project</div>${esc(s.project)||'<span class="empty">Project</span>'}${s.site&&s.site.trim()!==(s.addr||"").trim()?"<br>"+esc(s.site):""}</div></div>
   <table><tr><th>Description</th><th class="a">Amount</th></tr>${rows}</table>
-  <div class="due"><span>${s.paid?"Amount paid":cashOnly?"Amount due <b style=\"font-family:Karla;font-size:15px;font-weight:700\">in cash</b>":"Amount due"}${cashOnly&&!s.paid?`<br><span class="small">Includes the 10% cash discount. If paying another way, the 5% pay-in-full price of ${gbp(total/0.9*0.95)} applies.</span>`:""}</span>${s.paid?`<div class="stamp">PAID<small>${fmtDate(s.paidOn)} · ${esc(s.paidBy)}</small></div>`:""}<b>${gbp(total)}</b></div>
+  <div class="due"><span>${s.paid?"Amount paid":cashOnly?"Amount due <b style=\"font-family:Karla;font-size:15px;font-weight:700\">in cash</b>":"Amount due"}${cashOnly&&!s.paid?`<br><span class="small">Includes the ${cashPct()}% cash discount. ${quote?`If paying another way, the ${cashPct()===5?"standard fee":"5% pay-in-full price"} of ${gbp(quote.total*(cashPct()===5?1:0.95))} applies.`:""}</span>`:""}</span>${s.paid?`<div class="stamp">PAID<small>${fmtDate(s.paidOn)} · ${esc(s.paidBy)}</small></div>`:""}<b>${gbp(total)}</b></div>
   <p class="small">No VAT is charged.</p>
   ${s.paid?"":`<h2>How to pay</h2>${cashOnly?`<div class="pay"><div><div class="k">Cash</div>Please pay ${gbp(total)} in cash. You'll get a written receipt.</div></div>`:`<div class="pay">${bank}<div>${other}</div></div>`}
-  <p class="small" style="margin-top:12px">Please pay by ${due}${cashOnly?"":", quoting "+esc(s.num)}. ${type==="dep"?"Work starts once the deposit is received.":type==="bal"?"Final drawings are released once paid.":""}</p>${s.biz?`<p class="small">Payment is due within the terms above. On late payment, I may claim interest and fixed compensation under the Late Payment of Commercial Debts (Interest) Act 1998.</p>`:""}`}
+  <p class="small" style="margin-top:12px">Please pay by ${due}${cashOnly?"":", quoting "+esc(s.num)}. ${type==="dep"?"Work starts once the deposit is received.":type==="bal"?"Final drawings are released once paid.":""}</p>${s.biz?`<p class="small">Payment is due within the terms above. On late payment, we may claim interest and fixed compensation under the Late Payment of Commercial Debts (Interest) Act 1998.</p>`:""}`}
   <p class="sign">Thank you,<br>${SIGNHTML()}<br><span class="small">Architectural design · ${esc(me.me_email||"hello@studioduchas.com")} · studioduchas.com</span></p>
   <div class="foot"><span>Studio Dúchas is the trading name of ${esc(me.me_name)||"[your name]"}${me.me_addr?", "+esc(me.me_addr):""}.</span><span>${esc(s.num)}</span></div>`;
   LS.setItem("sdi-current", JSON.stringify(s));
@@ -416,7 +441,7 @@ function renderCn(s, total, me){
   $("sheet").innerHTML = `
   <div class="qhead"><img src="img/logo-stacked-lime.svg" alt="Studio Dúchas"><div class="meta"><b>Credit note</b>${esc(s.num)}<br>Date ${fmtDate(s.date)}${s.cnOf?"<br>Against invoice "+esc(s.cnOf):""}${s.qref?"<br>Quote "+esc(s.qref):""}</div></div>
   <div class="to"><div><div class="k">Credited to</div>${s.biz?`${esc(s.co)||'<span class="empty">Company name</span>'}${s.client?"<br>FAO "+esc(s.client):""}`:(esc(s.client)||'<span class="empty">Client name</span>')}${s.addr?"<br>"+esc(s.addr):""}${s.email?"<br>"+esc(s.email):""}</div>
-  <div><div class="k">Project</div>${esc(s.project)||'<span class="empty">Project</span>'}</div></div>
+  <div><div class="k">Project</div>${esc(s.project)||'<span class="empty">Project</span>'}${s.site&&s.site.trim()!==(s.addr||"").trim()?"<br>"+esc(s.site):""}</div></div>
   <table><tr><th>Description</th><th class="a">Credit</th></tr>${rows}</table>
   <div class="due"><span>Total credited${s.paid?`<br><span class="small">${refund?"Refunded":"Taken off the next invoice"}</span>`:""}</span>${s.paid?`<div class="stamp">${refund?"REFUNDED":"APPLIED"}<small>${fmtDate(s.paidOn)}${refund?" · "+esc(s.cnHow.replace("Refund ","").replace(/^by |^in |^to /,"")):""}</small></div>`:""}<b>${gbp(cr)}</b></div>
   <p class="small">No VAT is charged.</p>
@@ -427,10 +452,34 @@ function renderCn(s, total, me){
   LS.setItem("sdi-current", JSON.stringify(s));
   return {s, total, due:"", title:"Credit note", me};
 }
-function saveInvoice(){
-  const {s,total} = render(); const all = getJSON("sdi-all",{});
-  all[s.num] = {...s, total, saved:new Date().toISOString()}; LS.setItem("sdi-all", JSON.stringify(all)); bumpNum(s.num); drawSaved();
+/* What still has to be filled in before this can go to a client */
+function missing(){
+  const s = state(), me = getJSON("sdi-me",{}), m = [];
+  if (!(me.me_name||"").trim()) m.push(["me_name","your full name"]);
+  if (!(me.me_addr||"").trim()) m.push(["me_addr","your business address"]);
+  if (!isCn() && !s.paid && !(type==="full" && s.fo===10) && !(me.me_accname && me.me_sort && me.me_acc)) m.push([!me.me_accname?"me_accname":!me.me_sort?"me_sort":"me_acc","your bank details"]);
+  if (s.biz ? !s.co.trim() : !s.client.trim()) m.push([s.biz?"co":"client", s.biz?"the company name":"the client's name"]);
+  if (!lines.some(l=>amt(l))) m.push([null,"at least one line with an amount"]);
+  if (isCn() && !s.cnOf) m.push(["cnOf","the invoice being credited"]);
+  return m;
 }
+function ready(){
+  const m = missing(); if (!m.length) return true;
+  sdToast("Before this goes out, add " + m.map(x=>x[1]).join(", ").replace(/, ([^,]*)$/," and $1") + ".");
+  const f = m.find(x=>x[0]); if (f) { if (f[0].startsWith("me_")) $("meBox").open = true; $(f[0]).focus(); }
+  return false;
+}
+function numTaken(){ const n=$("num").value.trim(); if (!n) { sdToast("Add an invoice number first."); return true; }
+  if (n!==openNum && getJSON("sdi-all",{})[n]) { sdToast(`${n} is already used by another invoice. The next free number is ${isCn()?nextCn():nextNum()}.`); $("num").focus(); return true; } return false; }
+function saveInvoice(){
+  if (numTaken()) return false;
+  openNum = $("num").value = $("num").value.trim();
+  const {s,total} = render(); const all = getJSON("sdi-all",{}), now = new Date().toISOString();
+  all[s.num] = {...s, total, saved:now, updated:now}; LS.setItem("sdi-all", JSON.stringify(all)); bumpNum(s.num); drawSaved();
+  return true;
+}
+/* Another invoice for the same job: keep the client and the quote, take a new number */
+function another(){ openNum=""; $("num").value = isCn() ? nextCn() : nextNum(); $("date").value=today(); $("paid").checked=false; $("paidOn").value=""; $("depnum").value=""; $("supplied").value=""; }
 function drawSaved(){
   const all = Object.values(getJSON("sdi-all",{})).sort((a,b)=>a.num<b.num?1:-1);
   $("saved").innerHTML = all.length ? all.map(x=>`<div><span><b>${esc(x.num)}</b> ${esc(x.client)} · ${x.type==="cn"?"Credit "+gbp(Math.abs(x.total))+" · "+(x.paid?((x.cnHow||"").startsWith("Taken")?"Applied":"Refunded"):"Not yet settled"):gbp(x.total)+" · "+(x.paid?"Paid":"Unpaid")}</span><button type="button" class="btn ghost small" data-open="${esc(x.num)}">Open</button></div>`).join("") : `<p class="sub">Invoices appear here once you save a PDF.</p>`;
@@ -468,7 +517,7 @@ ${me.me_email||"hello@studioduchas.com"}` :
 
 ${type==="dep"?"Thank you for going ahead. I'm looking forward to getting started. ":type==="bal"?"Your project work is complete. Thank you for working with Studio Dúchas. ":""}Please find attached ${title.toLowerCase()} ${s.num} for ${gbp(total)}${cashOnly?" in cash":""}, due by ${due}.
 ${cashOnly?`
-This includes the 10% discount for paying in full in cash, and you'll get a written receipt.`:me.me_acc?`
+This includes the ${cashPct()}% discount for paying in full in cash, and you'll get a written receipt.`:me.me_acc?`
 Bank transfer: ${me.me_accname}, sort code ${me.me_sort}, account ${me.me_acc}. Please use ${s.num} as the reference.`:""}${!cashOnly&&me.me_cash!==false?`
 Cash is also welcome, and you'll get a written receipt.`:""}${!cashOnly&&me.me_card?`
 You can also pay by card here: ${me.me_card}`:""}
@@ -496,19 +545,27 @@ $("f").addEventListener("input", e=>{
 });
 $("f").addEventListener("click", e=>{
   if(e.target.dataset.ty){ const was=type; type=e.target.dataset.ty;
-    if(type==="cn" && was!=="cn"){ if(!/^CN-/.test($("num").value)) $("num").value=nextCn(); $("paid").checked=false; fillCnOf(); lines=[{desc:"",amt:""}]; drawLines(); }
+    if(type!==was && openNum) { another(); if(type==="custom") lines=[]; }
+    if(["bal","stage"].includes(type) && !$("supplied").value) $("supplied").value=today();
+    if(type==="cn" && was!=="cn"){ if(!/^CN-/.test($("num").value)) $("num").value=nextCn(); $("paid").checked=false; $("cnOf").value=""; fillCnOf(); lines=[{desc:"",amt:""}]; drawLines(); }
     else if(type!=="cn" && was==="cn"){ $("num").value=nextNum(); }
     if(type==="stage" && was!=="stage") stgSel=[];
     if(type==="custom"){ if(!lines.length) lines=[{desc:"",amt:""}]; drawLines(); } else if(type!=="cn") linesFromQuote(); render(); }
   if(e.target.dataset.del!==undefined){ lines.splice(+e.target.dataset.del,1); drawLines(); render(); }
-  if(e.target.dataset.open){ load(getJSON("sdi-all",{})[e.target.dataset.open]); render(); }
+  if(e.target.dataset.open){ const x=getJSON("sdi-all",{})[e.target.dataset.open]; load({...x, openNum:x.num}); mountPick(); render(); window.scrollTo(0,0); }
 });
-function usePick(q){ quote=q;
-  $("client").value=q.client||""; $("email").value=q.email||""; $("addr").value=q.addr||""; $("project").value=q.project||""; $("qref").value=q.ref||"";
+function usePick(q){ if (openNum) another(); quote=q;
+  $("client").value=q.client||""; $("email").value=q.email||""; $("addr").value=q.addr||""; $("project").value=q.project||""; $("site").value=q.site||""; $("depnum").value=""; stgSel=[];
+  document.querySelector('input[name=fo][value="0"]').checked=true; $("qref").value=q.ref||"";
   if(q.offCash) document.querySelector('input[name=fo][value="10"]').checked=true; else if(q.offFull) document.querySelector('input[name=fo][value="5"]').checked=true;
   linesFromQuote(); render(); }
+["paidOn","paidBy"].forEach(k=>$(k).addEventListener("change", ()=>{ if ($("paid").checked && openNum) saveInvoice(); }));
 $("paid").addEventListener("change", ()=>{
-  if (!$("paid").checked) return;
+  if (!$("paid").checked) { if (openNum) { const s0 = state(), pid0 = quote && quote.pid; $("paidOn").value=""; saveInvoice();
+      if (!isCn()) sdCard(p=>(pid0 && p.id===pid0) || (s0.qref && p.qref===s0.qref), null, null, null, s0.type==="dep" ? {depPaid:""} : {balPaid:""}); }
+    return; }
+  if (numTaken()) { $("paid").checked=false; render(); return; }
+  if (!$("paidOn").value) $("paidOn").value = today();
   const s = state(), when = s.paidOn || today(), pid = quote && quote.pid;
   const find = p => (pid && p.id===pid) || (s.qref && p.qref===s.qref);
   saveInvoice();
@@ -524,17 +581,17 @@ $("paid").addEventListener("change", ()=>{
 });
 $("addLine").onclick=()=>{ lines.push({desc:"",amt:""}); drawLines(); render(); };
 $("addOS").onclick=()=>{ if (lines.some(l=>/Ordnance Survey/.test(l.desc))) return; lines.push({desc:"Ordnance Survey map and licence for the site location plan", amt:60}); drawLines(); render(); };
-$("pdfBtn").onclick=()=>{ saveInvoice(); window.print(); };
-$("emailBtn").onclick=emailText;
+$("pdfBtn").onclick=()=>{ if (ready() && saveInvoice()) window.print(); };
+$("emailBtn").onclick=()=>{ if (ready()) emailText(); };
 $("copyEm").onclick=()=>{ navigator.clipboard.writeText($("emBody").value); $("copyEm").textContent="Copied"; setTimeout(()=>$("copyEm").textContent="Copy message",1500); };
-$("newBtn").onclick=()=>{ const b=$("newBtn"); if(!b.dataset.arm){ b.dataset.arm=1; b.textContent="Tap again to start"; setTimeout(()=>{delete b.dataset.arm; b.textContent="New invoice";},3000); return; } delete b.dataset.arm; b.textContent="New invoice"; const keepQ=quote; fresh(); quote=keepQ; render(); };
+$("newBtn").onclick=()=>{ const b=$("newBtn"); if(!b.dataset.arm){ b.dataset.arm=1; b.textContent="Tap again to start"; setTimeout(()=>{delete b.dataset.arm; b.textContent="New invoice";},3000); return; } delete b.dataset.arm; b.textContent="New invoice"; fresh(); mountPick(); render(); window.scrollTo(0,0); };
 window.addEventListener("beforeprint", ()=>{ document.title = `Studio Duchas ${$("num").value}${$("client").value?" - "+$("client").value:""}`; });
 window.addEventListener("afterprint", ()=>{ document.title = "Invoice builder | Studio Dúchas"; });
 
 loadMe();
 const cur = getJSON("sdi-current", null); if (cur) load(cur); else fresh();
-JP.mount($("jobPick"), {current: ()=>$("qref").value, onPick: usePick});
-drawSaved(); render();
+const mountPick = () => JP.mount($("jobPick"), {current: ()=>$("qref").value, onPick: usePick});
+mountPick(); drawSaved(); render();
 </script>
 </body>
 </html>
