@@ -364,14 +364,14 @@ about = f'''
 <section class="band-slate"><div class="wrap grid-2" style="align-items:start">
   <div class="stack"><span class="say">Dúchas · noun · DOO-khas</span><p class="meaning">Heritage, birthright, and a sense of belonging to a place.</p></div>
   <div class="stack"><p>Every project starts with listening. We want to understand the site, its history and materials, and the people who will live with the result. From there we develop ideas through hand sketches, careful drawings and clear visuals, so you can see and feel a design before a single decision is fixed.</p>
-  <p>Based in Derry, we offer architectural visuals, concept design and planning drawings for homeowners, small businesses and community projects across the North West and Donegal. The work is personal, considered and honest about what each stage involves.</p>
+  <p>Based in Derry, we offer architectural visuals, concept design and planning drawings for homeowners and the trades and developers who work with them, across the North West and Donegal. The work is personal, considered and honest about what each stage involves.</p>
   <p>Good design should feel like it belongs. Our aim is to create spaces that respect where they come from and are ready for what comes next.</p></div>
 </div></section>
 
 <section><div class="wrap">
   <div class="stack" style="max-width:640px"><span class="eyebrow">How we work</span><h2>Site first, then sketch, then decide together</h2></div>
   <div class="steps">
-    <div><h3>Listen</h3><p class="muted">Your site, how you want to live or work there, and the practical needs: space, light, budget and planning rules.</p></div>
+    <div><h3>Listen</h3><p class="muted">Your site, how you want to live there, and the practical needs: space, light, budget and planning rules.</p></div>
     <div><h3>Explore</h3><p class="muted">We research the site and its context, then test ideas through hand sketches and drawings.</p></div>
     <div><h3>Decide</h3><p class="muted">You're involved at each step, so you can see the design develop and make decisions with confidence.</p></div>
   </div>
