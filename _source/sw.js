@@ -1,5 +1,5 @@
 // Offline cache for the private studio tools only. Everything else on the site is left alone.
-const CACHE = "sd-tools-v30";
+const CACHE = "sd-tools-v31";
 const FILES = ["site-visit.html","projects-tracker.html","quote-builder.html","invoice-builder.html","appointment-builder.html","planning-checklist.html","handover-pack.html","expenses-log.html","contacts-book.html","mailing-list.html","cloud.js","supabase.js","nav.js","fonts/fraunces.woff2","fonts/karla.woff2","img/logo-stacked-lime.svg","img/favicon.svg","studio-app.webmanifest","img/app-icon-180.png","img/app-icon-192.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

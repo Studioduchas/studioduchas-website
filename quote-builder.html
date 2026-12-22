@@ -122,7 +122,7 @@ ul.ni{margin:4px 0;padding-left:18px;font-size:13px;color:#4a4740}
     <label class="f">Project</label><input type="text" id="project" placeholder="e.g. Single-storey rear kitchen extension">
     <label class="f">Site address (if different)</label><input type="text" id="site">
     <div class="row2"><div><label class="f">Quote date</label><input type="date" id="date"></div><div><label class="f">Reference</label><input type="text" id="ref"></div></div>
-    <label class="f">Personal note to the client</label><textarea id="note" placeholder="e.g. It was lovely to meet you on site on Tuesday. As we discussed, the aim is to open the kitchen up to the garden…"></textarea>
+    <label class="f">Personal note to the client</label><textarea id="note" placeholder="e.g. Thank you for showing us around on Tuesday. As we discussed, the aim is to open the kitchen up to the garden…"></textarea>
   </fieldset>
 
   <fieldset><legend>Prices</legend>
@@ -188,6 +188,24 @@ ul.ni{margin:4px 0;padding-left:18px;font-size:13px;color:#4a4740}
 </div></div>
 
 <script>
+/* Shared by every ready-made email. House style: "we", never "I"; specific and professional; the client chooses dates.
+   Names: "Mary and John Doherty" -> "Dear Mary and John,". Titles are kept whole: "Dear Mr and Mrs Kelly,". */
+function sdGreet(name){
+  const n = String(name||"").trim(); if (!n) return "Hello,";
+  if (/^(mr|mrs|ms|miss|mx|dr|prof|rev|fr|sir|lady)\b/i.test(n)) return `Dear ${n},`;
+  const f = n.split(/\s*(?:,|&|\band\b)\s*/i).map(x=>x.trim().split(/\s+/)[0]).filter(Boolean);
+  return `Dear ${f.length>1 ? f.slice(0,-1).join(", ")+" and "+f[f.length-1] : f[0]},`;
+}
+function sdSign(first, email){
+  return `Kind regards,\n${first ? first+"\n" : ""}Studio Dúchas\n\nArchitectural design, planning drawings and visuals\n${email||"hello@studioduchas.com"} | studioduchas.com`;
+}
+const sdOwn = note => note && note.trim() ? note.trim().replace(/([^.!?])$/,"$1.") + "\n\n" : "";
+const sdLow = s => s && !/^\S+ [A-Z]/.test(s) && /^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase()+s.slice(1) : s||"";
+/* "Single-storey rear extension" -> "your single-storey rear extension" */
+const sdProj = p => { const t = String(p||"").trim().replace(/^(your|the|an?)\s+/i,""); return t ? "your "+sdLow(t) : "your project"; };
+/* " at 12 Example Park, Derry", unless the project's own name already gives the street */
+const sdAt = (site, project) => site && !String(project||"").toLowerCase().includes(site.split(",")[0].trim().toLowerCase()) ? " at "+site : "";
+
 const DATA = {"rate": 40, "osMap": 60, "tierNote": {"f": "2027 launch prices apply.", "v": "One free concept visual of your design is included.", "s": ""}, "notIncluded": ["Council planning fees, paid directly to the council (about £347 for a householder application, about £174 for a Certificate of Lawfulness for a planned extension or £347 if it is already built; for a new home it depends on the application and site)", "Structural engineering and calculations", "Topographical, drainage, tree, bat or other specialist surveys", "Building Regulations drawings (can be discussed and quoted separately, case by case) and building control fees", "Travel beyond 15 miles of Derry, unless listed above"], "groups": [{"name": "Consultation and concept", "items": [{"id": "consult", "name": "Design consultation (1 hour)", "f": 95, "s": 95, "inc": "Video or on-site session with options sketched together"}, {"id": "sitecheck", "name": "Site check", "f": 150, "s": 250, "inc": "Site visit, planning history and policy check, and a short written note on what's likely to be acceptable. Taken off the outline planning fee if the project goes ahead"}, {"id": "concept", "name": "Concept pack", "f": 325, "s": 450, "inc": "Site visit, brief, hand-sketched options and a preferred layout with a short design summary"}, {"id": "layout", "name": "Spatial layouts", "f": 150, "s": 250, "inc": "Two or three furniture-scaled floor plan options for rearranging the inside of the home"}]}, {"name": "Planning drawings: new homes", "items": [{"id": "outline", "name": "Outline planning", "stages": [{"name": "Site appraisal", "f": 150, "s": 250, "inc": ["Site visit and planning policy check", "Advice on siting and access"]}, {"name": "Outline drawings and submission", "f": 245, "s": 400, "inc": ["Site location and layout plans with an indicative design", "Forms, submission and liaison until a decision"]}]}, {"id": "newhome", "name": "Full planning: one new or replacement house", "stages": [{"name": "Site appraisal and brief", "f": 230, "s": 350, "inc": ["Site visit, photos and planning policy check", "Brief: rooms, budget, how you want to live", "Advice on what's likely to be acceptable"]}, {"name": "Concept design", "f": 425, "s": 650, "inc": ["Two or three design options as sketches, showing layout and siting", "One meeting to choose a direction", "One round of changes"]}, {"name": "Planning drawings", "f": 685, "s": 1050, "inc": ["Floor plans, elevations and sections", "Site layout, location plan and landscaping outline", "Design statement"]}, {"name": "Submission and support", "f": 255, "s": 400, "inc": ["Forms and submission", "Coordinating any surveys the council asks for (charged by others)", "Liaison and amendments until a decision"]}]}, {"id": "rm", "name": "Reserved matters", "stages": [{"name": "Design development", "f": 530, "s": 800, "inc": ["Brief review against the outline conditions", "Design options, one meeting, one round of changes"]}, {"name": "Planning drawings", "f": 565, "s": 850, "inc": ["Floor plans, elevations, sections and site layout", "Design statement where needed"]}, {"name": "Submission and support", "f": 200, "s": 300, "inc": ["Forms and submission", "Liaison until a decision"]}]}]}, {"name": "Planning drawings: extensions", "items": [{"id": "ext1", "name": "Single-storey extension or dormer", "stages": [{"name": "Survey and brief", "f": 125, "s": 200, "inc": ["Site visit and conversation about what you need", "Measured survey of the parts of the house affected", "Photos and a check of the site's planning history and constraints"]}, {"name": "Concept options", "f": 155, "s": 250, "inc": ["Two layout options as hand sketches", "One meeting (on site or by video) to choose a direction", "One round of changes"]}, {"name": "Planning drawings", "f": 220, "s": 350, "inc": ["Existing and proposed floor plans and elevations", "Sections where needed", "Site and location plans"]}, {"name": "Submission and support", "f": 95, "s": 150, "inc": ["Application forms completed and submitted for you", "Replies to the planning officer's questions", "Small amendments if requested, until a decision"]}]}, {"id": "ext2", "name": "Two-storey extension", "stages": [{"name": "Survey and brief", "f": 155, "s": 300, "inc": ["Site visit and brief", "Measured survey of the house", "Planning history and constraints check"]}, {"name": "Concept options", "f": 205, "s": 400, "inc": ["Two or three layout options as hand sketches", "One meeting to choose a direction", "One round of changes"]}, {"name": "Planning drawings", "f": 310, "s": 600, "inc": ["Existing and proposed plans, elevations and sections", "Site and location plans", "A short design statement where needed"]}, {"name": "Submission and support", "f": 125, "s": 250, "inc": ["Forms and submission", "Liaison with the planning officer until a decision"]}]}, {"id": "clopud", "name": "Certificate of Lawfulness", "stages": [{"name": "Survey and check", "f": 125, "s": 175, "inc": ["Site visit and measured survey", "Check against permitted development rules"]}, {"name": "Drawings", "f": 200, "s": 275, "inc": ["Existing and proposed plans and elevations", "Site and location plans"]}, {"name": "Submission", "f": 70, "s": 100, "inc": ["Forms and submission", "Liaison until the certificate is issued"]}]}, {"id": "conv", "name": "Loft or garage conversion", "f": 395, "s": 550, "os": 1, "plan": 1, "inc": "Survey, existing and proposed plans and elevations, and in Northern Ireland a Certificate of Lawfulness application if planning permission isn't needed"}, {"id": "built", "name": "Drawings for work already built", "f": 395, "s": 550, "os": 1, "plan": 1, "inc": "Survey, drawings of what was built, and the application to put it right: a Certificate of Lawfulness or retrospective planning permission. The council makes the decision, and Building Control approval is separate"}, {"id": "remote", "name": "Remote drawings only (no site visit)", "f": 195, "s": 295, "inc": "Existing and proposed plans and elevations, site and location plans, drawn from the client's measurements and photos, ready for them to submit"}]}, {"name": "Architectural visuals (enter how many)", "items": [{"id": "vconcept", "name": "Concept visual", "f": 125, "s": 175, "qty": 1, "inc": "A single clear image to test an idea or explain a design"}, {"id": "vphoto", "name": "Photoreal still", "f": 245, "s": 325, "qty": 1, "inc": "One high-quality interior or exterior image"}, {"id": "vset", "name": "Set of three photoreal stills", "f": 595, "s": 800, "qty": 1, "inc": "Three views of the same project"}]}, {"name": "Surveys", "items": [{"id": "msurvey", "name": "Measured survey of a house", "f": 125, "s": 200, "inc": "Site visit and measured survey, drawn up as existing floor plans and elevations (PDF)"}, {"id": "topo", "name": "Topographical survey (sourcing and checking)", "f": 95, "s": 95, "inc": "Topographical survey sourced through the studio, briefed and checked before use"}]}, {"name": "Trade: extra plots or house types, same site (20% off, enter how many)", "trade": 1, "items": [{"id": "xoutline", "name": "Extra plot, outline planning", "f": 316, "s": 520, "qty": 1, "trade": 1, "plan": 1, "inc": "Same site and same instruction as the first plot"}, {"id": "xnewhome", "name": "Extra plot or house type, full planning", "f": 1276, "s": 1960, "qty": 1, "trade": 1, "plan": 1, "inc": "Same site and same instruction as the first house"}, {"id": "xrm", "name": "Extra plot or house type, reserved matters", "f": 1036, "s": 1560, "qty": 1, "trade": 1, "plan": 1, "inc": "Same site and same instruction as the first house"}]}, {"name": "Trade: development package, up to 10 homes (enter how many)", "trade": 1, "items": [{"id": "dlayout", "name": "Site layout", "f": 65, "s": 65, "qty": 1, "min": 595, "unit": "plot", "trade": 1, "inc": "Layout and location plans showing every plot, access and parking"}, {"id": "dnew", "name": "New house type", "f": 625, "s": 625, "qty": 1, "trade": 1, "inc": "Designed for the site and reused across plots"}, {"id": "dexist", "name": "Your existing house type", "f": 295, "s": 295, "qty": 1, "trade": 1, "inc": "Your own standard type drawn up for planning"}, {"id": "dplot", "name": "Plot drawings", "f": 75, "s": 75, "qty": 1, "unit": "plot", "trade": 1, "inc": "Handing, levels and boundaries for each plot"}, {"id": "dapp", "name": "Application pack", "f": 425, "s": 425, "qty": 1, "os": 1, "trade": 1, "inc": "Forms, design statement, submission and liaison until a decision"}]}, {"name": "Trade: visual packs (enter how many)", "trade": 1, "items": [{"id": "vc5", "name": "Pack of 5 concept visuals", "f": 500, "s": 700, "qty": 1, "trade": 1, "inc": "Images of one project, delivered together, with one round of changes per image"}, {"id": "vc10", "name": "Pack of 10 concept visuals", "f": 875, "s": 1225, "qty": 1, "trade": 1, "inc": "Images of one project, delivered together, with one round of changes per image"}, {"id": "vp5", "name": "Pack of 5 photoreal stills", "f": 980, "s": 1300, "qty": 1, "trade": 1, "inc": "Images of one project, delivered together, with one round of changes per image"}, {"id": "vp10", "name": "Pack of 10 photoreal stills", "f": 1715, "s": 2275, "qty": 1, "trade": 1, "inc": "Images of one project, delivered together, with one round of changes per image"}]}, {"name": "Trade: priced on enquiry (enter your price)", "trade": 1, "items": [{"id": "tagent", "name": "Estate agent's pack", "ask": 1, "trade": 1, "inc": "A measured floor plan and one sketch of what the property could be. The sketch is an idea, not a planning permission"}, {"id": "thmo", "name": "Shared house (HMO): planning drawings", "ask": 1, "os": 1, "trade": 1, "inc": "Planning drawings for a shared house"}, {"id": "thmof", "name": "Shared house (HMO): measured floor plans", "ask": 1, "trade": 1, "inc": "Measured floor plans of the existing house"}, {"id": "tbreg", "name": "Building Regulations drawings", "ask": 1, "trade": 1, "inc": "Agreed for this project, case by case"}]}]};
 let LS; try { LS = window.localStorage; LS.getItem("x"); } catch(e) { LS = {getItem(){return null}, setItem(){}}; }
 const $ = id => document.getElementById(id);
@@ -195,7 +213,6 @@ const gbp = n => "£" + (Math.round(n*100)/100).toLocaleString("en-GB",{minimumF
 const esc = s => String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const FN = () => { try { const m = JSON.parse(localStorage.getItem("sdi-me"))||{}; return (m.me_first||(m.me_name||"").trim().split(/\s+/)[0]||"").trim(); } catch(e){ return ""; } };
 const setFN = v => { try { const m = JSON.parse(localStorage.getItem("sdi-me"))||{}; m.me_first = v.trim(); localStorage.setItem("sdi-me", JSON.stringify(m)); } catch(e){} };
-const SIGNOFF = () => (FN()?FN()+"\n":"") + "Studio Dúchas";
 const SIGNHTML = () => (FN()?`<span style="font-family:Fraunces,serif;font-size:20px">${esc(FN())}</span><br><b style="font-size:14px">Studio Dúchas</b>`:`<span style="font-family:Fraunces,serif;font-size:20px">Studio Dúchas</span>`);
 let tier = "f", adhoc = [];
 
@@ -339,7 +356,7 @@ function render(){
   <h2>Not included</h2>
   <ul class="ni">${(st.trade ? ["Council planning fees, paid directly to the council", ...DATA.notIncluded.slice(1)] : DATA.notIncluded).map(x=>`<li>${x}</li>`).join("")}</ul>
   <h2>Next steps</h2>
-  <p class="small" style="font-size:14px;color:inherit">To go ahead, just reply to confirm and I'll send ${st.trade ? (up?"the business terms and the first invoice":"the business terms") : "the terms of engagement and the first invoice"}. This quote is valid until ${until}.</p>
+  <p class="small" style="font-size:14px;color:inherit">To go ahead, reply to confirm and we'll send ${st.trade ? (up?"the business terms and the first invoice":"the business terms") : "the terms of engagement and the first invoice"}. This quote is valid until ${until}.</p>
   <p class="sign">Kind regards,<br>${SIGNHTML()}<br><span class="small">Architectural design · hello@studioduchas.com · studioduchas.com</span></p>
   <div class="foot"><span>Studio Dúchas · Northern Ireland</span><span>Quote ${esc(st.ref)}</span></div>`;
 
@@ -354,32 +371,39 @@ function render(){
 function emailText(){
   if(document.activeElement!==$("emFirst")) $("emFirst").value = FN();
   const {st,total,until,lines} = render();
-  const first = (st.client||"").split(/ and | & |,/)[0].trim().split(" ")[0] || "";
   const items = lines.map(l=>`  • ${l.name}: ${gbp(l.amt)}`).concat(calc().disc.map(d=>`  • ${d.name}: −${gbp(-d.amt)}`)).join("\n");
-  $("emSubj").value = `Your quote from Studio Dúchas${st.project?" – "+st.project:""} (${st.ref})`;
+  const up = Math.min(100,Math.max(0,+st.upfront||0));
+  $("emSubj").value = `Your fee quote from Studio Dúchas${st.project?" – "+st.project:""} (${st.ref})`;
   $("emBody").value =
-`Hi ${first||"there"},
+`${sdGreet(st.client)}
 
-${st.note || "Thank you for getting in touch about your project. It was great to hear what you have in mind."}
+${st.note || `Thank you for asking Studio Dúchas to quote for ${sdProj(st.project)}${sdAt(st.site, st.project)}.`}
 
-I've attached your quote (ref ${st.ref}). In short:
+Please find our quote attached (ref ${st.ref}). It sets out what each service includes, the payment terms and anything not covered by the fee.
 
+SUMMARY
 ${items}
 
 Total fixed fee: ${gbp(total)} (no VAT is charged)
-Payment: ${st.acct ? "invoiced on completion, 30 days to pay" : `${st.upfront}% on acceptance and ${100-(+st.upfront)}% on completion`}.${(st.offFull||st.offCash)?`
+Payment: ${up ? `${gbp(total*up/100)} (${up}%) on acceptance and ${gbp(total*(100-up)/100)} (${100-up}%) on completion` : "invoiced on completion, payable within 30 days"}
+Valid until: ${until}
 
-As a small studio, we'd rather pass savings on to you than lose them to card and transaction fees, so if it suits you to pay the full fee upfront:${st.offFull?`
-  • By bank transfer: 5% off, so ${gbp(total*0.95)}`:""}${st.offCash?`
-  • In cash: ${st.offFull?"a further 5% off, so ":"5% off, so "}${gbp(total*(st.offFull?0.90:0.95))}`:""}
-Every payment, cash included, gets a written receipt.`:""}
+The fee is fixed for the work described. If anything extra is needed, we will agree the cost with you in writing before we do it.${(st.offFull||st.offCash)?`
 
-The quote is valid until ${until}. If you're happy to go ahead, just reply to this email and I'll send ${st.trade ? (st.acct?"the business terms":"the business terms and the first invoice") : "the terms of engagement and the first invoice"}. If anything isn't clear, or you'd like to change the scope, I'm glad to talk it through.
+PAYING IN FULL
+If you would prefer to pay the full fee upfront, we can offer a reduced price:${st.offFull?`
+  • By bank transfer (5% off): ${gbp(total*0.95)}`:""}${st.offCash?`
+  • In cash (${st.offFull?"10%":"5%"} off): ${gbp(total*(st.offFull?0.90:0.95))}`:""}
+We provide a written receipt for every payment.`:""}
 
-Kind regards,
-${SIGNOFF()}
-hello@studioduchas.com
-studioduchas.com`;
+NEXT STEPS
+1. Reply to this email to confirm you would like to go ahead.
+2. We will send you ${st.trade ? "a letter of appointment with our business terms" : "a letter of appointment, which sets out our terms"}.
+3. Once you have accepted it, ${up ? "we will send the first invoice, and work begins when it is paid" : "we will begin work"}.
+
+If you would like to change what is included, or have any questions about the quote, please reply and we will be glad to help.
+
+${sdSign(FN(), "hello@studioduchas.com")}`;
   $("mailto").href = `mailto:${encodeURIComponent(st.email)}?subject=${encodeURIComponent($("emSubj").value)}&body=${encodeURIComponent($("emBody").value)}`;
   emailBox.classList.add("on");
 }

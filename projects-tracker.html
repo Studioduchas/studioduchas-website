@@ -275,7 +275,7 @@ body.onjob .top,body.onjob #views,body.onjob #stats,body.onjob #board,body.onjob
 
 <div id="fu"><div class="card">
   <h2 style="font-size:22px;margin-bottom:8px" id="fuTitle">Follow-up email</h2>
-  <label class="f">Your own line (optional)</label><input type="text" id="fuNote" placeholder="e.g. I hope the planning chat with your neighbour went well.">
+  <label class="f">Your own line (optional)</label><input type="text" id="fuNote" placeholder="e.g. We hope the conversation with your neighbour went well.">
   <label class="f">Sign off as</label><input type="text" id="fuFirst" placeholder="Your first name">
   <label class="f">Subject</label><input type="text" id="fuSubj">
   <label class="f">Message</label><textarea id="fuBody"></textarea>
@@ -468,28 +468,45 @@ $("holdlist").addEventListener("click", e=>{
 $("ed").addEventListener("click", e=>{ if(e.target.id==="ed") $("ed").classList.remove("on"); });
 
 const FN = () => { try { const m = JSON.parse(LS.getItem("sdi-me"))||{}; return (m.me_first||(m.me_name||"").trim().split(/\s+/)[0]||"").trim(); } catch(e){ return ""; } };
+/* Shared by every ready-made email. House style: "we", never "I"; specific and professional; the client chooses dates.
+   Names: "Mary and John Doherty" -> "Dear Mary and John,". Titles are kept whole: "Dear Mr and Mrs Kelly,". */
+function sdGreet(name){
+  const n = String(name||"").trim(); if (!n) return "Hello,";
+  if (/^(mr|mrs|ms|miss|mx|dr|prof|rev|fr|sir|lady)\b/i.test(n)) return `Dear ${n},`;
+  const f = n.split(/\s*(?:,|&|\band\b)\s*/i).map(x=>x.trim().split(/\s+/)[0]).filter(Boolean);
+  return `Dear ${f.length>1 ? f.slice(0,-1).join(", ")+" and "+f[f.length-1] : f[0]},`;
+}
+function sdSign(first, email){
+  return `Kind regards,\n${first ? first+"\n" : ""}Studio Dúchas\n\nArchitectural design, planning drawings and visuals\n${email||"hello@studioduchas.com"} | studioduchas.com`;
+}
+const sdOwn = note => note && note.trim() ? note.trim().replace(/([^.!?])$/,"$1.") + "\n\n" : "";
+const sdLow = s => s && !/^\S+ [A-Z]/.test(s) && /^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase()+s.slice(1) : s||"";
+/* "Single-storey rear extension" -> "your single-storey rear extension" */
+const sdProj = p => { const t = String(p||"").trim().replace(/^(your|the|an?)\s+/i,""); return t ? "your "+sdLow(t) : "your project"; };
+/* " at 12 Example Park, Derry", unless the project's own name already gives the street */
+const sdAt = (site, project) => site && !String(project||"").toLowerCase().includes(site.split(",")[0].trim().toLowerCase()) ? " at "+site : "";
+
 const setFN = v => { try { const m = JSON.parse(LS.getItem("sdi-me"))||{}; m.me_first = v.trim(); LS.setItem("sdi-me", JSON.stringify(m)); } catch(e){} };
 let fuP = null, fuKind = "remind";
 function fuText(){
   const p = fuP, x = expiry(p) || {exp: p.expires, issued: p.issued};
   if (document.activeElement !== $("fuFirst")) $("fuFirst").value = FN();
-  const first = (p.client||"").split(/ and | & |,/)[0].trim().split(" ")[0] || "there";
-  const proj = p.project ? "your "+p.project.charAt(0).toLowerCase()+p.project.slice(1) : "your project";
-  const note = $("fuNote").value.trim(), own = note ? note.replace(/([^.!?])$/,"$1.")+"\n\n" : "";
-  const sign = (FN()?FN()+"\n":"") + "Studio Dúchas";
+  const q = getJSON("sdq-all",{})[p.qref], sum = q && q.sum, hi = sdGreet(sum && sum.trade ? sum.client : p.client);
+  const proj = sdProj(p.project), own = sdOwn($("fuNote").value), sign = sdSign(FN(), getJSON("sdi-me",{}).me_email);
+  const facts = `Quote: ${p.qref}${p.project?`\nProject: ${p.project}`:""}${+p.fee?`\nFixed fee: ${gbp(p.fee)} (no VAT is charged)`:""}`;
   if (fuKind === "why") {
     $("fuTitle").textContent = "Ask why: email";
-    $("fuSubj").value = `Thank you, and a quick question`;
+    $("fuSubj").value = `Your feedback on our quote${p.qref?` (${p.qref})`:""}`;
     const link = `${FB_URL}?t=${p.fbToken}`;
-    $("fuBody").value = `Hi ${first},\n\n${own||""}Thank you again for getting in touch with Studio Dúchas about ${proj}. I completely understand you've decided not to go ahead, and I hope the project goes well whatever you choose to do.\n\nAs a small studio I'm always trying to improve, so I'd be really grateful to know what made the difference. It only takes a few seconds, just tap here:\n${link}\n\nOr, if it's easier, simply reply with a number:\n${THEIR.map((t,i)=>`${i+1}. ${t}`).join("\n")}\n\nThere's no need to explain unless you'd like to, and no hard feelings at all. If anything changes in the future, I'd be delighted to help.\n\nKind regards,\n${sign}\nhello@studioduchas.com`;
+    $("fuBody").value = `${hi}\n\n${own}Thank you for considering Studio Dúchas for ${proj}. We understand that you have decided not to go ahead with us, and we wish you well with your plans.\n\nWe review every quote so that we can improve our service, and your answer to one question would help: what was the main reason for your decision?\n\nYou can answer in one tap here:\n${link}\n\nOr reply to this email with a number:\n${THEIR.map((t,i)=>`${i+1}. ${t}`).join("\n")}\n\nIf your plans change, we would be glad to hear from you. We keep your quote on file, so there would be no need to start again.\n\n${sign}`;
   } else if (fuKind === "ext") {
     $("fuTitle").textContent = "Quote extended: email";
-    $("fuSubj").value = `Your quote ${p.qref}: extended to ${longD(p.expires)}`;
-    $("fuBody").value = `Hi ${first},\n\n${own||"I hope you're keeping well. "}I wanted to let you know I've extended my quote for ${proj} (ref ${p.qref}), so the same fee stands until ${longD(p.expires)}.\n\nThere's no pressure at all. If you'd like to go ahead, or talk anything through first, just reply to this email and I'll take it from there.\n\nKind regards,\n${sign}\nhello@studioduchas.com`;
+    $("fuSubj").value = `Your quote ${p.qref} has been extended to ${longD(p.expires)}`;
+    $("fuBody").value = `${hi}\n\n${own}We have extended our quote for ${proj}. The fee and everything included stay the same.\n\n${facts}\nNow valid until: ${longD(p.expires)}\n\nTo go ahead, please reply to this email before that date and we will send your letter of appointment. If your plans have changed, let us know what is different and we will revise the quote to suit.\n\n${sign}`;
   } else {
     $("fuTitle").textContent = "Follow-up email";
-    $("fuSubj").value = `Your quote from Studio Dúchas (${p.qref})`;
-    $("fuBody").value = `Hi ${first},\n\n${own||"I hope you're keeping well. "}I just wanted to follow up on the quote I sent${x.issued?" on "+longD(x.issued):""} for ${proj} (ref ${p.qref}). It's valid until ${longD(x.exp)}, so I thought I'd check in before then in case you have any questions or would like to talk anything through.\n\nIf you're happy to go ahead, just reply to this email and I'll send over the letter of appointment. And if the timing isn't right just now, that's no problem at all. Just let me know.\n\nThank you again for thinking of Studio Dúchas.\n\nKind regards,\n${sign}\nhello@studioduchas.com`;
+    $("fuSubj").value = `Your quote from Studio Dúchas is valid until ${longD(x.exp)} (${p.qref})`;
+    $("fuBody").value = `${hi}\n\n${own}We are following up on the quote we sent you${x.issued?" on "+longD(x.issued):""} for ${proj}, to see whether you have any questions before it expires.\n\n${facts}\nValid until: ${longD(x.exp)}\n\nTo go ahead, please reply to this email and we will send your letter of appointment. If you would like to add, remove or change any part of the work, tell us what you need and we will send a revised quote.\n\nIf now is not the right time, a short reply to say so is all we need.\n\n${sign}`;
   }
   $("fuMail").href = `mailto:${encodeURIComponent(p.email||"")}?subject=${encodeURIComponent($("fuSubj").value)}&body=${encodeURIComponent($("fuBody").value)}`;
 }

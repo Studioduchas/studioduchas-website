@@ -76,13 +76,13 @@ details summary{cursor:pointer;font-size:14px;color:var(--slate);margin-top:10px
 </div>
 <div class="toast" id="toast"></div>
 <script>
+/*MAIL*/
 let LS; try { LS = window.localStorage; LS.getItem("x"); } catch(e) { LS = {getItem(){return null}, setItem(){}}; }
 const $ = id => document.getElementById(id);
 const esc = s => String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmtD = d => d ? new Date(d).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}) : "";
 function getJSON(k, d){ try { return JSON.parse(LS.getItem(k)) ?? d; } catch(e){ return d; } }
 const FN = () => { const m = getJSON("sdi-me",{}); return (m.me_first||(m.me_name||"").trim().split(/\s+/)[0]||"").trim(); };
-const SIGNOFF = () => (FN()?FN()+"\n":"") + "Studio Dúchas";
 const toast = t => { const e=$("toast"); e.textContent=t; e.classList.add("on"); clearTimeout(e._t); e._t=setTimeout(()=>e.classList.remove("on"),2600); };
 const BATCH = 50, ME = "hello@studioduchas.com";
 let SUBS = [], client = null;
@@ -151,17 +151,20 @@ $("aAdd").onclick = async ()=>{
 /* ---------- newsletter draft ---------- */
 const template = () => `Hello,
 
-A short update from the studio.
+Here is the latest news from Studio Dúchas.
 
-[What's new: a project, a drawing, an idea for your home. Two or three short paragraphs is plenty.]
+[HEADLINE]
+[What is new, in two or three short paragraphs: a project, a drawing, a guide or a change to planning rules. Say what it means for the reader.]
 
-If you're thinking about a project of your own, just reply to this email or book a free 30-minute call at cal.com/studioduchas/30min.
+[SECOND ITEM, OPTIONAL]
+[One paragraph and a link.]
 
-Kind regards,
-${SIGNOFF()}
-hello@studioduchas.com · studioduchas.com
+PLANNING A PROJECT?
+We prepare planning drawings, concept designs, surveys and visuals for homes across the North West and Donegal. Reply to this email with a short description of your project and we will advise on the next step. Our services and prices are at studioduchas.com.
 
-You're getting this because you asked for occasional news from Studio Dúchas. To stop, reply "unsubscribe" or visit studioduchas.com/unsubscribe.html`;
+${sdSign(FN(), ME)}
+
+You are receiving this because you asked for occasional news from Studio Dúchas. To stop, reply "unsubscribe" or visit studioduchas.com/unsubscribe.html`;
 function saveDraft(){ LS.setItem("sdn-current", JSON.stringify({ subject: $("nSubj").value, body: $("nBody").value, updated: new Date().toISOString() })); }
 function loadDraft(){ const d = getJSON("sdn-current", null); $("nSubj").value = d ? d.subject||"" : ""; $("nBody").value = d && d.body ? d.body : template(); }
 $("nSubj").oninput = $("nBody").oninput = saveDraft;

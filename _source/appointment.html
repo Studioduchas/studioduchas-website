@@ -104,8 +104,7 @@ details.me summary{cursor:pointer;font-weight:600;color:var(--slate)}
   <h2 style="font-size:22px;margin-bottom:8px">Email to the client</h2>
   <div class="toggle" id="emKind"><button type="button" data-k="acc">Thanks for accepting</button><button type="button" data-k="sig">Thanks for signing</button></div>
   <p class="sub" id="emHint" style="margin-top:8px">Copy this into your email and attach the PDF.</p>
-  <label class="f">Your own line (optional)</label><input type="text" id="emNote" placeholder="e.g. It was lovely to meet you both at the house on Tuesday." oninput="emailText()">
-  <div id="surveyWrap"><label class="f">Suggest a survey date (optional)</label><input type="date" id="emSurvey" oninput="emailText()"></div>
+  <label class="f">Your own line (optional)</label><input type="text" id="emNote" placeholder="e.g. Thank you for showing us around the house on Tuesday." oninput="emailText()">
   <label class="f">Sign off as</label><input type="text" id="emFirst" placeholder="Your first name" oninput="setFN(this.value); emailText()">
   <label class="f">Subject</label><input type="text" id="emSubj">
   <label class="f">Message</label><textarea id="emBody"></textarea>
@@ -117,6 +116,7 @@ details.me summary{cursor:pointer;font-weight:600;color:var(--slate)}
 </div></div>
 
 <script>
+/*MAIL*/
 /*JOBPICK*/
 /*RECS*/
 let LS; try { LS = window.localStorage; LS.getItem("x"); } catch(e) { LS = {getItem(){return null}, setItem(){}}; }
@@ -125,7 +125,6 @@ const gbp = n => (n<0?"−":"") + "£" + Math.abs(Math.round(n*100)/100).toLocal
 const esc = s => String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const FN = () => { try { const m = JSON.parse(localStorage.getItem("sdi-me"))||{}; return (m.me_first||(m.me_name||"").trim().split(/\s+/)[0]||"").trim(); } catch(e){ return ""; } };
 const setFN = v => { try { const m = JSON.parse(localStorage.getItem("sdi-me"))||{}; m.me_first = v.trim(); localStorage.setItem("sdi-me", JSON.stringify(m)); } catch(e){} };
-const SIGNOFF = () => (FN()?FN()+"\n":"") + "Studio Dúchas";
 const SIGNHTML = () => (FN()?`<span style="font-family:Fraunces,serif;font-size:20px">${esc(FN())}</span><br><b style="font-size:14px">Studio Dúchas</b>`:`<span style="font-family:Fraunces,serif;font-size:20px">Studio Dúchas</span>`);
 const fmtDate = d => d ? new Date(d+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}) : "";
 function getJSON(k, d){ try { return JSON.parse(LS.getItem(k)) ?? d; } catch(e){ return d; } }
@@ -338,110 +337,64 @@ function renderVO(s, ref, total, up, me, rows, missing){
   return {s, ref, total, up, me};
 }
 let emKind = "acc";
-const longDate = d => new Date(d+"T12:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
 function emailText(){
   if(document.activeElement!==$("emFirst")) $("emFirst").value = FN();
   const {s,ref,total,up,me} = render();
-  const first = (((kind==="visuals" || s.biz) && s.vContact) ? s.vContact : (s.client||"")).split(/ and | & |,/)[0].trim().split(" ")[0] || "there";
-  const proj = s.project ? "your "+s.project.charAt(0).toLowerCase()+s.project.slice(1) : "your project";
-  const where = s.site || s.addr;
-  const note = $("emNote").value.trim();
-  const own = note ? note.replace(/([^.!?])$/,"$1.") + "\n\n" : "";
+  const sig = emKind==="sig", visuals = kind==="visuals", tradeJob = visuals || s.biz;
+  const hi = sdGreet(tradeJob ? s.vContact : s.client), own = sdOwn($("emNote").value), sign = sdSign(FN(), me.me_email);
+  const where = s.site || s.addr, job = `${sdProj(s.project)}${sdAt(where, s.project)}`;
+  const names = quote ? quote.lines.map(l=>l.name).join(" | ") : "";
+  const planning = /planning|extension|dormer|lawfulness|conversion|already built|reserved matters/i.test(names);
+  const visit = /extension|dormer|outline planning|full planning|lawfulness|conversion|already built|site check|concept pack|measured survey|floor plan|agent's pack/i.test(names);
+  const dep = up>0, depAmt = gbp(total*up/100), time = s.time ? `\nExpected timescale: ${s.time}` : "";
   document.querySelectorAll("#emKind button").forEach(b=>b.classList.toggle("on", b.dataset.k===emKind));
-  $("surveyWrap").style.display = emKind==="sig" && kind!=="visuals" ? "" : "none";
-  if (kind !== "visuals" && s.biz) {
-    const sig = emKind==="sig", sd = $("emSurvey").value, job = `${s.project ? s.project : "your project"}${where?" at "+where:""}`;
-    $("emHint").textContent = sig ? (up ? "Copy this into your email and attach the deposit invoice PDF." : "Copy this into your email.") : "Copy this into your email and attach the letter of appointment PDF.";
-    $("emSubj").value = sig ? `Thank you: ${ref}` : `Your letter of appointment from Studio Dúchas (${ref})`;
-    $("emBody").value = `Hi ${first},
-
-${own}` + (sig ?
-`Thank you for returning the letter of appointment (ref ${ref}) for ${job}.
-
-${up?`I've attached the deposit invoice for ${gbp(total*up/100)}, which is ${up}% of the fixed fee. Once it's paid, I'll get started.`:"I'll get started, and invoice on completion with 30 days to pay."}${sd?` Would ${longDate(sd)} suit for the survey visit?`:""}
-
-If you have drawings, surveys or site information already, please send them over. If you use purchase order numbers, send me yours and I'll put it on the invoices.` :
-`Thank you for the go-ahead on ${job}. I've attached the letter of appointment (ref ${ref}). It confirms the services, the fixed fee of ${gbp(total)} and our business terms.
-
-To accept, sign and return the acceptance page, or reply with:
-"I accept the letter of appointment ${ref} and the terms of engagement."
-
-${up?`Once I have your acceptance, I'll send the ${up}% deposit invoice for ${gbp(total*up/100)}.`:"Once I have your acceptance, I'll get started, and invoice on completion with 30 days to pay."}`) + `
-
-Kind regards,
-${SIGNOFF()}
-${me.me_email||"hello@studioduchas.com"}`;
-    $("mailto").href = `mailto:${encodeURIComponent(s.email)}?subject=${encodeURIComponent($("emSubj").value)}&body=${encodeURIComponent($("emBody").value)}`;
-    emailBox.classList.add("on"); return;
+  const doc = visuals ? "visuals order" : "letter of appointment";
+  $("emHint").textContent = sig ? (dep ? "Copy this into your email and attach the deposit invoice PDF." : "Copy this into your email.") : `Copy this into your email and attach the ${doc} PDF.`;
+  const steps = [];
+  if (sig) {
+    if (dep) steps.push(`Deposit. Our invoice for ${depAmt} (${up}% of the fixed fee) is attached. Work begins once it is paid${tradeJob ? "" : ", or after your 14-day cancellation period if you have not asked us to start sooner"}.`);
+    if (visuals) {
+      steps.push(`Information. To begin, we need the following from you: ${sdLow(s.vInfo).replace(/\.$/,"")}.`);
+      steps.push(`Draft images. We will send you drafts to review. ${s.revs.replace(/([^.!?])$/,"$1")}${/included/i.test(s.revs)?"":" is included"}.`);
+      steps.push(dep ? "Final images. The full-resolution images are released once the final invoice is paid." : "Final images. We will send the finished images with our invoice, which is payable within 30 days.");
+    } else {
+      if (tradeJob) steps.push("Information. Please send us any existing drawings, surveys or site information. If you use purchase order numbers, let us have yours and we will show it on every invoice.");
+      if (visit) steps.push(`Survey. We will visit to measure and photograph the ${tradeJob?"site or building":"property"}, so that the drawings start from accurate information. Please reply with two or three dates that would suit you.`);
+      steps.push(planning ? "Drawings. We will send you the drawings to review, and nothing is submitted to the council until you have approved it." : "Your work. We will prepare everything listed in your letter and send it to you to review.");
+      if (tradeJob && !dep) steps.push("Invoice. We will invoice on completion, payable within 30 days.");
+    }
   }
-  if (kind === "visuals") {
-    const dev = s.site ? "the development at "+s.site : s.project ? s.project.charAt(0).toLowerCase()+s.project.slice(1) : "your development";
-    const dep = !s.vRegular, sig = emKind==="sig", sign = `Kind regards,\n${SIGNOFF()}\n${me.me_email||"hello@studioduchas.com"}`;
-    $("emHint").textContent = sig ? (dep ? "Copy this into your email and attach the deposit invoice PDF." : "Copy this into your email.") : "Copy this into your email and attach the visuals order PDF.";
-    $("emSubj").value = sig ? `Thank you: visuals order ${ref}` : `Your visuals order from Studio Dúchas (${ref})`;
-    $("emBody").value = sig ?
-`Hi ${first},
+  $("emSubj").value = sig ? `Next steps for your project${dep?", and your deposit invoice":""} (${ref})` : `Your ${doc} from Studio Dúchas (${ref})`;
+  $("emBody").value = sig ?
+`${hi}
 
-${own}Thank you for confirming the visuals order (ref ${ref}). I'm looking forward to getting started on the visuals for ${dev}.
+${own}Thank you for accepting our ${doc} (ref ${ref}). We are pleased to be working with you on ${job}.
 
-${dep?`I've attached the deposit invoice for ${gbp(total*up/100)}. `:""}To get going, could you send over: ${s.vInfo.charAt(0).toLowerCase()+s.vInfo.slice(1)}?${s.time?` The plan is: ${s.time.charAt(0).toLowerCase()+s.time.slice(1)}.`:""}${dep?" I'll start as soon as the deposit and drawings are in.":" I'll start as soon as the drawings are in, and invoice in full when the images are delivered."}
-
-Thanks again for choosing Studio Dúchas.
+WHAT HAPPENS NEXT
+${steps.map((x,i)=>`${i+1}. ${x}`).join("\n")}
+${time}${time?"\n":""}
+If you have any questions at any stage, please reply to this email.
 
 ${sign}` :
-`Hi ${first},
+`${hi}
 
-${own}Thank you for the go-ahead on the visuals for ${dev}. I've attached the visuals order (ref ${ref}). It sets out the views, what you'll receive, the changes included and the fee of ${gbp(total)}.
+${own}Thank you for choosing Studio Dúchas for ${job}.
 
-To confirm, just reply with "I accept visuals order ${ref}", or sign and return the order.
+Please find our ${doc} attached (ref ${ref}). ${visuals ? "It sets out the views, what you will receive, the changes included and the terms for the work." : tradeJob ? "It sets out the services we will provide, what is not included and our business terms." : "It sets out the services we will provide, what is not included and the terms we will both work to. Please take the time to read it, and ask us about anything that is unclear."}
 
-${dep?`Once confirmed, I'll send the ${up}% deposit invoice for ${gbp(total*up/100)}.`:"As usual, I'll invoice in full when the images are delivered."}
+Fixed fee: ${gbp(total)} (no VAT is charged)
+Payment: ${dep ? `${depAmt} (${up}%) on acceptance and ${gbp(total-total*up/100)} (${100-up}%) on ${visuals?"delivery":"completion"}` : `invoiced on ${visuals?"delivery":"completion"}, payable within 30 days`}${time}
+
+HOW TO ACCEPT
+Either sign and return the acceptance ${visuals?"section":"page"}, or reply to this email with these words:
+"I accept ${visuals ? `visuals order ${ref}` : `the letter of appointment ${ref} and the terms of engagement`}."${tradeJob ? "" : `
+
+You have 14 days to cancel after accepting. If you would like us to begin before those 14 days have passed, please also add:
+"Please start work within the 14-day cancellation period."`}
+
+${dep ? `Once we have your acceptance, we will send the deposit invoice for ${depAmt}, and work begins when it is paid.` : "Once we have your acceptance, we will begin work."}
 
 ${sign}`;
-    $("mailto").href = `mailto:${encodeURIComponent(s.email)}?subject=${encodeURIComponent($("emSubj").value)}&body=${encodeURIComponent($("emBody").value)}`;
-    emailBox.classList.add("on"); return;
-  }
-  $("emHint").textContent = emKind==="sig" ? "Copy this into your email and attach the deposit invoice PDF." : "Copy this into your email and attach the letter of appointment PDF.";
-  if (emKind === "sig") {
-    const sd = $("emSurvey").value;
-    $("emSubj").value = `Thank you, and your deposit invoice (${ref})`;
-    $("emBody").value =
-`Hi ${first},
-
-${own}Thank you for signing and returning your letter of appointment (ref ${ref}). It's great to have you on board, and I'm really looking forward to getting started on ${proj}${where?" at "+where:""}.
-
-I've attached the deposit invoice for ${gbp(total*up/100)}, which is ${up}% of the fixed fee. Once it's paid, I'll get started.
-
-The first step is the survey visit, where I'll measure up and take photos so the drawings start from an accurate picture of what's there. ${sd?`Would ${longDate(sd)} suit you? If not, just let me know a day that works better and I'll fit around you.`:`I'll be in touch over the next few days to arrange a time that suits you.`}
-
-If any questions come up in the meantime, just reply to this email. I'm always happy to help.
-
-Thank you again for choosing Studio Dúchas.
-
-Kind regards,
-${SIGNOFF()}
-${me.me_email||"hello@studioduchas.com"}`;
-  } else {
-  $("emSubj").value = `Thank you, and your letter of appointment (${ref})`;
-  $("emBody").value =
-`Hi ${first},
-
-${own}Thank you so much for accepting my quote. I'm delighted you've chosen Studio Dúchas, and I'm really looking forward to working with you on ${proj}${where?" at "+where:""}.
-
-I've attached the letter of appointment (ref ${ref}). It confirms the services, the fixed fee of ${gbp(total)} and the terms we'll work to.
-
-To accept, either sign the acceptance page and send me a photo or scan, or simply reply to this email with:
-"I accept the letter of appointment ${ref} and the terms of engagement."
-
-If you'd like me to start straight away, rather than after the 14-day cancellation period, please also add:
-"Please start work within the 14-day cancellation period."
-
-Once I have your acceptance, I'll send the ${up}% deposit invoice for ${gbp(total*up/100)}.
-
-Kind regards,
-${SIGNOFF()}
-${me.me_email||"hello@studioduchas.com"}`;
-  }
   $("mailto").href = `mailto:${encodeURIComponent(s.email)}?subject=${encodeURIComponent($("emSubj").value)}&body=${encodeURIComponent($("emBody").value)}`;
   emailBox.classList.add("on");
 }

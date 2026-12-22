@@ -978,6 +978,7 @@ if os.environ.get("QUOTE_BUILDER", "1") == "1":
         _pth = os.path.join(OUT, _f); _h = open(_pth, encoding="utf-8").read()
         _t = '<meta name="robots" content="noindex, nofollow">'
         assert _t in _h, _f
+        _h = _h.replace("/*MAIL*/", open(os.path.join(HERE, "mail.js"), encoding="utf-8").read())
         open(_pth, "w", encoding="utf-8").write(_h.replace(_t, _t + '\n<script src="nav.js"></script>' + _APP, 1))
     print("added the studio menu to the private tools")
     # Home-screen app for the dashboard (iPhone "Add to Home Screen"), 20 Dec 2026

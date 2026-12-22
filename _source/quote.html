@@ -111,7 +111,7 @@ ul.ni{margin:4px 0;padding-left:18px;font-size:13px;color:#4a4740}
     <label class="f">Project</label><input type="text" id="project" placeholder="e.g. Single-storey rear kitchen extension">
     <label class="f">Site address (if different)</label><input type="text" id="site">
     <div class="row2"><div><label class="f">Quote date</label><input type="date" id="date"></div><div><label class="f">Reference</label><input type="text" id="ref"></div></div>
-    <label class="f">Personal note to the client</label><textarea id="note" placeholder="e.g. It was lovely to meet you on site on Tuesday. As we discussed, the aim is to open the kitchen up to the garden…"></textarea>
+    <label class="f">Personal note to the client</label><textarea id="note" placeholder="e.g. Thank you for showing us around on Tuesday. As we discussed, the aim is to open the kitchen up to the garden…"></textarea>
   </fieldset>
 
   <fieldset><legend>Prices</legend>
@@ -177,6 +177,7 @@ ul.ni{margin:4px 0;padding-left:18px;font-size:13px;color:#4a4740}
 </div></div>
 
 <script>
+/*MAIL*/
 const DATA = /*DATA*/;
 let LS; try { LS = window.localStorage; LS.getItem("x"); } catch(e) { LS = {getItem(){return null}, setItem(){}}; }
 const $ = id => document.getElementById(id);
@@ -184,7 +185,6 @@ const gbp = n => "£" + (Math.round(n*100)/100).toLocaleString("en-GB",{minimumF
 const esc = s => String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const FN = () => { try { const m = JSON.parse(localStorage.getItem("sdi-me"))||{}; return (m.me_first||(m.me_name||"").trim().split(/\s+/)[0]||"").trim(); } catch(e){ return ""; } };
 const setFN = v => { try { const m = JSON.parse(localStorage.getItem("sdi-me"))||{}; m.me_first = v.trim(); localStorage.setItem("sdi-me", JSON.stringify(m)); } catch(e){} };
-const SIGNOFF = () => (FN()?FN()+"\n":"") + "Studio Dúchas";
 const SIGNHTML = () => (FN()?`<span style="font-family:Fraunces,serif;font-size:20px">${esc(FN())}</span><br><b style="font-size:14px">Studio Dúchas</b>`:`<span style="font-family:Fraunces,serif;font-size:20px">Studio Dúchas</span>`);
 let tier = "f", adhoc = [];
 
@@ -328,7 +328,7 @@ function render(){
   <h2>Not included</h2>
   <ul class="ni">${(st.trade ? ["Council planning fees, paid directly to the council", ...DATA.notIncluded.slice(1)] : DATA.notIncluded).map(x=>`<li>${x}</li>`).join("")}</ul>
   <h2>Next steps</h2>
-  <p class="small" style="font-size:14px;color:inherit">To go ahead, just reply to confirm and I'll send ${st.trade ? (up?"the business terms and the first invoice":"the business terms") : "the terms of engagement and the first invoice"}. This quote is valid until ${until}.</p>
+  <p class="small" style="font-size:14px;color:inherit">To go ahead, reply to confirm and we'll send ${st.trade ? (up?"the business terms and the first invoice":"the business terms") : "the terms of engagement and the first invoice"}. This quote is valid until ${until}.</p>
   <p class="sign">Kind regards,<br>${SIGNHTML()}<br><span class="small">Architectural design · hello@studioduchas.com · studioduchas.com</span></p>
   <div class="foot"><span>Studio Dúchas · Northern Ireland</span><span>Quote ${esc(st.ref)}</span></div>`;
 
@@ -343,32 +343,39 @@ function render(){
 function emailText(){
   if(document.activeElement!==$("emFirst")) $("emFirst").value = FN();
   const {st,total,until,lines} = render();
-  const first = (st.client||"").split(/ and | & |,/)[0].trim().split(" ")[0] || "";
   const items = lines.map(l=>`  • ${l.name}: ${gbp(l.amt)}`).concat(calc().disc.map(d=>`  • ${d.name}: −${gbp(-d.amt)}`)).join("\n");
-  $("emSubj").value = `Your quote from Studio Dúchas${st.project?" – "+st.project:""} (${st.ref})`;
+  const up = Math.min(100,Math.max(0,+st.upfront||0));
+  $("emSubj").value = `Your fee quote from Studio Dúchas${st.project?" – "+st.project:""} (${st.ref})`;
   $("emBody").value =
-`Hi ${first||"there"},
+`${sdGreet(st.client)}
 
-${st.note || "Thank you for getting in touch about your project. It was great to hear what you have in mind."}
+${st.note || `Thank you for asking Studio Dúchas to quote for ${sdProj(st.project)}${sdAt(st.site, st.project)}.`}
 
-I've attached your quote (ref ${st.ref}). In short:
+Please find our quote attached (ref ${st.ref}). It sets out what each service includes, the payment terms and anything not covered by the fee.
 
+SUMMARY
 ${items}
 
 Total fixed fee: ${gbp(total)} (no VAT is charged)
-Payment: ${st.acct ? "invoiced on completion, 30 days to pay" : `${st.upfront}% on acceptance and ${100-(+st.upfront)}% on completion`}.${(st.offFull||st.offCash)?`
+Payment: ${up ? `${gbp(total*up/100)} (${up}%) on acceptance and ${gbp(total*(100-up)/100)} (${100-up}%) on completion` : "invoiced on completion, payable within 30 days"}
+Valid until: ${until}
 
-As a small studio, we'd rather pass savings on to you than lose them to card and transaction fees, so if it suits you to pay the full fee upfront:${st.offFull?`
-  • By bank transfer: 5% off, so ${gbp(total*0.95)}`:""}${st.offCash?`
-  • In cash: ${st.offFull?"a further 5% off, so ":"5% off, so "}${gbp(total*(st.offFull?0.90:0.95))}`:""}
-Every payment, cash included, gets a written receipt.`:""}
+The fee is fixed for the work described. If anything extra is needed, we will agree the cost with you in writing before we do it.${(st.offFull||st.offCash)?`
 
-The quote is valid until ${until}. If you're happy to go ahead, just reply to this email and I'll send ${st.trade ? (st.acct?"the business terms":"the business terms and the first invoice") : "the terms of engagement and the first invoice"}. If anything isn't clear, or you'd like to change the scope, I'm glad to talk it through.
+PAYING IN FULL
+If you would prefer to pay the full fee upfront, we can offer a reduced price:${st.offFull?`
+  • By bank transfer (5% off): ${gbp(total*0.95)}`:""}${st.offCash?`
+  • In cash (${st.offFull?"10%":"5%"} off): ${gbp(total*(st.offFull?0.90:0.95))}`:""}
+We provide a written receipt for every payment.`:""}
 
-Kind regards,
-${SIGNOFF()}
-hello@studioduchas.com
-studioduchas.com`;
+NEXT STEPS
+1. Reply to this email to confirm you would like to go ahead.
+2. We will send you ${st.trade ? "a letter of appointment with our business terms" : "a letter of appointment, which sets out our terms"}.
+3. Once you have accepted it, ${up ? "we will send the first invoice, and work begins when it is paid" : "we will begin work"}.
+
+If you would like to change what is included, or have any questions about the quote, please reply and we will be glad to help.
+
+${sdSign(FN(), "hello@studioduchas.com")}`;
   $("mailto").href = `mailto:${encodeURIComponent(st.email)}?subject=${encodeURIComponent($("emSubj").value)}&body=${encodeURIComponent($("emBody").value)}`;
   emailBox.classList.add("on");
 }

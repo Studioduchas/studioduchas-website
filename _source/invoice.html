@@ -129,6 +129,7 @@ details.me summary{cursor:pointer;font-weight:600;color:var(--slate)}
 </div></div>
 
 <script>
+/*MAIL*/
 /*STAGE*/
 /*JOBPICK*/
 let LS; try { LS = window.localStorage; LS.getItem("x"); } catch(e) { LS = {getItem(){return null}, setItem(){}}; }
@@ -137,7 +138,6 @@ const gbp = n => (n<0?"−":"") + "£" + Math.abs(Math.round(n*100)/100).toLocal
 const esc = s => String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const FN = () => { try { const m = JSON.parse(localStorage.getItem("sdi-me"))||{}; return (m.me_first||(m.me_name||"").trim().split(/\s+/)[0]||"").trim(); } catch(e){ return ""; } };
 const setFN = v => { try { const m = JSON.parse(localStorage.getItem("sdi-me"))||{}; m.me_first = v.trim(); localStorage.setItem("sdi-me", JSON.stringify(m)); } catch(e){} };
-const SIGNOFF = () => (FN()?FN()+"\n":"") + "Studio Dúchas";
 const SIGNHTML = () => (FN()?`<span style="font-family:Fraunces,serif;font-size:20px">${esc(FN())}</span><br><b style="font-size:14px">Studio Dúchas</b>`:`<span style="font-family:Fraunces,serif;font-size:20px">Studio Dúchas</span>`);
 const fmtDate = d => d ? new Date(d+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}) : "";
 const today = () => new Date().toISOString().slice(0,10);
@@ -250,7 +250,7 @@ function render(){
   <div class="due"><span>${s.paid?"Amount paid":cashOnly?"Amount due <b style=\"font-family:Karla;font-size:15px;font-weight:700\">in cash</b>":"Amount due"}${cashOnly&&!s.paid?`<br><span class="small">Includes the ${cashPct()}% cash discount. ${quote?`If paying another way, the ${cashPct()===5?"standard fee":"5% pay-in-full price"} of ${gbp(quote.total*(cashPct()===5?1:0.95))} applies.`:""}</span>`:""}</span>${s.paid?`<div class="stamp">PAID<small>${fmtDate(s.paidOn)} · ${esc(s.paidBy)}</small></div>`:""}<b>${gbp(total)}</b></div>
   <p class="small">No VAT is charged.</p>
   ${s.paid?"":`<h2>How to pay</h2>${cashOnly?`<div class="pay"><div><div class="k">Cash</div>Please pay ${gbp(total)} in cash. You'll get a written receipt.</div></div>`:`<div class="pay">${bank}<div>${other}</div></div>`}
-  <p class="small" style="margin-top:12px">Please pay by ${due}${cashOnly?"":", quoting "+esc(s.num)}. ${type==="dep"?"Work starts once the deposit is received.":type==="bal"?"Final drawings are released once paid.":""}</p>${s.biz?`<p class="small">Payment is due within the terms above. On late payment, we may claim interest and fixed compensation under the Late Payment of Commercial Debts (Interest) Act 1998.</p>`:""}`}
+  <p class="small" style="margin-top:12px">Please pay by ${due}${cashOnly?"":", quoting "+esc(s.num)}. ${type==="dep"?"Work starts once the deposit is received.":type==="bal"&&!(quote&&quote.upfront===0)?"Final drawings are released once paid.":""}</p>${s.biz?`<p class="small">Payment is due within the terms above. On late payment, we may claim interest and fixed compensation under the Late Payment of Commercial Debts (Interest) Act 1998.</p>`:""}`}
   <p class="sign">Thank you,<br>${SIGNHTML()}<br><span class="small">Architectural design · ${esc(me.me_email||"hello@studioduchas.com")} · studioduchas.com</span></p>
   <div class="foot"><span>Studio Dúchas is the trading name of ${esc(me.me_name)||"[your name]"}${me.me_addr?", "+esc(me.me_addr):""}.</span><span>${esc(s.num)}</span></div>`;
   LS.setItem("sdi-current", JSON.stringify(s));
@@ -319,45 +319,75 @@ function drawSaved(){
 function emailText(){
   if(document.activeElement!==$("emFirst")) $("emFirst").value = FN();
   const {s,total,due,title,me} = render(); const cashOnly = type==="full" && s.fo===10;
-  const first = (s.client||"").split(/ and | & |,/)[0].trim().split(" ")[0] || "there";
-  $("emSubj").value = `${title} ${s.num} from Studio Dúchas${s.project?" – "+s.project:""}`;
+  const hi = sdGreet(s.client), sign = sdSign(FN(), me.me_email), acct = quote && quote.upfront===0;
+  const proj = s.project ? `\nProject: ${s.project}` : "", po = s.biz && s.po ? `\nYour purchase order: ${s.po}` : "";
   if (isCn()) { const cr=gbp(Math.abs(total)), refund=!s.cnHow.startsWith("Taken"), how=s.cnHow.replace("Refund ","").replace("to card","to your card");
+    $("emSubj").value = `Credit note ${s.num} from Studio Dúchas${s.project?" – "+s.project:""}`;
     $("emBody").value =
-`Hi ${first},
+`${hi}
 
-Please find attached credit note ${s.num} for ${cr}, against invoice ${s.cnOf||""}.
+Please find attached credit note ${s.num}, which reduces invoice ${s.cnOf||""} by ${cr}.
 
-${s.paid ? (refund ? `The refund of ${cr} was made ${how} on ${fmtDate(s.paidOn)}, so it should be with you shortly if it isn't already.` : `I've taken ${cr} off your next invoice.`) : (refund ? `I'll refund ${cr} ${how} within 14 days, and let you know once it's done.` : `I'll take ${cr} off your next invoice.`)}
+Credit note: ${s.num}
+Against invoice: ${s.cnOf||""}${proj}${po}
+Amount credited: ${cr}
+Reason: ${s.cnWhy}
 
-If you have any questions at all, just reply to this email.
+${s.paid ? (refund ? `We refunded ${cr} ${how} on ${fmtDate(s.paidOn)}. Please let us know if it has not reached you.` : `We have taken ${cr} off your next invoice.`) : (refund ? `We will refund ${cr} ${how} within 14 days of the date on the credit note.` : `We will take ${cr} off your next invoice, so there is nothing you need to do.`)}
 
-Kind regards,
-${SIGNOFF()}
-${me.me_email||"hello@studioduchas.com"}`;
-    $("mailto").href = `mailto:${encodeURIComponent(s.email)}?subject=${encodeURIComponent($("emSubj").value)}&body=${encodeURIComponent($("emBody").value)}`;
-    emailBox.classList.add("on"); return; }
-  $("emBody").value = s.paid ?
-`Hi ${first},
+Please keep the credit note with your records. If you have any questions about it, reply to this email and we will be glad to help.
 
-Thank you for your payment of ${gbp(total)}. I've attached a receipted copy of invoice ${s.num} for your records.
+${sign}`;
+  } else if (s.paid) {
+    $("emSubj").value = `Payment received: invoice ${s.num}${s.project?" – "+s.project:""}`;
+    $("emBody").value =
+`${hi}
 
-Kind regards,
-${SIGNOFF()}
-${me.me_email||"hello@studioduchas.com"}` :
-`Hi ${first},
+Thank you for your payment. We have marked the invoice as paid, and a receipted copy is attached for your records.
 
-${type==="dep"?"Thank you for going ahead. I'm looking forward to getting started. ":type==="bal"?"Your project work is complete. Thank you for working with Studio Dúchas. ":""}Please find attached ${title.toLowerCase()} ${s.num} for ${gbp(total)}${cashOnly?" in cash":""}, due by ${due}.
-${cashOnly?`
-This includes the ${cashPct()}% discount for paying in full in cash, and you'll get a written receipt.`:me.me_acc?`
-Bank transfer: ${me.me_accname}, sort code ${me.me_sort}, account ${me.me_acc}. Please use ${s.num} as the reference.`:""}${!cashOnly&&me.me_cash!==false?`
-Cash is also welcome, and you'll get a written receipt.`:""}${!cashOnly&&me.me_card?`
-You can also pay by card here: ${me.me_card}`:""}
+Invoice: ${s.num}${proj}${po}
+Amount received: ${gbp(total)}
+Date received: ${fmtDate(s.paidOn)}
+Paid by: ${s.paidBy.toLowerCase()}
 
-Any questions, just reply to this email.
+${type==="dep" ? "Your deposit is now in place and we can begin work. We will keep you informed as the project progresses." : type==="bal" ? "This settles the fee for your project in full. Thank you for working with Studio Dúchas." : "If you have any questions, please reply to this email."}
 
-Kind regards,
-${SIGNOFF()}
-${me.me_email||"hello@studioduchas.com"}`;
+${sign}`;
+  } else {
+    $("emSubj").value = `${title} ${s.num} from Studio Dúchas${s.project?" – "+s.project:""}`;
+    const intro = type==="dep" ? "Thank you for appointing Studio Dúchas. Please find our deposit invoice attached. Work begins once the deposit has been received."
+      : type==="bal" ? `The work set out in our appointment is now complete, and our ${title.toLowerCase()} is attached.${acct ? "" : " Your final drawings will be released once it has been paid."}`
+      : type==="stage" ? "We have completed the work listed on the attached invoice, which covers this stage of your project."
+      : "Please find our invoice attached. It lists the services covered and the fee for each.";
+    const ways = [];
+    if (cashOnly) ways.push(`Please pay in cash. The amount includes the ${cashPct()}% discount for paying in full in cash, and we will give you a written receipt.`);
+    else {
+      if (me.me_acc) ways.push(`Bank transfer
+Account name: ${me.me_accname}
+Sort code: ${me.me_sort}
+Account number: ${me.me_acc}
+Reference: ${s.num}`);
+      if (me.me_card) ways.push(`Card
+${me.me_card}`);
+      if (me.me_cash!==false) ways.push("Cash is also accepted, and we give a written receipt for every payment.");
+      if (me.me_acc) ways.push("For your security, if you ever receive a message with different bank details, please check with us before paying.");
+    }
+    $("emBody").value =
+`${hi}
+
+${intro}
+
+Invoice: ${s.num}${proj}${po}
+Amount due: ${gbp(total)} (no VAT is charged)
+Payment due by: ${due}
+
+HOW TO PAY
+${ways.join("\n\n")}
+
+If you have any questions about this invoice, please reply to this email before the due date.
+
+${sign}`;
+  }
   $("mailto").href = `mailto:${encodeURIComponent(s.email)}?subject=${encodeURIComponent($("emSubj").value)}&body=${encodeURIComponent($("emBody").value)}`;
   emailBox.classList.add("on");
 }

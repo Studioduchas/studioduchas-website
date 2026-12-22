@@ -22,6 +22,6 @@ function sdCard(find, to, next, days, extra){
 }
 function sdToast(msg){
   let t = document.getElementById("sdToast");
-  if (!t) { t = document.createElement("div"); t.id = "sdToast"; t.style.cssText = "position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:60;background:#4F6B6E;color:#F2EEE6;font:14px Karla,sans-serif;padding:9px 16px;border-radius:99px;width:max-content;max-width:90vw;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.15);transition:opacity .3s"; document.body.appendChild(t); }
+  if (!t) { t = document.createElement("div"); t.id = "sdToast"; document.head.insertAdjacentHTML("beforeend", "<style>@media print{#sdToast{display:none!important}}</style>"); t.style.cssText = "position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:60;background:#4F6B6E;color:#F2EEE6;font:14px Karla,sans-serif;padding:9px 16px;border-radius:99px;width:max-content;max-width:90vw;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.15);transition:opacity .3s"; document.body.appendChild(t); }
   t.textContent = msg; t.style.opacity = 1; clearTimeout(t._h); t._h = setTimeout(()=>t.style.opacity = 0, 3500);
 }

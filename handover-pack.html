@@ -146,7 +146,7 @@ ul.ni{margin:4px 0;padding-left:18px;font-size:13px;color:#4a4740}
     <div class="row2"><div><label class="f">Where</label><select data-k="sys" style="width:100%;font:inherit;padding:7px;border:1px solid var(--stone);border-radius:6px"><option value="ni">Northern Ireland</option><option value="roi">Donegal</option></select></div><div><label class="f">Date of this pack</label><input type="date" data-k="date"></div></div>
     <div class="row2"><div><label class="f">Council</label><input type="text" data-k="council"></div><div><label class="f">Planning reference</label><input type="text" data-k="ref"></div></div>
     <div class="row2"><div><label class="f">Decision</label><input type="text" data-k="outcome" placeholder="Approved with conditions"></div><div><label class="f">Decision date</label><input type="date" data-k="d_decision"></div></div>
-    <label class="f">Personal note to the client</label><textarea data-k="note" placeholder="e.g. It's been a pleasure working with you both. I hope the build goes smoothly, and I'd love to see the kitchen once it's finished."></textarea>
+    <label class="f">Personal note to the client</label><textarea data-k="note" placeholder="e.g. It's been a pleasure working with you both. We hope the build goes smoothly, and we'd love to see the kitchen once it's finished."></textarea>
   </fieldset>
 
   <fieldset><legend>Drawing register</legend>
@@ -194,6 +194,24 @@ ul.ni{margin:4px 0;padding-left:18px;font-size:13px;color:#4a4740}
 </div></div>
 
 <script>
+/* Shared by every ready-made email. House style: "we", never "I"; specific and professional; the client chooses dates.
+   Names: "Mary and John Doherty" -> "Dear Mary and John,". Titles are kept whole: "Dear Mr and Mrs Kelly,". */
+function sdGreet(name){
+  const n = String(name||"").trim(); if (!n) return "Hello,";
+  if (/^(mr|mrs|ms|miss|mx|dr|prof|rev|fr|sir|lady)\b/i.test(n)) return `Dear ${n},`;
+  const f = n.split(/\s*(?:,|&|\band\b)\s*/i).map(x=>x.trim().split(/\s+/)[0]).filter(Boolean);
+  return `Dear ${f.length>1 ? f.slice(0,-1).join(", ")+" and "+f[f.length-1] : f[0]},`;
+}
+function sdSign(first, email){
+  return `Kind regards,\n${first ? first+"\n" : ""}Studio Dúchas\n\nArchitectural design, planning drawings and visuals\n${email||"hello@studioduchas.com"} | studioduchas.com`;
+}
+const sdOwn = note => note && note.trim() ? note.trim().replace(/([^.!?])$/,"$1.") + "\n\n" : "";
+const sdLow = s => s && !/^\S+ [A-Z]/.test(s) && /^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase()+s.slice(1) : s||"";
+/* "Single-storey rear extension" -> "your single-storey rear extension" */
+const sdProj = p => { const t = String(p||"").trim().replace(/^(your|the|an?)\s+/i,""); return t ? "your "+sdLow(t) : "your project"; };
+/* " at 12 Example Park, Derry", unless the project's own name already gives the street */
+const sdAt = (site, project) => site && !String(project||"").toLowerCase().includes(site.split(",")[0].trim().toLowerCase()) ? " at "+site : "";
+
 const REVIEW_URL = "https://studioduchas.com/review.html";
 /* Move a tracker card forward when something happens in another tool. Never moves backwards or out of Lost. */
 const SD_STAGES = ["Enquiry","Quoted","Appointed","Survey","Concept","Drawings","Submitted","Decision","Complete","Lost"];
@@ -219,7 +237,7 @@ function sdCard(find, to, next, days, extra){
 }
 function sdToast(msg){
   let t = document.getElementById("sdToast");
-  if (!t) { t = document.createElement("div"); t.id = "sdToast"; t.style.cssText = "position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:60;background:#4F6B6E;color:#F2EEE6;font:14px Karla,sans-serif;padding:9px 16px;border-radius:99px;width:max-content;max-width:90vw;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.15);transition:opacity .3s"; document.body.appendChild(t); }
+  if (!t) { t = document.createElement("div"); t.id = "sdToast"; document.head.insertAdjacentHTML("beforeend", "<style>@media print{#sdToast{display:none!important}}</style>"); t.style.cssText = "position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:60;background:#4F6B6E;color:#F2EEE6;font:14px Karla,sans-serif;padding:9px 16px;border-radius:99px;width:max-content;max-width:90vw;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.15);transition:opacity .3s"; document.body.appendChild(t); }
   t.textContent = msg; t.style.opacity = 1; clearTimeout(t._h); t._h = setTimeout(()=>t.style.opacity = 0, 3500);
 }
 
@@ -251,7 +269,6 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const FN = () => { try { const m = JSON.parse(localStorage.getItem("sdi-me"))||{}; return (m.me_first||(m.me_name||"").trim().split(/\s+/)[0]||"").trim(); } catch(e){ return ""; } };
 const setFN = v => { try { const m = JSON.parse(localStorage.getItem("sdi-me"))||{}; m.me_first = v.trim(); localStorage.setItem("sdi-me", JSON.stringify(m)); } catch(e){} };
-const SIGNOFF = () => (FN()?FN()+"\n":"") + "Studio Dúchas";
 const SIGNHTML = () => (FN()?`<span style="font-family:Fraunces,serif;font-size:20px">${esc(FN())}</span><br><b style="font-size:14px">Studio Dúchas</b>`:`<span style="font-family:Fraunces,serif;font-size:20px">Studio Dúchas</span>`);
 const fmtDate = d => d ? new Date(d+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}) : "";
 function getJSON(k, d){ try { return JSON.parse(LS.getItem(k)) ?? d; } catch(e){ return d; } }
@@ -327,8 +344,8 @@ function render(){
   <div class="pb"></div>
   ${recHTML("These are people we know and trust, who may help with the next stage.")}
   <h2>Thank you</h2>
-  <p class="note">If you've enjoyed working with Studio Dúchas, a short review would mean a great deal to a small studio. You can leave one here: <a href="${esc(s.review||REVIEW_URL)}">${esc((s.review||REVIEW_URL).replace(/^https:\/\//,""))}</a>, or just reply to my email with a few lines.</p>
-  <p class="note">I'd also love to photograph the finished project. Please tick what you're happy with and return this page, or reply to my email.</p>
+  <p class="note">If you've enjoyed working with Studio Dúchas, we would be grateful for a short review. You can leave one here: <a href="${esc(s.review||REVIEW_URL)}">${esc((s.review||REVIEW_URL).replace(/^https:\/\//,""))}</a>, or reply to our email with a few lines.</p>
+  <p class="note">We would also like to photograph the finished project. Please tick what you're happy with and return this page, or reply to our email.</p>
   <div class="box">
     <p style="margin:4px 0"><span class="tick"></span>You may photograph the finished project, at a time that suits us.</p>
     <p style="margin:8px 0"><span class="tick"></span>You may use the photos and drawings on the Studio Dúchas website and social media.</p>
@@ -344,21 +361,28 @@ function render(){
 function emailText(){
   if(document.activeElement!==$("emFirst")) $("emFirst").value = FN();
   render();
-  const first = (H.client||"").split(/ and | & |,/)[0].trim().split(" ")[0] || "there";
+  const nD = H.drs.filter(d=>d.t).length, cs = H.cds.filter(c=>c.t), nB = cs.filter(c=>c.before).length;
   $("emSubj").value = `Your project handover pack from Studio Dúchas${H.desc?" – "+H.desc:""}`;
   $("emBody").value =
-`Hi ${first},
+`${sdGreet(H.client)}
 
-${H.outcome && /Approved/.test(H.outcome)?"Congratulations again on your planning approval. ":""}I've attached your handover pack, along with the approved drawings as separate PDFs.
+${H.outcome && /Approved/.test(H.outcome)?"Congratulations on your planning approval. ":""}Our work on ${sdProj(H.desc)} is now complete, and your handover pack is attached${nD?", with the drawings as separate PDFs":""}.
 
-The pack includes the drawing register, a summary of the planning conditions (${H.cds.filter(c=>c.before&&c.t).length} need to be dealt with before work starts), and a short guide to what happens next, including Building Control and choosing a builder.
+THE PACK INCLUDES${nD?`
+  • A register of the ${nD===1?"drawing":nD+" drawings"} we have sent you`:""}${cs.length?`
+  • A summary of the planning conditions${nB?`, including ${nB} that must be dealt with before work starts on site`:""}`:""}
+  • A guide to what happens next, including Building Control and choosing a builder
+  • A page asking for your permission to photograph the finished project
 
-If you have a moment, I'd really appreciate a short review here: ${H.review||REVIEW_URL} (or just a few lines in reply to this email). There's also a page in the pack asking whether I can photograph the finished project. There's no pressure at all.
+${nB?"Please read the conditions carefully before any work begins, and check them against the council's decision notice, which is the official wording. ":""}Please pass your builder the latest version of each drawing.
 
-Thank you for choosing Studio Dúchas. Good luck with the build, and do get in touch if anything comes up.
+YOUR FEEDBACK
+If you were happy with our work, we would be grateful for a short review. You can leave one here:
+${H.review||REVIEW_URL}
 
-Kind regards,
-${SIGNOFF()}`;
+Thank you for choosing Studio Dúchas. If you have a question during the build, or would like help with another project, please get in touch.
+
+${sdSign(FN(), (getJSON("sdi-me",{})).me_email)}`;
   $("mailto").href = `mailto:${encodeURIComponent(H.email||"")}?subject=${encodeURIComponent($("emSubj").value)}&body=${encodeURIComponent($("emBody").value)}`;
   emailBox.classList.add("on");
 }

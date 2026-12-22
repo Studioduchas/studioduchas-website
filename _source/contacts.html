@@ -109,12 +109,12 @@ body{background:var(--lime)}
 </div></div>
 
 <script>
+/*MAIL*/
 let LS; try { LS = window.localStorage; LS.getItem("x"); } catch(e) { LS = {getItem(){return null}, setItem(){}}; }
 const $ = id => document.getElementById(id);
 const esc = s => String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const FN = () => { try { const m = JSON.parse(localStorage.getItem("sdi-me"))||{}; return (m.me_first||(m.me_name||"").trim().split(/\s+/)[0]||"").trim(); } catch(e){ return ""; } };
 const setFN = v => { try { const m = JSON.parse(localStorage.getItem("sdi-me"))||{}; m.me_first = v.trim(); localStorage.setItem("sdi-me", JSON.stringify(m)); } catch(e){} };
-const SIGNOFF = () => (FN()?FN()+"\n":"") + "Studio Dúchas";
 const SIGNHTML = () => (FN()?`<span style="font-family:Fraunces,serif;font-size:20px">${esc(FN())}</span><br><b style="font-size:14px">Studio Dúchas</b>`:`<span style="font-family:Fraunces,serif;font-size:20px">Studio Dúchas</span>`);
 const today = () => { const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
 const fmt = d => d ? new Date(d+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}) : "";
@@ -171,52 +171,79 @@ function commit(){
 function blank(extra){ return {id:"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6), type:"Builder", consent:"Not asked", check:"Not yet", created:new Date().toISOString(), ...extra}; }
 
 /* ---------- Email ---------- */
-const SIGN = () => "Kind regards,\n" + SIGNOFF() + "\nArchitectural design · Visuals · Planning · Concept design\nhello@studioduchas.com · studioduchas.com";
+const SIGN = () => sdSign(FN(), "hello@studioduchas.com");
 const TPL = {
-  intro: ["Introduce Studio Dúchas", "Studio Dúchas: architectural design in the North West",
+  intro: ["Introduce Studio Dúchas", "Planning drawings and visuals for your customers | Studio Dúchas",
 `{hi}
 
-I'm getting in touch from Studio Dúchas, a small architectural design studio based in Derry. We prepare planning drawings for extensions and new homes, concept designs and architectural visuals for homeowners across the North West.
+We are Studio Dúchas, an architectural design studio based in Derry, working across the North West and Donegal. We are writing to introduce our services to {trade}.
 
-Many of my clients need a good {trade} once their drawings are done, and I'd like to be able to point them towards people I trust. Equally, if your customers ever need planning drawings or visuals, I'd be glad to help.
+HOW WE CAN HELP
+  • Planning drawings for extensions, alterations and new homes, including the application to the council
+  • Certificates of Lawfulness, and drawings for work already built
+  • Concept design and measured surveys
+  • Concept and photoreal visuals, so a customer can see the result before work begins
 
-You can see our services and prices at studioduchas.com. I'd be happy to call in or have a quick chat whenever suits you.
+HOW WE WORK WITH BUSINESSES
+Every job has a written, fixed quote before we start. We invoice your company directly, with your purchase order number if you use one, and offer 30-day payment terms once the first job is complete. You have one point of contact from the first sketch to the planning decision.
+
+Homeowners also need reliable builders, engineers and suppliers once their drawings are ready, and we would like to know more about the work you take on.
+
+You can read more at studioduchas.com/trade.html. If this could be useful to your business, please reply with a few lines about the work you have coming up and we will send you a quote or our trade price sheet.
+
+{sign}
+
+If you would rather not hear from us again, please reply and let us know.`],
+  permission: ["Ask permission to recommend them", "May we recommend your business?",
+`{hi}
+
+Once their planning drawings are complete, most homeowners need a builder, an engineer or a supplier for the next stage. We include a short list of recommended contacts with our letters and handover packs. We would like to add your business to it, and are writing to ask for your permission.
+
+WHAT WE WOULD SHOW
+  • Your business name and what you do
+  • Your phone number, email address and website
+
+Clients would contact you directly and agree their own terms with you. There is no charge to be listed, and we do not take a commission.
+
+If you are happy to be included, please reply to confirm, with the phone number and email address you would like us to give out. You can ask us to change or remove your details at any time.
 
 {sign}`],
-  permission: ["Ask permission to recommend them", "Can I recommend you to my clients?",
+  thanks: ["Thank you for a referral", "Thank you for recommending Studio Dúchas",
 `{hi}
 
-I'd like to add you to the list of recommended contacts I give to Studio Dúchas clients. It would show your business name, what you do and your contact details, and clients would contact you directly. There's no fee either way, and I don't take a commission.
+Thank you for recommending Studio Dúchas. We appreciate the trust that involves, and we will give the enquiry our full attention.
 
-Could you reply to say whether you're happy for me to do that, and confirm the best phone number and email to give out? You can ask me to remove you at any time.
+We will contact them directly to discuss what they need and send a written quote. If there is anything about the project it would help us to know, please reply to this email.
 
-{sign}`],
-  thanks: ["Thank you for a referral", "Thank you for the recommendation",
-`{hi}
-
-Thank you for recommending Studio Dúchas. It really means a lot to a small studio, and I'll make sure they're well looked after.
-
-If I can ever return the favour, just let me know.
+If your own customers or clients need planning drawings, a survey or visuals in future, we would be glad to help.
 
 {sign}`],
   news: ["News or new service", "News from Studio Dúchas",
 `{hi}
 
-A quick update from Studio Dúchas: [your news here].
+We are writing to let you know about [your news here].
 
-As always, you can see our services and prices at studioduchas.com, and I'm happy to talk through any project.
+[What it is, who it is for and what it costs.]
 
-{sign}`],
+Our services and prices are at studioduchas.com. If you have a project in mind, please reply with a short description and we will advise on the next step.
+
+{sign}
+
+If you would rather not receive news from us, please reply and we will take you off the list.`],
   season: ["Season's greetings", "Season's greetings from Studio Dúchas",
 `{hi}
 
-Wishing you a very happy Christmas and all the best for the new year. Thank you for your support this year, and I look forward to working together again.
+We wish you a happy Christmas and a prosperous new year.
+
+Thank you for your support this year. We look forward to hearing from you in the year ahead.
 
 {sign}`],
-  client: ["Client check-in", "Checking in on your project",
+  client: ["Client check-in", "Your project: an update from Studio Dúchas",
 `{hi}
 
-I hope all's well. I just wanted to check in and see how the project is going, and whether there's anything you need from me.
+We are writing to ask how your project is progressing, and whether there is anything you need from us at this stage.
+
+If you have questions about your drawings, the planning conditions or the next step, please reply to this email and we will help. If your plans have changed since we last spoke, let us know and we can advise on what that means for the drawings or any permission in place.
 
 {sign}`],
   blank: ["Blank", "", `{hi}\n\n\n\n{sign}`]
@@ -238,9 +265,9 @@ function startMail(list){
 function fillTpl(){
   const t = TPL[$("tpl").value], one = mailList.length===1 ? mailList[0] : null;
   const first = one && one.name ? one.name.trim().split(/\s+/)[0] : "";
-  const trade = one && !isClient(one) ? one.type.toLowerCase().replace(/^other.*/,"local business") : "builder, engineer or designer";
+  const trade = "builders, developers, designers and property professionals";
   $("mSubj").value = t[1];
-  $("mBody").value = t[2].replace("{hi}", first ? `Hi ${first},` : "Hello,").replace("{trade}", trade).replace("{sign}", SIGN());
+  $("mBody").value = t[2].replace("{hi}", sdGreet(first)).replace("{trade}", trade).replace("{sign}", SIGN());
   link();
 }
 function link(){
