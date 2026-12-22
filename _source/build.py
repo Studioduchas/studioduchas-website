@@ -896,6 +896,8 @@ if os.environ.get("QUOTE_BUILDER", "1") == "1":
         {"id": "layout", "name": "Spatial layouts", "f": LAYOUT[0], "s": LAYOUT[1], "inc": "Two or three furniture-scaled floor plan options for rearranging the inside of the home"}]},
       {"name": "Planning drawings: new homes", "items": [pkg("outline", "Outline planning"), pkg("newhome", "Full planning: one new or replacement house"), pkg("rm", "Reserved matters")]},
       {"name": "Planning drawings: extensions", "items": [pkg("ext1", "Single-storey extension or dormer"), pkg("ext2", "Two-storey extension"), pkg("clopud", "Certificate of Lawfulness"),
+        {"id": "conv", "name": "Loft or garage conversion", "f": 395, "s": 550, "os": 1, "plan": 1, "inc": "Survey, existing and proposed plans and elevations, and in Northern Ireland a Certificate of Lawfulness application if planning permission isn't needed"},
+        {"id": "built", "name": "Drawings for work already built", "f": 395, "s": 550, "os": 1, "plan": 1, "inc": "Survey, drawings of what was built, and the application to put it right: a Certificate of Lawfulness or retrospective planning permission. The council makes the decision, and Building Control approval is separate"},
         {"id": "remote", "name": "Remote drawings only (no site visit)", "f": REMOTE[0], "s": REMOTE[1], "inc": "Existing and proposed plans and elevations, site and location plans, drawn from the client's measurements and photos, ready for them to submit"}]},
       {"name": "Architectural visuals (enter how many)", "items": [
         {"id": "vconcept", "name": "Concept visual", "f": 125, "s": 175, "qty": 1, "inc": "A single clear image to test an idea or explain a design"},
@@ -903,7 +905,28 @@ if os.environ.get("QUOTE_BUILDER", "1") == "1":
         {"id": "vset", "name": "Set of three photoreal stills", "f": 595, "s": 800, "qty": 1, "inc": "Three views of the same project"}]},
       {"name": "Surveys", "items": [
         {"id": "msurvey", "name": "Measured survey of a house", "f": SURVEY[0], "s": SURVEY[1], "inc": "Site visit and measured survey, drawn up as existing floor plans and elevations (PDF)"},
-        {"id": "topo", "name": "Topographical survey (sourcing and checking)", "f": TOPO_FEE, "s": TOPO_FEE, "inc": "Topographical survey sourced through the studio, briefed and checked before use"}]}]}
+        {"id": "topo", "name": "Topographical survey (sourcing and checking)", "f": TOPO_FEE, "s": TOPO_FEE, "inc": "Topographical survey sourced through the studio, briefed and checked before use"}]},
+      # Trade prices: keep in step with the trade price sheet (trade/source/sheet.html)
+      {"name": "Trade: extra plots or house types, same site (20% off, enter how many)", "trade": 1, "items": [
+        {"id": "xoutline", "name": "Extra plot, outline planning", "f": 316, "s": 520, "qty": 1, "trade": 1, "plan": 1, "inc": "Same site and same instruction as the first plot"},
+        {"id": "xnewhome", "name": "Extra plot or house type, full planning", "f": 1276, "s": 1960, "qty": 1, "trade": 1, "plan": 1, "inc": "Same site and same instruction as the first house"},
+        {"id": "xrm", "name": "Extra plot or house type, reserved matters", "f": 1036, "s": 1560, "qty": 1, "trade": 1, "plan": 1, "inc": "Same site and same instruction as the first house"}]},
+      {"name": "Trade: development package, up to 10 homes (enter how many)", "trade": 1, "items": [
+        {"id": "dlayout", "name": "Site layout", "f": 65, "s": 65, "qty": 1, "min": 595, "unit": "plot", "trade": 1, "inc": "Layout and location plans showing every plot, access and parking"},
+        {"id": "dnew", "name": "New house type", "f": 625, "s": 625, "qty": 1, "trade": 1, "inc": "Designed for the site and reused across plots"},
+        {"id": "dexist", "name": "Your existing house type", "f": 295, "s": 295, "qty": 1, "trade": 1, "inc": "Your own standard type drawn up for planning"},
+        {"id": "dplot", "name": "Plot drawings", "f": 75, "s": 75, "qty": 1, "unit": "plot", "trade": 1, "inc": "Handing, levels and boundaries for each plot"},
+        {"id": "dapp", "name": "Application pack", "f": 425, "s": 425, "qty": 1, "os": 1, "trade": 1, "inc": "Forms, design statement, submission and liaison until a decision"}]},
+      {"name": "Trade: visual packs (enter how many)", "trade": 1, "items": [
+        {"id": "vc5", "name": "Pack of 5 concept visuals", "f": 500, "s": 700, "qty": 1, "trade": 1, "inc": "Images of one project, delivered together, with one round of changes per image"},
+        {"id": "vc10", "name": "Pack of 10 concept visuals", "f": 875, "s": 1225, "qty": 1, "trade": 1, "inc": "Images of one project, delivered together, with one round of changes per image"},
+        {"id": "vp5", "name": "Pack of 5 photoreal stills", "f": 980, "s": 1300, "qty": 1, "trade": 1, "inc": "Images of one project, delivered together, with one round of changes per image"},
+        {"id": "vp10", "name": "Pack of 10 photoreal stills", "f": 1715, "s": 2275, "qty": 1, "trade": 1, "inc": "Images of one project, delivered together, with one round of changes per image"}]},
+      {"name": "Trade: priced on enquiry (enter your price)", "trade": 1, "items": [
+        {"id": "tagent", "name": "Estate agent's pack", "ask": 1, "trade": 1, "inc": "A measured floor plan and one sketch of what the property could be. The sketch is an idea, not a planning permission"},
+        {"id": "thmo", "name": "Shared house (HMO): planning drawings", "ask": 1, "os": 1, "trade": 1, "inc": "Planning drawings for a shared house"},
+        {"id": "thmof", "name": "Shared house (HMO): measured floor plans", "ask": 1, "trade": 1, "inc": "Measured floor plans of the existing house"},
+        {"id": "tbreg", "name": "Building Regulations drawings", "ask": 1, "trade": 1, "inc": "Agreed for this project, case by case"}]}]}
     q = open(os.path.join(HERE, "quote.html"), encoding="utf-8").read().replace("/*DATA*/", json.dumps(qdata, ensure_ascii=False))
     open(os.path.join(OUT, "quote-builder.html"), "w", encoding="utf-8").write(q)
     print("built quote-builder.html")

@@ -103,7 +103,9 @@ ul.ni{margin:4px 0;padding-left:18px;font-size:13px;color:#4a4740}
 
   <fieldset><legend>Client</legend>
     <div id="linkInfo"></div>
-    <label class="f">Client name(s)</label><input type="text" id="client" placeholder="e.g. Sarah and Tom Kelly">
+    <label class="chk"><input type="checkbox" id="trade"> Trade client (developer, builder, designer, showroom, agent or landlord)</label>
+    <div id="coWrap" style="display:none"><label class="f">Company name</label><input type="text" id="co" placeholder="e.g. Foyle Homes Ltd"></div>
+    <label class="f" id="clientLbl">Client name(s)</label><input type="text" id="client" placeholder="e.g. Sarah and Tom Kelly">
     <label class="f">Email</label><input type="email" id="email">
     <label class="f">Client address</label><input type="text" id="addr">
     <label class="f">Project</label><input type="text" id="project" placeholder="e.g. Single-storey rear kitchen extension">
@@ -123,7 +125,7 @@ ul.ni{margin:4px 0;padding-left:18px;font-size:13px;color:#4a4740}
     <label class="chk">Travel miles beyond 15 miles of Derry (45p/mile, return trips) <input class="qty" type="number" min="0" id="miles" value="0"></label>
     <label class="chk"><input type="checkbox" id="osMap"> Ordnance Survey map and licence (£<span id="osP"></span>, ticked for planning jobs)</label>
     <label class="chk"><input type="checkbox" id="consultCredit"> Deduct £95 consultation already paid</label>
-    <label class="chk"><input type="checkbox" id="repeat"> Trade repeat work: 10% off planning drawings (third job or later within 12 months)</label>
+    <label class="chk" id="repeatWrap"><input type="checkbox" id="repeat"> Trade repeat work: 10% off planning drawings (third job or later within 12 months)</label>
   </fieldset>
 
   <fieldset><legend>Ad-hoc charges and discounts</legend>
@@ -134,6 +136,7 @@ ul.ni{margin:4px 0;padding-left:18px;font-size:13px;color:#4a4740}
   </fieldset>
 
   <fieldset><legend>Payment</legend>
+    <label class="chk" id="acctWrap"><input type="checkbox" id="acct"> Account client (first job done): nothing upfront, invoiced on completion, 30 days to pay</label>
     <label class="chk"><input type="checkbox" id="offFull"> Offer 5% off for paying in full upfront</label>
     <label class="chk"><input type="checkbox" id="offCash"> Offer a further 5% off for paying in full in cash</label>
     <div class="row2"><div><label class="f">Upfront %</label><input type="number" id="upfront" min="0" max="100" value="50"></div><div><label class="f">Valid for (days)</label><input type="number" id="valid" min="1" value="30"></div></div>
@@ -188,17 +191,21 @@ let tier = "f", adhoc = [];
 // Build service checkboxes
 let html = "";
 for (const g of DATA.groups) {
+  if (g.trade) html += `<div class="tradeOnly">`;
   html += `<p class="sub" style="margin:10px 0 2px;font-weight:700;color:var(--oak)">${g.name}</p>`;
   for (const s of g.items) {
     if (s.stages) {
       html += `<div class="pkg" id="pk-${s.id}"><label class="chk"><input type="checkbox" data-s="${s.id}"> ${s.name}<span class="p" data-pp="${s.id}"></span></label><div class="stages">` +
         s.stages.map((st,i)=>`<label class="chk"><input type="checkbox" checked data-st="${s.id}:${i}"> ${st.name}<span class="p" data-sp="${s.id}:${i}"></span></label>`).join("") + `</div></div>`;
+    } else if (s.ask) {
+      html += `<label class="chk">${s.name}<span style="margin-left:auto;margin-right:4px">£</span><input class="qty" type="number" min="0" step="5" value="0" data-q="${s.id}" aria-label="Agreed price in pounds"></label>`;
     } else if (s.qty) {
       html += `<label class="chk">${s.name}<span class="p" data-pp="${s.id}" style="margin-left:auto;margin-right:8px"></span><input class="qty" type="number" min="0" value="0" data-q="${s.id}"></label>`;
     } else {
       html += `<label class="chk"><input type="checkbox" data-s="${s.id}"> ${s.name}<span class="p" data-pp="${s.id}"></span></label>`;
     }
   }
+  if (g.trade) html += `</div>`;
 }
 $("svc").insertAdjacentHTML("beforeend", html);
 $("rate").textContent = DATA.rate; $("osP").textContent = DATA.osMap;
@@ -217,8 +224,9 @@ let osTouched = false;
 let pid = null, fromMsg = "", issued = "", accepted = "", replacedBy = "";
 function state(){
   const st = {tier, adhoc, sel:{}, stg:{}, q:{}, pid, fromMsg, issued, accepted, replacedBy};
-  ["client","email","addr","project","site","date","ref","note","hours","miles","upfront","valid"].forEach(k=>st[k]=$(k).value);
+  ["client","co","email","addr","project","site","date","ref","note","hours","miles","upfront","valid"].forEach(k=>st[k]=$(k).value);
   st.osMap = $("osMap").checked; st.osTouched = osTouched;
+  st.trade = $("trade").checked; st.acct = st.trade && $("acct").checked; if (st.acct) st.upfront = "0";
   st.repeat = $("repeat").checked; st.consultCredit = $("consultCredit").checked; st.offFull = $("offFull").checked; st.offCash = $("offCash").checked;
   document.querySelectorAll("[data-s]").forEach(c=>st.sel[c.dataset.s]=c.checked);
   document.querySelectorAll("[data-st]").forEach(c=>st.stg[c.dataset.st]=c.checked);
@@ -227,8 +235,9 @@ function state(){
 }
 function load(st){
   tier = st.tier||"f"; adhoc = st.adhoc||[]; pid = st.pid||null; fromMsg = st.fromMsg||""; issued = st.issued||""; accepted = st.accepted||""; replacedBy = st.replacedBy||"";
-  ["client","email","addr","project","site","date","ref","note","hours","miles","upfront","valid"].forEach(k=>{ if(st[k]!==undefined) $(k).value=st[k]; });
+  ["client","co","email","addr","project","site","date","ref","note","hours","miles","upfront","valid"].forEach(k=>{ if(st[k]!==undefined) $(k).value=st[k]; });
   $("osMap").checked = !!st.osMap; osTouched = !!st.osTouched;
+  $("trade").checked = !!st.trade; $("acct").checked = !!st.acct; if (st.co===undefined) $("co").value="";
   $("repeat").checked = !!st.repeat; $("consultCredit").checked = !!st.consultCredit; $("offFull").checked = !!st.offFull; $("offCash").checked = !!st.offCash;
   document.querySelectorAll("[data-s]").forEach(c=>c.checked=!!(st.sel||{})[c.dataset.s]);
   document.querySelectorAll("[data-st]").forEach(c=>c.checked=(st.stg||{})[c.dataset.st]!==false);
@@ -240,7 +249,7 @@ function nextRef(){ const y=new Date().getFullYear(); let used=0; try { Object.k
 function fresh(){
   pid = null; fromMsg = ""; issued = ""; accepted = ""; replacedBy = "";
   load({tier:"f", adhoc:[], date:new Date().toISOString().slice(0,10), ref:nextRef(), hours:0, miles:0, upfront:50, valid:30});
-  ["client","email","addr","project","site","note"].forEach(k=>$(k).value="");
+  ["client","co","email","addr","project","site","note"].forEach(k=>$(k).value="");
 }
 
 function calc(){
@@ -252,9 +261,11 @@ function calc(){
       if (!stages.length) continue;
       const full = stages.length===s.stages.length;
       lines.push({name: s.name + (full?"":" (selected stages)"), amt: stages.reduce((a,x)=>a+price(x),0), stages});
-    } else lines.push({name:s.name, amt:price(s), inc:s.inc});
+    } else lines.push({name:s.name, amt:price(s), inc:s.inc, plan:s.plan});
   }
-  for (const [id,q] of Object.entries(st.q)) { const n=+q||0; if(n>0){ const s=ALL[id]; lines.push({name:(n>1?n+" × ":"")+s.name, amt:n*price(s), inc:s.inc}); } }
+  for (const [id,q] of Object.entries(st.q)) { const n=+q||0; if(n>0){ const s=ALL[id]; if (s.trade && !st.trade) continue;
+    if (s.ask) lines.push({name:s.name, amt:n, inc:s.inc});
+    else lines.push({name: s.unit ? `${s.name} (${n} ${n>1?s.unit+"s":s.unit})` : (n>1?n+" × ":"")+s.name, amt:Math.max(s.min||0, n*price(s)), inc:s.inc + (s.min && n*price(s)<s.min ? `. Minimum fee ${gbp(s.min)}` : ""), plan:s.plan}); } }
   const h=+st.hours||0; if(h>0) lines.push({name:`Additional design time (${h} hr at £${DATA.rate}/hr)`, amt:h*DATA.rate});
   if (st.osMap) lines.push({name:"Ordnance Survey map and licence", amt:DATA.osMap, inc:"Licensed map for the site location plan (OSNI, or Tailte Éireann in Donegal)"});
   const m=+st.miles||0; if(m>0) lines.push({name:`Travel beyond 15 miles of Derry (${m} miles at 45p)`, amt:m*0.45});
@@ -266,7 +277,7 @@ function calc(){
     if (raw.endsWith("%")) v = sub*parseFloat(raw)/100; else v=parseFloat(raw);
     if (v) disc.push({name:(a.desc||"Discount")+(raw.endsWith("%")?` (${raw})`:""), amt:-Math.abs(v)});
   });
-  if (st.repeat) { const pd = lines.filter(l=>l.stages).reduce((a,l)=>a+l.amt,0); if (pd) disc.push({name:"Trade repeat work: 10% off planning drawings", amt:-Math.round(pd*10)/100}); }
+  if (st.repeat && st.trade) { const pd = lines.filter(l=>l.stages||l.plan).reduce((a,l)=>a+l.amt,0); if (pd) disc.push({name:"Trade repeat work: 10% off planning drawings", amt:-Math.round(pd*10)/100}); }
   if (st.consultCredit) disc.push({name:"Design consultation already paid", amt:-95});
   const total = Math.max(0, sub + disc.reduce((a,d)=>a+d.amt,0));
   return {st, lines, disc, sub, total};
@@ -283,6 +294,9 @@ function render(){
 
   const {st, lines, disc, sub, total} = calc();
   const up = Math.min(100,Math.max(0,+st.upfront||0));
+  $("coWrap").style.display = $("acctWrap").style.display = $("repeatWrap").style.display = st.trade ? "" : "none";
+  document.querySelectorAll(".tradeOnly").forEach(e=>e.style.display = st.trade ? "" : "none");
+  $("clientLbl").textContent = st.trade ? "Contact name" : "Client name(s)"; $("upfront").disabled = st.acct || !!issued;
   const until = st.date ? fmtDate(new Date(new Date(st.date+"T12:00").getTime()+ (+st.valid||30)*864e5).toISOString().slice(0,10)) : "";
   let rows = lines.map(l=>{
     let r = `<tr><td><b>${esc(l.name)}</b>${l.inc?`<span class="inc">${esc(l.inc)}</span>`:""}</td><td class="a">${gbp(l.amt)}</td></tr>`;
@@ -295,7 +309,7 @@ function render(){
 
   $("sheet").innerHTML = `
   <div class="qhead"><img src="img/logo-stacked-lime.svg" alt="Studio Dúchas"><div class="meta"><b>Fee quote</b>Ref ${esc(st.ref)}<br>${fmtDate(st.date)}<br>Valid until ${until}</div></div>
-  <div class="to"><div><div class="k">Prepared for</div>${esc(st.client)||'<span class="empty">Client name</span>'}${st.addr?"<br>"+esc(st.addr):""}${st.email?"<br>"+esc(st.email):""}</div>
+  <div class="to"><div><div class="k">Prepared for</div>${st.trade ? `${esc(st.co)||'<span class="empty">Company name</span>'}${st.client?"<br>FAO "+esc(st.client):""}` : esc(st.client)||'<span class="empty">Client name</span>'}${st.addr?"<br>"+esc(st.addr):""}${st.email?"<br>"+esc(st.email):""}</div>
   <div><div class="k">Project</div>${esc(st.project)||'<span class="empty">Project</span>'}${st.site?"<br>"+esc(st.site):""}</div></div>
   ${st.client?`<p class="note">Dear ${esc(st.client)},</p>`:""}
   ${st.note?`<p class="note">${esc(st.note)}</p>`:`<p class="note">Thank you for asking Studio Dúchas to help with your project. This quote sets out what's included and what it will cost.</p>`}
@@ -303,23 +317,23 @@ function render(){
   <table><tr><th>Item</th><th class="a">Fee</th></tr>${rows}</table>
   <p class="small">No VAT is charged. The fee is fixed for the work described. Any extra work is agreed with you in writing first, at £${DATA.rate} an hour. ${DATA.tierNote[tier]}${tier==="f" && VISUAL_JOBS.some(id=>st.sel[id]) ? " "+DATA.tierNote.v : ""}</p>
   <h2>Payment</h2>
-  <table><tr><td>On acceptance, before work starts (${up}%)</td><td class="a">${gbp(total*up/100)}</td></tr>
+  <table>${up?`<tr><td>On acceptance, before work starts (${up}%)</td><td class="a">${gbp(total*up/100)}</td></tr>`:""}
   <tr><td>On completion (${100-up}%)</td><td class="a">${gbp(total*(100-up)/100)}</td></tr></table>
   ${(st.offFull||st.offCash)?`<div class="offer"><div class="k">Save by paying in full</div>
   <p class="small" style="color:inherit;margin:4px 0 8px">As a small studio, we'd rather pass savings on to you than lose them to card and transaction fees. If it suits you, you can pay the full fee upfront instead:</p>
   <table>${st.offFull?`<tr><td>Paid in full upfront by bank transfer (5% off)</td><td class="a">${gbp(total*0.95)}</td></tr>`:""}
   ${st.offCash?`<tr><td>Paid in full upfront in cash (${st.offFull?"a further 5%, ":""}${st.offFull?"10% off in total":"5% off"})</td><td class="a">${gbp(total*(st.offFull?0.90:0.95))}</td></tr>`:""}</table>
   <p class="small" style="margin-top:6px">Every payment, cash included, gets a written receipt.</p></div>`:""}
-  <p class="small">Invoices are payable within 14 days by bank transfer. Final drawings are released once paid.</p>
+  <p class="small">${st.trade?`${up?"The deposit is due before work starts. Other invoices":"Invoices"} are payable within 30 days by bank transfer, made out to your company with your purchase order number.${up?" Final drawings and images are released once paid.":""}`:"Invoices are payable within 14 days by bank transfer. Final drawings are released once paid."}</p>
   <h2>Not included</h2>
-  <ul class="ni">${DATA.notIncluded.map(x=>`<li>${x}</li>`).join("")}</ul>
+  <ul class="ni">${(st.trade ? ["Council planning fees, paid directly to the council", ...DATA.notIncluded.slice(1)] : DATA.notIncluded).map(x=>`<li>${x}</li>`).join("")}</ul>
   <h2>Next steps</h2>
-  <p class="small" style="font-size:14px;color:inherit">To go ahead, just reply to confirm and I'll send the terms of engagement and the first invoice. This quote is valid until ${until}.</p>
+  <p class="small" style="font-size:14px;color:inherit">To go ahead, just reply to confirm and I'll send ${st.trade ? (up?"the business terms and the first invoice":"the business terms") : "the terms of engagement and the first invoice"}. This quote is valid until ${until}.</p>
   <p class="sign">Kind regards,<br>${SIGNHTML()}<br><span class="small">Architectural design · hello@studioduchas.com · studioduchas.com</span></p>
   <div class="foot"><span>Studio Dúchas · Northern Ireland</span><span>Quote ${esc(st.ref)}</span></div>`;
 
   linkBack(st, total);
-  const sum = {ref:st.ref, client:st.client, email:st.email, addr:st.addr, project:st.project, site:st.site, upfront:st.upfront===""?50:+st.upfront, offFull:st.offFull, offCash:st.offCash, total, lines:lines.map(l=>({name:l.name, amt:l.amt, stages:l.stages?l.stages.map(x=>({name:x.name, amt:price(x)})):undefined})), disc:calc().disc};
+  const sum = {ref:st.ref, trade:st.trade, acct:st.acct, co:st.trade?st.co:"", client:st.client, email:st.email, addr:st.addr, project:st.project, site:st.site, upfront:st.upfront===""?50:+st.upfront, offFull:st.offFull, offCash:st.offCash, total, lines:lines.map(l=>({name:l.name, amt:l.amt, stages:l.stages?l.stages.map(x=>({name:x.name, amt:price(x)})):undefined})), disc:calc().disc};
   keepQuote(st, total, sum);
   LS.setItem("sdq-current", JSON.stringify(st));
   LS.setItem("sdq-summary", JSON.stringify(sum));
@@ -342,14 +356,14 @@ I've attached your quote (ref ${st.ref}). In short:
 ${items}
 
 Total fixed fee: ${gbp(total)} (no VAT is charged)
-Payment: ${st.upfront}% on acceptance and ${100-(+st.upfront)}% on completion.${(st.offFull||st.offCash)?`
+Payment: ${st.acct ? "invoiced on completion, 30 days to pay" : `${st.upfront}% on acceptance and ${100-(+st.upfront)}% on completion`}.${(st.offFull||st.offCash)?`
 
 As a small studio, we'd rather pass savings on to you than lose them to card and transaction fees, so if it suits you to pay the full fee upfront:${st.offFull?`
   • By bank transfer: 5% off, so ${gbp(total*0.95)}`:""}${st.offCash?`
   • In cash: ${st.offFull?"a further 5% off, so ":"5% off, so "}${gbp(total*(st.offFull?0.90:0.95))}`:""}
 Every payment, cash included, gets a written receipt.`:""}
 
-The quote is valid until ${until}. If you're happy to go ahead, just reply to this email and I'll send the terms of engagement and the first invoice. If anything isn't clear, or you'd like to change the scope, I'm glad to talk it through.
+The quote is valid until ${until}. If you're happy to go ahead, just reply to this email and I'll send ${st.trade ? (st.acct?"the business terms":"the business terms and the first invoice") : "the terms of engagement and the first invoice"}. If anything isn't clear, or you'd like to change the scope, I'm glad to talk it through.
 
 Kind regards,
 ${SIGNOFF()}
@@ -363,7 +377,8 @@ studioduchas.com`;
 $("f").addEventListener("input", e=>{
   if (issued && !e.target.closest(".keep")) return;
   if (e.target.id==="osMap") osTouched = true;
-  if (e.target.dataset.s && !osTouched) $("osMap").checked = document.querySelectorAll("[data-s]:checked").length > 0 && [...document.querySelectorAll("[data-s]:checked")].some(c=>ALL[c.dataset.s].stages);
+  if (e.target.id==="acct" && !e.target.checked) $("upfront").value = 50;
+  if ((e.target.dataset.s || e.target.dataset.q) && !osTouched) $("osMap").checked = [...document.querySelectorAll("[data-s]:checked")].some(c=>ALL[c.dataset.s].stages || ALL[c.dataset.s].os) || [...document.querySelectorAll("[data-q]")].some(c=>+c.value>0 && ALL[c.dataset.q].os);
   const a=e.target.dataset.ad; if(a!==undefined){ adhoc[a][e.target.dataset.k]=e.target.value; }
   render();
 });
@@ -386,8 +401,8 @@ const getAll = () => { try { return JSON.parse(LS.getItem("sdq-all")) || {}; } c
 const fmtD = d => d ? new Date(d+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}) : "";
 let lastKept = "";
 function keepQuote(st, total, sum){
-  if (!st.ref || !(st.client || total)) { drawSaved(); return; }
-  const all = getAll(), rec = {state: st, ref: st.ref, client: st.client, project: st.project, total: Math.round(total*100)/100, issued: st.issued||"", accepted: st.accepted||"", replacedBy: st.replacedBy||"", pid: st.pid||null, sum: sum||null};
+  if (!st.ref || !(st.client || st.co || total)) { drawSaved(); return; }
+  const all = getAll(), rec = {state: st, ref: st.ref, client: st.trade && st.co ? st.co : st.client, project: st.project, total: Math.round(total*100)/100, issued: st.issued||"", accepted: st.accepted||"", replacedBy: st.replacedBy||"", pid: st.pid||null, sum: sum||null};
   const sig = JSON.stringify(rec);
   if (sig !== lastKept) { lastKept = sig; all[st.ref] = {...rec, updated: new Date().toISOString()}; LS.setItem("sdq-all", JSON.stringify(all)); }
   drawSaved();
@@ -434,7 +449,7 @@ $("issueBtn").onclick = ()=>{
   const b = $("issueBtn");
   if (!b.dataset.arm) { b.dataset.arm = 1; b.textContent = "Tap again to issue and lock"; setTimeout(()=>{ delete b.dataset.arm; if(!issued) b.textContent = "Issue quote"; }, 3000); return; }
   delete b.dataset.arm;
-  if (!$("client").value.trim()) { $("issueBtn").textContent = "Add the client's name first"; setTimeout(drawSaved, 2000); return; }
+  if (!$($("trade").checked?"co":"client").value.trim()) { $("issueBtn").textContent = $("trade").checked ? "Add the company name first" : "Add the client's name first"; setTimeout(drawSaved, 2000); return; }
   issued = new Date().toISOString().slice(0,10); bumpRef();
   const {st} = render();
   if (st.pid) { try { const P = JSON.parse(LS.getItem("sdt-projects"))||[]; const p = P.find(x=>x.id===st.pid);
@@ -443,7 +458,7 @@ $("issueBtn").onclick = ()=>{
 };
 
 /* ---------- link to a project card in the tracker (and its website enquiry) ---------- */
-const INTEREST = {"Planning drawings: new home":"newhome","Planning drawings: extension or alteration":"ext1","Certificate of Lawfulness":"clopud","Paperwork for work already built":"clopud","Site check":"sitecheck","Concept design":"concept","Architectural visuals":"vconcept","Design consultation":"consult","Measured or site survey":"msurvey","Remote drawings (no site visit)":"remote","Spatial layouts":"layout"};
+const INTEREST = {"Planning drawings: new home":"newhome","Planning drawings: extension or alteration":"ext1","Certificate of Lawfulness":"clopud","Paperwork for work already built":"built","Site check":"sitecheck","Concept design":"concept","Architectural visuals":"vconcept","Design consultation":"consult","Measured or site survey":"msurvey","Remote drawings (no site visit)":"remote","Spatial layouts":"layout"};
 function linkBack(st, total){
   const box = $("linkInfo");
   if (!st.pid) { box.innerHTML = ""; return; }
@@ -473,6 +488,7 @@ function startFromProject(){
   pid = f.pid; fromMsg = f.message || "";
   $("client").value = f.client||""; $("email").value = f.email||""; $("project").value = f.project && !/,/.test(f.project) && !INTEREST[f.project] ? f.project : ""; $("site").value = f.site||"";
   (f.interests||[]).forEach(n => { const id = INTEREST[n]; const c = id && document.querySelector(`[data-s="${id}"]`); if (c) c.checked = true; const q = id && document.querySelector(`[data-q="${id}"]`); if (q && !+q.value) q.value = 1; });
+  if ((f.interests||[]).some(n=>/^Trade:/.test(n))) { $("trade").checked = true; $("co").value = (fromMsg.match(/^Company: *(.+)$/m)||[])[1] || ""; }
   return true;
 }
 

@@ -134,7 +134,8 @@ details.me summary{cursor:pointer;font-weight:600;color:var(--slate)}
 <form class="panel" id="f" onsubmit="return false">
   <h1 id="pageH">Letter of appointment</h1>
   <p class="sub">Private page. Not linked from the site. Saved on this device and in your studio cloud.</p>
-  <div class="toggle" id="kindT" style="margin-bottom:14px"><button type="button" data-kind="letter">Letter (homeowners)</button><button type="button" data-kind="visuals">Visuals order (trade)</button></div>
+  <div class="toggle" id="kindT" style="margin-bottom:4px"><button type="button" data-kind="letter">Homeowner letter</button><button type="button" data-kind="trade">Trade letter</button><button type="button" data-kind="visuals">Trade visuals only</button></div>
+  <p class="sub" id="kindHelp" style="margin:0 0 14px"></p>
 
   <details class="me" id="meBox"><summary>Your details (shared with invoices)</summary>
     <label class="f">Your full name (shown as the owner in the terms)</label><input type="text" id="me_name">
@@ -150,8 +151,10 @@ details.me summary{cursor:pointer;font-weight:600;color:var(--slate)}
   </fieldset>
 
   <fieldset><legend>Client and project</legend>
-    <label class="f">Client name(s)</label><input type="text" id="client">
-    <label class="chk" id="bizWrap"><input type="checkbox" id="biz"> <span>Business client (company, builder or developer): adds the Business clients terms</span></label>
+    <label class="f" id="clientLbl">Client name(s)</label><input type="text" id="client">
+    <div id="tradeBox" style="display:none"><label class="f">Contact name (for the greeting)</label><input type="text" id="vContact" placeholder="e.g. Declan McLaughlin">
+    <label class="chk"><input type="checkbox" id="vRegular"> <span>Account client: nothing upfront, invoiced on completion, 30 days to pay</span></label></div>
+    <input type="checkbox" id="biz" hidden>
     <label class="f">Email</label><input type="email" id="email">
     <label class="f">Client address</label><input type="text" id="addr">
     <label class="f">Project</label><input type="text" id="project">
@@ -160,11 +163,9 @@ details.me summary{cursor:pointer;font-weight:600;color:var(--slate)}
   </fieldset>
 
   <fieldset id="vBox" style="display:none"><legend>Visuals order</legend>
-    <label class="f">Contact name (for the email greeting)</label><input type="text" id="vContact" placeholder="e.g. Declan McLaughlin">
     <label class="f">Views (one per line)</label><textarea id="vViews" placeholder="e.g. Front elevation, street view, dusk&#10;Rear garden view, daytime&#10;Kitchen and dining interior"></textarea>
     <label class="f">What you'll deliver</label><input type="text" id="vDeliver" value="High-resolution JPEG images (4000 px wide), plus web-size copies">
     <label class="f">What you need from them</label><input type="text" id="vInfo" value="Planning or construction drawings (PDF, and CAD if available), and material and colour choices">
-    <label class="chk"><input type="checkbox" id="vRegular"> <span>Regular client: invoice in full on delivery (no deposit)</span></label>
   </fieldset>
 
   <fieldset><legend>Details</legend>
@@ -321,13 +322,17 @@ let kind = "letter";
 const KDEF = {letter:{revs:"Two layout options, then one round of changes at each stage", time:"e.g. Planning drawings within 4 to 6 weeks of the survey", brief:"e.g. To extend the kitchen to the rear to create an open-plan kitchen, dining and family space."},
   visuals:{revs:"One round of changes to each view", time:"e.g. First drafts within 10 working days of receiving the drawings", brief:"e.g. Marketing images for a development of four semi-detached homes."}};
 function setKind(k){ if (k===kind) return; const old=KDEF[kind]; kind=k; if ($("revs").value===old.revs) $("revs").value=KDEF[k].revs; $("time").placeholder=KDEF[k].time; $("brief").placeholder=KDEF[k].brief; drawKind(); }
-function drawKind(){ document.querySelectorAll("#kindT button").forEach(b=>b.classList.toggle("on", b.dataset.kind===kind)); const v = kind==="visuals";
-  $("vBox").style.display = v ? "" : "none"; $("bizWrap").style.display = v ? "none" : ""; $("recBox").style.display = v ? "none" : ""; $("pageH").textContent = v ? "Visuals order" : "Letter of appointment";
-  $("upfront").closest("label") ; $("upfront").disabled = v || !!issued; $("upfront").previousElementSibling.textContent = v ? "Upfront payment % (set by the regular client tick)" : "Upfront payment %"; }
+function drawKind(){ const v = kind==="visuals", tr = v || $("biz").checked, k3 = v ? "visuals" : tr ? "trade" : "letter";
+  document.querySelectorAll("#kindT button").forEach(b=>b.classList.toggle("on", b.dataset.kind===k3));
+  $("kindHelp").textContent = {letter:"For homeowners, with their 14-day right to cancel.", trade:"For any trade work: planning drawings, developments, surveys, concept design, visuals or a mix. Uses business terms.", visuals:"A shorter order for trade jobs that are only images."}[k3];
+  $("tradeBox").style.display = tr ? "" : "none"; $("clientLbl").textContent = tr ? "Company name" : "Client name(s)";
+  $("vBox").style.display = v ? "" : "none"; $("recBox").style.display = v ? "none" : ""; $("pageH").textContent = v ? "Visuals order" : "Letter of appointment";
+  $("upfront").disabled = v || (tr && $("vRegular").checked) || !!issued; $("upfront").previousElementSibling.textContent = v || (tr && $("vRegular").checked) ? "Upfront payment % (set by the account client tick)" : "Upfront payment %"; }
 let quote = null, signed = "", issued = "", rev = "";
 
 function loadMe(){ const me=getJSON("sdi-me",{}); ME.forEach(k=>{ if(me[k]!==undefined && me[k]!=="") $(k).value=me[k]; }); if(!me.me_name) $("meBox").open=true; }
-function saveMe(){ const me=getJSON("sdi-me",{}); ME.forEach(k=>me[k]=$(k).value); LS.setItem("sdi-me", JSON.stringify(me)); }
+/* Save only the box being typed in: a device that hasn't loaded your details yet must never blank them */
+function saveMe(e){ const el = e && e.target; if (!el || !/^me_/.test(el.id||"")) return; const me=getJSON("sdi-me",{}); me[el.id] = el.type==="checkbox" ? el.checked : el.value; LS.setItem("sdi-me", JSON.stringify(me)); }
 function state(){ const s={quote, recs:RECS_SEL, signed, issued, rev, kind, vRegular:$("vRegular").checked, biz:$("biz").checked}; FIELDS.forEach(k=>s[k]=$(k).value); return s; }
 function load(s){ quote=s.quote||null; signed=s.signed||""; issued=s.issued||""; rev=s.rev||""; kind=s.kind||"letter"; $("vRegular").checked=!!s.vRegular; $("biz").checked=!!s.biz; setTimeout(drawKind); FIELDS.forEach(k=>{ if(s[k]!==undefined) $(k).value=s[k]; }); }
 
@@ -339,6 +344,7 @@ const BIZ_TERMS = [
    `<b>Adjudication.</b> Either of us may refer a dispute to adjudication at any time under the Scheme for Construction Contracts in Northern Ireland.`,
    `<b>Warranties and third parties.</b> We do not give collateral warranties or third-party rights unless agreed in writing beforehand, and they may be charged for.`,
    `<b>Fair share and time limit.</b> Our liability is limited to the share of any loss that it is fair for us to bear, taking account of others' responsibility for it. No claim may be brought more than 6 years after the Services end.`,
+   `<b>House types.</b> Where the Services include house types or plot drawings, your licence covers building them on the plots shown in our drawings for the site named in this letter. Using them on any other site needs our written agreement first.`,
    `<b>Invoicing by stage.</b> We may invoice each stage of the work when it is finished, using your purchase order number where you give us one.`,
    `<b>Your health and safety duties.</b> As a business client, you keep your own duties under the Construction (Design and Management) Regulations (Northern Ireland) 2016. These include appointing a principal designer and principal contractor in writing where more than one contractor will work on the project, and giving everyone the information you hold about the site. We act as a designer only, and not as principal designer unless agreed separately in writing.`];
 function terms(me, biz){
@@ -362,7 +368,7 @@ function terms(me, biz){
    `You must approve drawings before we submit them. You are responsible for checking that the proposals meet your needs and budget.`]],
   ["Fees and payment",[
    `Our fees are set out in this letter. We are not VAT-registered at the date of this letter. If we become VAT-registered, we will tell you, and VAT will be added at the applicable rate to fees for work done after the date of registration.`,
-   `Any deposit shown in this letter is due before work starts. Other invoices are due within 14 days of the invoice date. If an invoice is not paid on time, we may suspend the Services after giving you 7 days' written notice, and we will not be responsible for any resulting delay.`,
+   `Any deposit shown in this letter is due before work starts. Other invoices are due within ${biz?30:14} days of the invoice date. If an invoice is not paid on time, we may suspend the Services after giving you 7 days' written notice, and we will not be responsible for any resulting delay.`,
    `If you are a business client, we may charge interest and compensation on late payments under the Late Payment of Commercial Debts (Interest) Act 1998.`,
    `If you dispute part of an invoice, please tell us within 7 days and pay the undisputed part.`]],
   ["Planning and other approvals",[
@@ -396,15 +402,16 @@ function terms(me, biz){
    `<b>Transfer.</b> Neither of us may transfer our rights under the agreement without the other's written consent, except that we may transfer it to a company we control that provides the same services, and we will tell you if we do.`,
    `<b>Third parties.</b> Only you and we have rights under the agreement. No one else may enforce it.`,
    `<b>Law and courts.</b> The agreement is governed by the law of Northern Ireland, and the courts of Northern Ireland have jurisdiction. If you are a consumer living elsewhere in the UK, you may also bring proceedings in your home courts. If you are a consumer living in Ireland, you keep the protections of Irish consumer law. Applications in County Donegal follow Irish planning law and procedures.`]]
-  ].concat(biz ? [["Business clients", BIZ_TERMS]] : []);
+  ].filter(([h])=>!(biz && h==="Your right to cancel (consumers)")).concat(biz ? [["Business clients", BIZ_TERMS]] : []);
 }
 
 function render(){
-  saveMe();
   const s = state(), me = getJSON("sdi-me",{});
   $("qinfo").textContent = quote ? `Fee from quote ${quote.ref}: ${gbp(quote.total)}` : "";
   const ref = s.qref ? (kind==="visuals"?"VO-":"AP-") + s.qref.replace(/^SD-/,"") + (s.rev ? "-" + s.rev : "") : "";
-  if (kind==="visuals") { $("upfront").value = s.vRegular ? 0 : 50; s.upfront = $("upfront").value; }
+  const acct = (kind==="visuals" || s.biz) && s.vRegular;
+  if (kind==="visuals" || acct) { $("upfront").value = acct ? 0 : 50; s.upfront = $("upfront").value; }
+  drawKind();
   const up = Math.min(100,Math.max(0,+s.upfront||0));
   const total = quote ? quote.total : 0;
   let rows = quote ? quote.lines.map(l=>`<tr><td>${esc(l.name)}</td><td class="a">${gbp(l.amt)}</td></tr>`).join("") + (quote.disc||[]).map(d=>`<tr class="disc"><td>${esc(d.name)}</td><td class="a">${gbp(d.amt)}</td></tr>`).join("") : `<tr><td class="empty" colspan="2">Import a quote to fill in the fee.</td></tr>`;
@@ -416,9 +423,9 @@ function render(){
   $("sheet").innerHTML = `
   ${missing?`<div class="warnbar">Add your full name and address under "Your details" before sending. Highlighted gaps are not printed in colour.</div>`:""}
   <div class="qhead"><img src="img/logo-stacked-lime.svg" alt="Studio Dúchas"><div class="meta"><b>Letter of appointment</b>${ref?"Ref "+esc(ref)+"<br>":""}${fmtDate(s.date)}${s.qref?"<br>Quote "+esc(s.qref):""}</div></div>
-  <div class="to"><div><div class="k">Client</div>${esc(s.client)||'<span class="empty">Client name</span>'}${s.addr?"<br>"+esc(s.addr):""}${s.email?"<br>"+esc(s.email):""}</div>
+  <div class="to"><div><div class="k">Client</div>${esc(s.client)||`<span class="empty">${s.biz?"Company":"Client"} name</span>`}${s.biz&&s.vContact?"<br>FAO "+esc(s.vContact):""}${s.addr?"<br>"+esc(s.addr):""}${s.email?"<br>"+esc(s.email):""}</div>
   <div><div class="k">Project</div>${esc(s.project)||'<span class="empty">Project</span>'}${s.site?"<br>"+esc(s.site):""}</div></div>
-  ${s.client?`<p class="note">Dear ${esc(s.client)},</p>`:""}
+  ${(s.biz&&s.vContact)||s.client?`<p class="note">Dear ${esc(s.biz&&s.vContact?s.vContact:s.client)},</p>`:""}
   <p class="note">Thank you for choosing Studio Dúchas. This letter confirms what we'll do for you, the fee and the terms we'll work to. Please read it, then accept it as shown on the acceptance page so we can get started.</p>
   ${s.brief?`<h2>Your brief</h2><p class="note">${esc(s.brief)}</p>`:""}
   <h2>Services and fee</h2>
@@ -426,7 +433,7 @@ function render(){
   <table style="margin-top:10px">
    <tr><td style="width:40%">Design options and changes</td><td>${esc(s.revs)}</td></tr>
    ${s.time?`<tr><td>Expected timescale</td><td>${esc(s.time)}</td></tr>`:""}
-   <tr><td>Payment</td><td>${up}% (${gbp(total*up/100)}) on acceptance, before work starts; ${100-up}% (${gbp(total*(100-up)/100)}) on completion</td></tr>
+   <tr><td>Payment</td><td>${up?`${up}% (${gbp(total*up/100)}) on acceptance, before work starts; ${100-up}% (${gbp(total*(100-up)/100)}) on completion`:`${gbp(total)}, invoiced on completion`}${s.biz?`. ${up?"The final invoice is":"Payment is"} due within 30 days`:""}</td></tr>
    <tr><td>Extra work</td><td>£40 an hour, always agreed with you in writing first</td></tr>
    <tr><td>Travel</td><td>Included within 15 miles of Derry; 45p a mile beyond</td></tr>
    <tr><td>VAT</td><td>No VAT is charged</td></tr>
@@ -442,20 +449,20 @@ function render(){
   <div class="pb"></div>
   <h2>Acceptance</h2>
   <p class="note">You can accept in either of these ways.</p>
-  <div class="box"><b>Option 1: by email.</b> Reply to us at ${esc(me.me_email||"hello@studioduchas.com")} saying <i>"I accept the letter of appointment ${esc(ref)} and the terms of engagement."</i> If you'd like us to start within 14 days, please add <i>"Please start work within the 14-day cancellation period."</i></div>
+  <div class="box"><b>Option 1: by email.</b> Reply to us at ${esc(me.me_email||"hello@studioduchas.com")} saying <i>"I accept the letter of appointment ${esc(ref)} and the terms of engagement."</i>${s.biz?"":` If you'd like us to start within 14 days, please add <i>"Please start work within the 14-day cancellation period."</i>`}</div>
   <div class="box"><b>Option 2: sign below</b> and return a scan or photo of this page.
     <p style="margin:12px 0 4px"><span class="tick"></span>I/We have read and accept this letter of appointment and the terms of engagement.</p>
-    <p style="margin:8px 0 4px"><span class="tick"></span>I/We ask Studio Dúchas to start work within the 14-day cancellation period. I/We understand that if I/we then cancel, I/we must pay for the work done up to that point.</p>
+    ${s.biz?"":`<p style="margin:8px 0 4px"><span class="tick"></span>I/We ask Studio Dúchas to start work within the 14-day cancellation period. I/We understand that if I/we then cancel, I/we must pay for the work done up to that point.</p>`}
     <div class="sig">
-      <div><div class="line"></div>Client signature</div><div><div class="line"></div>Date</div>
-      <div><div class="line"></div>Second client signature (if any)</div><div><div class="line"></div>Date</div>
+      <div><div class="line"></div>${s.biz?"Signed for the client":"Client signature"}</div><div><div class="line"></div>Date</div>
+      ${s.biz?`<div><div class="line"></div>Name and position</div><div></div>`:`<div><div class="line"></div>Second client signature (if any)</div><div><div class="line"></div>Date</div>`}
       <div><div class="line"></div>For Studio Dúchas</div><div><div class="line"></div>Date</div>
     </div>
   </div>
-  <p class="small">Once we receive your acceptance, we'll send the first invoice for ${gbp(total*up/100)}. Work starts once it's paid.</p>
+  <p class="small">${up?`Once we receive your acceptance, we'll send the first invoice for ${gbp(total*up/100)}. Work starts once it's paid.`:"Once we receive your acceptance, we'll start work."}</p>
   ${recHTML("These are people we've worked with or trust, who you may need during the project.")}
 
-  <div class="pb"></div>
+  ${s.biz?"":`<div class="pb"></div>
   <h2>Cancellation form</h2>
   <p class="small">Complete and return this form only if you wish to cancel the agreement.</p>
   <div class="box">
@@ -466,7 +473,7 @@ function render(){
       <div style="grid-column:1/-1"><div class="line"></div>Address of client(s)</div>
       <div><div class="line"></div>Signature(s) (only if sent on paper)</div><div><div class="line"></div>Date</div>
     </div>
-  </div>
+  </div>`}
   <div class="foot"><span>Studio Dúchas is the trading name of ${me.me_name?esc(me.me_name):"[your name]"}${me.me_addr?", "+esc(me.me_addr):""}.</span><span>${esc(ref)}</span></div>`;
   LS.setItem("sda-current", JSON.stringify(s));
   keepLetter(s, ref);
@@ -475,14 +482,14 @@ function render(){
 
 function renderVO(s, ref, total, up, me, rows, missing){
   const views = (s.vViews||"").split("\n").map(x=>x.trim()).filter(Boolean);
-  const pay = s.vRegular ? `The full fee of ${gbp(total)} is invoiced when the images are delivered, due within 14 days.` : `${up}% (${gbp(total*up/100)}) on acceptance, before work starts; ${100-up}% (${gbp(total*(100-up)/100)}) on delivery, before the full-resolution images are released.`;
+  const pay = s.vRegular ? `The full fee of ${gbp(total)} is invoiced when the images are delivered, due within 30 days.` : `${up}% (${gbp(total*up/100)}) on acceptance, before work starts; ${100-up}% (${gbp(total*(100-up)/100)}) on delivery, before the full-resolution images are released.`;
   const VT = [
    `<b>Start and turnaround.</b> The turnaround runs from when we have everything listed under "What we need from you"${s.vRegular?"":" and the deposit has been paid"}.`,
    `<b>Changes.</b> ${esc(s.revs)} ${/included/i.test(s.revs)?"":"is included."} Further changes, or changes to the design after we start, are charged at £40 an hour, always agreed with you first.`,
    `<b>What the images show.</b> The images show the design in the drawings you give us. They are illustrations: landscaping, furniture, people, light and materials are an artist's impression, not a specification or a guarantee of the finished building.`,
    `<b>Using the images.</b> Once paid for, you may use the images for marketing, planning and selling this development, in any media. Copyright stays with Studio Dúchas, and the images may not be used for other sites.`,
    `<b>Our portfolio.</b> We may show the images in our portfolio and on social media once the scheme is public (planning lodged or marketing begun), crediting Studio Dúchas. We never share your drawings.`,
-   `<b>Payment.</b> Invoices are due within 14 days. ${s.vRegular?"Late payment may delay future orders.":"Full-resolution images are released once the final payment is received."}`,
+   `<b>Payment.</b> ${s.vRegular?"Invoices":"The deposit is due before work starts. Other invoices"} are due within 30 days. ${s.vRegular?"Late payment may delay future orders.":"Full-resolution images are released once the final payment is received."}`,
    `<b>Cancelling.</b> If you cancel after work has started, you pay for the work done up to that point, at £40 an hour, up to the agreed fee.`,
    `<b>Liability.</b> Our total liability under this order is limited to the fee for this order. This is a business-to-business agreement governed by the law of Northern Ireland.`,
    BIZ_TERMS[1].replace("Any deposit is due before work starts. ",""), BIZ_TERMS[2], BIZ_TERMS[3]];
@@ -522,13 +529,38 @@ const longDate = d => new Date(d+"T12:00").toLocaleDateString("en-GB",{weekday:"
 function emailText(){
   if(document.activeElement!==$("emFirst")) $("emFirst").value = FN();
   const {s,ref,total,up,me} = render();
-  const first = ((kind==="visuals" && s.vContact) ? s.vContact : (s.client||"")).split(/ and | & |,/)[0].trim().split(" ")[0] || "there";
+  const first = (((kind==="visuals" || s.biz) && s.vContact) ? s.vContact : (s.client||"")).split(/ and | & |,/)[0].trim().split(" ")[0] || "there";
   const proj = s.project ? "your "+s.project.charAt(0).toLowerCase()+s.project.slice(1) : "your project";
   const where = s.site || s.addr;
   const note = $("emNote").value.trim();
   const own = note ? note.replace(/([^.!?])$/,"$1.") + "\n\n" : "";
   document.querySelectorAll("#emKind button").forEach(b=>b.classList.toggle("on", b.dataset.k===emKind));
   $("surveyWrap").style.display = emKind==="sig" && kind!=="visuals" ? "" : "none";
+  if (kind !== "visuals" && s.biz) {
+    const sig = emKind==="sig", sd = $("emSurvey").value, job = `${s.project ? s.project : "your project"}${where?" at "+where:""}`;
+    $("emHint").textContent = sig ? (up ? "Copy this into your email and attach the deposit invoice PDF." : "Copy this into your email.") : "Copy this into your email and attach the letter of appointment PDF.";
+    $("emSubj").value = sig ? `Thank you: ${ref}` : `Your letter of appointment from Studio Dúchas (${ref})`;
+    $("emBody").value = `Hi ${first},
+
+${own}` + (sig ?
+`Thank you for returning the letter of appointment (ref ${ref}) for ${job}.
+
+${up?`I've attached the deposit invoice for ${gbp(total*up/100)}, which is ${up}% of the fixed fee. Once it's paid, I'll get started.`:"I'll get started, and invoice on completion with 30 days to pay."}${sd?` Would ${longDate(sd)} suit for the survey visit?`:""}
+
+If you have drawings, surveys or site information already, please send them over. If you use purchase order numbers, send me yours and I'll put it on the invoices.` :
+`Thank you for the go-ahead on ${job}. I've attached the letter of appointment (ref ${ref}). It confirms the services, the fixed fee of ${gbp(total)} and our business terms.
+
+To accept, sign and return the acceptance page, or reply with:
+"I accept the letter of appointment ${ref} and the terms of engagement."
+
+${up?`Once I have your acceptance, I'll send the ${up}% deposit invoice for ${gbp(total*up/100)}.`:"Once I have your acceptance, I'll get started, and invoice on completion with 30 days to pay."}`) + `
+
+Kind regards,
+${SIGNOFF()}
+${me.me_email||"hello@studioduchas.com"}`;
+    $("mailto").href = `mailto:${encodeURIComponent(s.email)}?subject=${encodeURIComponent($("emSubj").value)}&body=${encodeURIComponent($("emBody").value)}`;
+    emailBox.classList.add("on"); return;
+  }
   if (kind === "visuals") {
     const dev = s.site ? "the development at "+s.site : s.project ? s.project.charAt(0).toLowerCase()+s.project.slice(1) : "your development";
     const dep = !s.vRegular, sig = emKind==="sig", sign = `Kind regards,\n${SIGNOFF()}\n${me.me_email||"hello@studioduchas.com"}`;
@@ -601,16 +633,20 @@ ${me.me_email||"hello@studioduchas.com"}`;
   emailBox.classList.add("on");
 }
 
-$("f").addEventListener("input", render);
+$("f").addEventListener("input", e=>{ saveMe(e); render(); });
 function usePick(q){
   const ex = Object.values(getA()).filter(x=>x.qref===q.ref).sort((x,y)=>(y.updated||"")>(x.updated||"")?1:-1)[0];
   if (ex && ex.ref !== curRef) { RECS_SEL = ex.state.recs||[]; load(ex.state); quote = q; recPicker($("recPick"), render); render(); drawSigned(); return; }
   if(q.ref!==$("qref").value){ signed=""; issued=""; rev=""; setTimeout(drawSigned); } quote=q;
-  $("client").value=q.client||""; $("email").value=q.email||""; $("addr").value=q.addr||""; $("project").value=q.project||""; $("site").value=q.site||""; $("qref").value=q.ref||""; $("upfront").value=q.upfront||50; render(); }
+  $("client").value=q.client||""; $("email").value=q.email||""; $("addr").value=q.addr||""; $("project").value=q.project||""; $("site").value=q.site||""; $("qref").value=q.ref||""; $("upfront").value=q.upfront ?? 50;
+  $("vContact").value = q.trade ? q.client||"" : ""; $("vRegular").checked = !!(q.trade && q.acct); $("biz").checked = !!q.trade;
+  if (q.trade) $("client").value = q.co||q.client||"";
+  /* Only images on the quote: use the short visuals order. Anything else: the full trade letter */
+  setKind(q.trade && (q.lines||[]).length && q.lines.every(l=>/visual|photoreal/i.test(l.name)) ? "visuals" : "letter");
+  render(); }
 $("emailBtn").onclick=()=>{ emKind = signed ? "sig" : "acc"; emailText(); };
-$("kindT").onclick=e=>{ if(e.target.dataset.kind && !issued){ setKind(e.target.dataset.kind); render(); } };
-$("vRegular").addEventListener("change", render);
-$("biz").addEventListener("change", render);
+$("kindT").onclick=e=>{ const k=e.target.dataset.kind; if(k && !issued){ $("biz").checked = k!=="letter"; if (k==="letter") { $("vRegular").checked=false; if ($("upfront").value==="0") $("upfront").value=50; } setKind(k==="visuals"?"visuals":"letter"); render(); } };
+$("vRegular").addEventListener("change", ()=>{ $("upfront").value = $("vRegular").checked ? 0 : 50; render(); });
 $("emKind").onclick=e=>{ if(e.target.dataset.k){ emKind=e.target.dataset.k; emailText(); } };
 /* ---------- saved letters ---------- */
 const getA = () => getJSON("sda-all", {});
@@ -648,7 +684,7 @@ $("asaved").addEventListener("click", e=>{
 });
 $("newLetter").onclick=()=>{ const b=$("newLetter"); if(!b.dataset.arm){ b.dataset.arm=1; b.textContent="Tap again to start a blank letter"; setTimeout(()=>{delete b.dataset.arm; b.textContent="New letter";},3000); return; }
   delete b.dataset.arm; b.textContent="New letter";
-  quote=null; signed=""; issued=""; rev=""; ["client","email","addr","project","site","qref","brief","time"].forEach(k=>$(k).value=""); $("date").value=new Date().toISOString().slice(0,10); $("upfront").value=50;
+  quote=null; signed=""; issued=""; rev=""; ["client","email","addr","project","site","qref","brief","time"].forEach(k=>$(k).value=""); $("date").value=new Date().toISOString().slice(0,10); $("upfront").value=50; $("vContact").value=""; $("vRegular").checked=false; $("biz").checked=false; setKind("letter");
   $("revs").value="Two layout options, then one round of changes at each stage"; RECS_SEL=[]; recPicker($("recPick"), render); $("jpJob").value=""; render(); drawSigned(); window.scrollTo(0,0); };
 $("issueBtn").onclick=()=>{
   if (issued) return; const b=$("issueBtn");
@@ -661,14 +697,14 @@ $("issueBtn").onclick=()=>{
   emKind = "acc"; emailText();
 };
 function cardFor(P){ const pidQ = quote && quote.pid; const q = $("qref").value; return P.find(p => (pidQ && p.id===pidQ) || (q && p.qref===q)); }
-function drawSigned(){ applyLock(); $("signedInfo").innerHTML = signed ? `Signed ${fmtDate(signed)}. ${kind==="visuals"&&$("vRegular").checked?"Next: get the drawings and start.":`Next: <a href="invoice-builder.html" style="color:#4F6B6E;font-weight:700">deposit invoice</a>.`}` : ""; }
+function drawSigned(){ applyLock(); $("signedInfo").innerHTML = signed ? `Signed ${fmtDate(signed)}. ${(kind==="visuals"||$("biz").checked)&&$("vRegular").checked?(kind==="visuals"?"Next: get the drawings and start.":"Next: start the work."):`Next: <a href="invoice-builder.html" style="color:#4F6B6E;font-weight:700">deposit invoice</a>.`}` : ""; }
 $("signedBtn").onclick=()=>{
   const b=$("signedBtn");
   if(!b.dataset.arm){ b.dataset.arm=1; b.textContent="Tap again: signed letter is back"; setTimeout(()=>{delete b.dataset.arm; b.textContent="Mark signed";},3000); return; }
   delete b.dataset.arm; b.textContent="Mark signed";
   signed = new Date().toISOString().slice(0,10); render(); drawSigned();
   try { const P = getJSON("sdt-projects", []); const p = cardFor(P);
-    if (p) { p.signed = signed; if (["Enquiry","Quoted",""].includes(p.stage||"")) p.stage = "Appointed"; p.next = kind==="visuals" ? ($("vRegular").checked ? "Get the drawings and start the visuals" : "Send deposit invoice and get the drawings") : "Send deposit invoice and arrange survey"; p.nextDate = new Date(Date.now()+864e5).toISOString().slice(0,10); p.updated = new Date().toISOString(); LS.setItem("sdt-projects", JSON.stringify(P)); } } catch(e){}
+    if (p) { p.signed = signed; if (["Enquiry","Quoted",""].includes(p.stage||"")) p.stage = "Appointed"; p.next = kind==="visuals" ? ($("vRegular").checked ? "Get the drawings and start the visuals" : "Send deposit invoice and get the drawings") : $("biz").checked && $("vRegular").checked ? "Start the work" : "Send deposit invoice and arrange survey"; p.nextDate = new Date(Date.now()+864e5).toISOString().slice(0,10); p.updated = new Date().toISOString(); LS.setItem("sdt-projects", JSON.stringify(P)); } } catch(e){}
   emKind = "sig"; emailText();
 };
 recPicker($("recPick"), render);
