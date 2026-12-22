@@ -55,7 +55,7 @@ ARTICLES = [
   "alt": "Example site location plan: house plots either side of a road, one outlined in red as the site and the plot next to it outlined in a dashed blue line as other land owned, with a north arrow.",
   "body": """<p>Every planning application starts with a site location plan. It's usually the simplest drawing in the set, but if it's wrong the application can stall before anyone looks at the design.</p>
 <h2>What goes on it</h2>
-<ul><li>An up-to-date Ordnance Survey map at a standard scale, usually 1:1250 or 1:2500</li>
+<ul><li>An up-to-date official map (Ordnance Survey, or Tailte Éireann in Donegal) at a standard scale, usually 1:1250 or 1:2500</li>
 <li>A red line drawn round the whole application site, including any access to the road</li>
 <li>A blue line round any other land next to it that you own</li>
 <li>A north point and a scale, so the planners can find and measure it</li></ul>

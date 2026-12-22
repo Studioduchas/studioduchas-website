@@ -307,3 +307,7 @@ details.stages .pp .now{font-size:22px}
 .msub summary::after{content:"+";color:var(--turf);font-size:20px;line-height:1}
 .msub[open] summary::after{content:"–"}
 .msub .menu-sub{margin-top:12px}
+/* Small text contrast (22 Dec 2026) */
+.eyebrow,.spec dt,.sub-h,.stg .sn,.sline li.end,.legal .n,.card .num,.tcard .num{color:#7A6040}
+.band-slate .eyebrow,.aside-card .eyebrow,.founding .eyebrow,.say{color:#E4DFD4}
+.soon,.sline li.off .lbl{color:#6E6A61}
