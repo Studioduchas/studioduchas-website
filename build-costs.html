@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<script src="supabase.js"></script>
+<script src="cloud.js"></script>
+<script src="nav.js"></script>
+<link rel="manifest" href="studio-app.webmanifest">
+<link rel="apple-touch-icon" href="img/app-icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dúchas">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#4F6B6E">
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});</script>
+<title>Build costs | Studio Dúchas</title>
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<style>
+
+@font-face{font-family:Fraunces;src:url(fonts/fraunces.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:Karla;src:url(fonts/karla.woff2) format("woff2");font-weight:200 800}
+:root{--slate:#4F6B6E;--lime:#F2EEE6;--oak:#2B2A27;--turf:#8A6E4B;--stone:#B9B4AA;--line:#d9d3c7}
+*{box-sizing:border-box}
+body{margin:0;font-family:Karla,system-ui,sans-serif;color:var(--oak);background:#e9e4da;font-size:15px;line-height:1.45}
+h1,h2,h3{font-family:Fraunces,serif;font-weight:400;margin:0}
+.app{display:grid;grid-template-columns:minmax(340px,440px) 1fr;min-height:100vh}
+.panel{background:var(--lime);border-right:1px solid var(--line);padding:20px 20px 80px;overflow:auto;max-height:100vh;position:sticky;top:0}
+.panel h1{font-size:26px;margin-bottom:4px}
+.panel .sub{color:#6b665d;font-size:13px;margin:0 0 14px}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:14px 0}
+legend{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--turf);font-weight:700;padding:0 0 8px}
+label.f{display:block;font-size:12px;color:#6b665d;margin:8px 0 3px}
+input[type=text],input[type=email],input[type=date],input[type=number],textarea{width:100%;font:inherit;padding:7px 9px;border:1px solid var(--stone);border-radius:6px;background:#fff}
+textarea{min-height:70px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chk{display:flex;gap:8px;align-items:flex-start;padding:5px 0;cursor:pointer}
+.chk input{margin-top:3px;flex:none;accent-color:var(--slate)}
+.chk .p{margin-left:auto;white-space:nowrap;color:var(--slate);font-weight:600}
+.stages{margin:0 0 6px 24px;padding-left:10px;border-left:2px solid var(--line);display:none}
+.pkg.on .stages{display:block}
+.stages .chk{font-size:13px;padding:2px 0}
+.qty{width:58px!important;padding:3px 6px!important;margin-left:auto}
+.toggle{display:flex;border:1px solid var(--slate);border-radius:999px;overflow:hidden;margin-top:4px}
+.toggle button{flex:1;border:0;background:transparent;font:inherit;padding:7px;cursor:pointer;color:var(--slate)}
+.toggle button.on{background:var(--slate);color:var(--lime)}
+.adhoc{display:grid;grid-template-columns:1fr 92px 28px;gap:6px;margin-bottom:6px}
+.adhoc select{font:inherit;border:1px solid var(--stone);border-radius:6px}
+.x{border:0;background:none;font-size:18px;color:var(--turf);cursor:pointer}
+.btn{display:inline-block;border:1px solid var(--slate);background:var(--slate);color:var(--lime);font:inherit;font-weight:600;padding:9px 16px;border-radius:999px;cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--slate)}
+.btn.small{padding:5px 12px;font-size:13px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;position:sticky;bottom:0;background:var(--lime);padding:12px 0;border-top:1px solid var(--line);margin-top:10px}
+.view{padding:28px;overflow:auto}
+.sheet{background:#fff;max-width:794px;margin:0 auto;padding:56px 60px;box-shadow:0 2px 18px rgba(0,0,0,.08);min-height:1123px}
+.qhead{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--slate);padding-bottom:18px}
+.qhead img{width:120px;background:var(--slate);padding:12px 14px;border-radius:4px}
+.qhead .meta{text-align:right;font-size:13px;color:#6b665d}
+.qhead .meta b{display:block;font-family:Fraunces,serif;font-weight:400;font-size:28px;color:var(--oak);margin-bottom:6px}
+.to{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:22px 0;font-size:14px}
+.to .k{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--turf);font-weight:700;margin-bottom:3px}
+.note{white-space:pre-wrap;font-size:14.5px;margin:0 0 18px}
+.sheet h2{font-size:20px;margin:22px 0 8px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--turf);border-bottom:1px solid var(--line);padding:6px 0}
+td{padding:8px 0;border-bottom:1px solid #eee;vertical-align:top}
+td.a,th.a{text-align:right;white-space:nowrap;padding-left:16px}
+td .inc{display:block;color:#6b665d;font-size:12.5px;margin-top:2px}
+td.sub{padding-left:16px;color:#4a4740}
+tr.disc td{color:var(--turf)}
+.offer{background:var(--lime);border-left:3px solid var(--turf);padding:12px 16px;margin:14px 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.offer .k{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--turf);font-weight:700}
+.offer td{border-bottom:1px solid var(--line)}
+tr.tot td{border-top:2px solid var(--oak);border-bottom:0;font-weight:700;font-size:16px;padding-top:10px}
+tr.tot td.a{font-family:Fraunces,serif;font-weight:400;font-size:24px}
+.small{font-size:12.5px;color:#6b665d}
+.btn.small{color:var(--lime)}.btn.ghost.small{color:var(--slate)}
+ul.ni{margin:4px 0;padding-left:18px;font-size:13px;color:#4a4740}
+.sign{margin-top:28px;font-size:14px}
+.foot{margin-top:34px;border-top:1px solid var(--line);padding-top:10px;font-size:11.5px;color:#6b665d;display:flex;justify-content:space-between}
+.empty{color:#999;font-style:italic}
+#emailBox{display:none;position:fixed;inset:0;background:rgba(43,42,39,.45);align-items:center;justify-content:center;padding:20px;z-index:9}
+#emailBox.on{display:flex}
+#emailBox .card{background:var(--lime);border-radius:10px;max-width:640px;width:100%;padding:20px}
+#emailBox textarea{min-height:300px;font-size:14px}
+@media (max-width:860px){.app{grid-template-columns:1fr}.panel{max-height:none;position:static}.view{padding:10px}.sheet{padding:26px 20px;min-height:0}.to{grid-template-columns:1fr}}
+@media print{
+ @page{size:A4;margin:14mm}
+ body{background:#fff}.panel,#emailBox{display:none!important}.app{display:block}.view{padding:0}
+ .sheet{box-shadow:none;padding:0;max-width:none;min-height:0}
+ .qhead img{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ tr{break-inside:avoid}
+}
+.qsaved{font-size:13px;max-height:240px;overflow:auto}
+.qsaved div{display:flex;gap:6px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
+.qsaved span{flex:1;min-width:0}
+.qsaved .st{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;padding:1px 5px;border-radius:3px;background:#eee;color:#4a4740;margin-left:4px}
+.qsaved .st.is{background:#dbe8df;color:#2f5a3b}
+.qsaved .st.ac{background:#2f5a3b;color:#fff}
+.qsaved .st.rp{background:#e6e3dd;color:#8b867c;text-decoration:line-through}
+.qsaved .cur{background:#fff}
+#issued{font-size:13px;margin:0 0 8px}
+#issued a{color:#4F6B6E;font-weight:700}
+.locked-note{background:#dbe8df;color:#2f5a3b;border-radius:6px;padding:8px 10px;font-size:13px;margin:0 0 10px}
+#f.locked fieldset:not(.keep){opacity:.6}
+
+body{background:var(--lime)}
+.wrapf{max-width:760px;margin:0 auto;padding:16px 14px 150px}
+h1{font-size:28px}
+.card2{background:#fff;border:1px solid var(--line);border-radius:10px;margin:12px 0;padding:14px}
+.card2 h2{font-size:20px;margin-bottom:6px}
+.sub{color:#6b665d;font-size:13px;margin:4px 0}
+select.s{width:100%;font:inherit;padding:8px;border:1px solid var(--stone);border-radius:6px;background:#fff;min-width:0}
+input,select,button{font-size:16px}
+.btn.small{font-size:14px;padding:8px 14px}
+.part{border-top:1px solid #f0ece4;padding:10px 0}
+.part:first-child{border-top:0}
+.pr{display:grid;grid-template-columns:110px 1fr 34px;gap:8px;align-items:end;margin-top:6px}
+.or{display:grid;grid-template-columns:1fr 84px 84px 34px;gap:8px;align-items:center;margin-top:8px}
+.or.two{grid-template-columns:1fr 100px 34px}
+.er{display:grid;grid-template-columns:1fr 72px 34px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #f0ece4;font-size:14.5px}
+.er small,.part small{display:block;color:#6b665d;font-size:13px}
+.x{min-height:38px;font-size:22px}
+.hrs{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}
+.hrs label{display:grid;grid-template-columns:1fr 72px;gap:8px;align-items:center;font-size:14.5px}
+.res{background:var(--slate);color:var(--lime);border-color:var(--slate)}
+.res .big{font-family:Fraunces,serif;font-size:32px;line-height:1.15;margin:2px 0 6px}
+.res .sub{color:var(--lime);opacity:.88}
+.res td{border-bottom:1px solid rgba(242,238,230,.22);font-size:14px;padding:6px 0}
+.res tr.t td{font-weight:700;border-bottom:0}
+.warn{background:#f6ead8;border-radius:6px;padding:8px 10px;font-size:13.5px;margin:8px 0 0}
+.chk2{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;margin-top:10px}
+.chk2 input{width:20px;height:20px;flex:none;accent-color:var(--slate)}
+.sv{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;border-bottom:1px solid #f0ece4;padding:8px 0;font-size:14px}
+.sv small{display:block;color:#6b665d}
+details summary{cursor:pointer;font-family:Fraunces,serif;font-size:20px}
+.rt{display:grid;grid-template-columns:1fr 78px 78px;gap:6px;align-items:center;font-size:13.5px;margin:5px 0}
+.rt input{padding:6px}.rt .ch{border-color:var(--turf);background:#fbf5ea}
+.rh{font-weight:700;margin:14px 0 0;font-size:14.5px}
+.srcs{font-size:13px;padding-left:18px}.srcs li{margin:5px 0}.srcs a{color:var(--slate)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:9px 14px calc(9px + env(safe-area-inset-bottom));z-index:5}
+.bar .in{max-width:760px;margin:0 auto;display:flex;gap:8px 14px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:14px}
+.bar b{font-family:Fraunces,serif;font-weight:400;font-size:18px;white-space:nowrap}
+#sdPill{bottom:74px!important}
+@media (max-width:560px){.hrs{grid-template-columns:1fr}.or{grid-template-columns:1fr 1fr 34px}.or input:first-child{grid-column:1/-1}.or.two{grid-template-columns:1fr 90px 34px}.or.two input:first-child{grid-column:auto}}
+</style>
+</head>
+<body>
+<div class="wrapf">
+  <h1>Build costs</h1>
+  <p class="sub">Private page. Works out roughly what a job could cost to build, and what to charge for one that doesn't fit the set prices.</p>
+
+  <div class="card2"><h2>The job</h2>
+    <label class="f" for="job">Job from your dashboard (optional)</label><select class="s" id="job"></select>
+    <label class="f" for="title">Name for this estimate</label><input type="text" id="title" placeholder="e.g. Kitchen extension and loft">
+    <label class="f">Where is it?</label><div class="toggle" id="where"><button type="button" data-w="ni">Northern Ireland (£)</button><button type="button" data-w="dg">Donegal (€)</button></div>
+  </div>
+
+  <div class="card2"><h2>What's being built</h2>
+    <div id="parts"></div>
+    <button type="button" class="btn ghost small" id="addPart">+ Add another part</button>
+  </div>
+
+  <div class="card2"><h2>Extras</h2>
+    <p class="sub">Things that push the price up, or that the main rate leaves out.</p>
+    <div id="extras"></div>
+    <select class="s" id="addExtra" style="margin-top:8px" aria-label="Add an extra"></select>
+    <div id="own"></div>
+    <button type="button" class="btn ghost small" id="addOwn" style="margin-top:10px">+ Add your own item</button>
+    <div id="kitchenNote"></div>
+  </div>
+
+  <div class="card2"><h2>VAT, spare money and fees</h2>
+    <div class="row2"><div><label class="f" for="vat">VAT on the building work</label><select class="s" id="vat"></select></div>
+    <div><label class="f" for="cont">Set aside for the unexpected (%)</label><input type="number" id="cont" min="0" max="50" inputmode="decimal"></div></div>
+    <p class="sub" id="vatNote"></p>
+    <div class="row2"><div><label class="f" for="f_plan">Council planning fee (<span class="cur"></span>)</label><input type="number" id="f_plan" min="0" inputmode="decimal"></div>
+    <div><label class="f" for="f_bc">Building Control (<span class="cur"></span>)</label><input type="number" id="f_bc" min="0" inputmode="decimal"></div></div>
+    <div class="row2"><div><label class="f" for="f_eng">Structural engineer (<span class="cur"></span>)</label><input type="number" id="f_eng" min="0" inputmode="decimal" placeholder="Ask for a price"></div>
+    <div><label class="f" for="f_oth">Anything else (<span class="cur"></span>)</label><input type="number" id="f_oth" min="0" inputmode="decimal"></div></div>
+    <p class="sub" id="feeNote"></p>
+  </div>
+
+  <div class="card2 res" id="result" aria-live="polite"></div>
+
+  <div class="card2"><h2>Your fee for a special job</h2>
+    <p class="sub">For work outside your set prices. Put in the hours you expect and it works out a fee.</p>
+    <div class="hrs" id="hrs"></div>
+    <div class="row2"><div><label class="f" for="rate">Hourly rate (£)</label><input type="number" id="rate" min="0" inputmode="decimal"></div>
+    <div><label class="f" for="buf">Extra time, just in case (%)</label><input type="number" id="buf" min="0" max="100" inputmode="decimal"></div></div>
+    <div id="fx"></div>
+    <button type="button" class="btn ghost small" id="addFx" style="margin-top:10px">+ Add a cost you'll pay, e.g. a survey</button>
+    <div id="feeOut" style="margin-top:12px"></div>
+    <label class="f" for="line">How the line reads on the quote</label><input type="text" id="line" placeholder="e.g. Drawings for a barn conversion">
+  </div>
+
+  <div class="card2"><h2>Add it to a quote</h2>
+    <label class="chk2"><input type="checkbox" id="qFee"> <span>Add the fee as a line on the quote</span></label>
+    <label class="chk2"><input type="checkbox" id="qShow"> <span>Show the client the rough build cost on the quote</span></label>
+    <p class="sub" id="qNote"></p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn small" id="toQuote">Add to the quote</button><button type="button" class="btn ghost small" id="copy">Copy wording for an email</button></div>
+  </div>
+
+  <div class="card2"><h2>Saved estimates</h2><div id="saved"></div></div>
+
+  <div class="card2"><details id="ratesD"><summary>Rates and where they come from</summary>
+    <p class="sub">Change any rate when a builder gives you a real price. Your version is used from then on, in every estimate you open. Rates are before VAT.</p>
+    <div id="rates"></div>
+    <button type="button" class="btn ghost small" id="resetRates" style="margin-top:10px">Put the original rates back</button>
+    <p class="rh">Sources, checked 24 December 2026</p>
+    <ul class="srcs" id="srcs"></ul>
+  </details></div>
+</div>
+<div class="bar"><div class="in"><span>Build cost <b id="barB"></b></span><span>Your fee <b id="barF"></b></span><button type="button" class="btn small" id="newE">New estimate</button></div></div>
+
+<script>
+let LS; try { LS = window.localStorage; LS.getItem("x"); } catch(e) { LS = {getItem(){return null}, setItem(){}}; }
+const $ = id => document.getElementById(id);
+const esc = s => String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function getJSON(k, d){ try { return JSON.parse(LS.getItem(k)) ?? d; } catch(e){ return d; } }
+const num = v => Math.max(0, +v || 0);
+
+/* ---------- rates ----------
+   Low and high for each finish, before VAT. ni = £, dg = €. u: "m²" or "job". Sources are listed in SRC below.
+   Where a source gave one range, it is split into three equal steps. */
+const FIN = ["Basic finish","Mid-range finish","High-end finish"];
+const TYPES = {
+  single:{n:"Single-storey extension", u:"m²", ni:[[1300,1700],[1700,2200],[2200,2800]], dg:[[1600,2050],[2100,2650],[2700,3350]]},
+  side:{n:"Side return extension", u:"m²", ni:[[1800,2200],[2200,2700],[2700,3300]], dg:[[1800,2250],[2200,2750],[2700,3350]]},
+  wrap:{n:"Wrap-around extension", u:"m²", ni:[[1500,1900],[1900,2400],[2400,3000]], dg:[[1950,2500],[2450,3150],[3100,3950]]},
+  two:{n:"Two-storey extension", u:"m²", hint:"Both floors added together", ni:[[1100,1400],[1400,1800],[1800,2300]], dg:[[1300,1850],[1650,2400],[2150,3050]]},
+  garage:{n:"Garage conversion", u:"m²", ni:[[800,1100],[1100,1400],[1400,1800]], dg:null},
+  garagej:{n:"Garage conversion", u:"job", ni:null, dg:[[14500,20000],[20000,28000],[28000,38500]]},
+  loftv:{n:"Loft conversion with rooflights", u:"job", ni:[[20000,25000],[25000,30000],[30000,35000]], dg:[[32000,44000],[44000,56000],[56000,68500]]},
+  loftd:{n:"Loft conversion with a dormer", u:"job", ni:[[35000,40000],[40000,45000],[45000,50000]], dg:[[55000,66000],[66000,85000],[85000,110000]]},
+  lofth:{n:"Loft conversion, hip to gable or mansard", u:"job", ni:[[50000,58000],[58000,66000],[66000,75000]], dg:null},
+  house:{n:"New house", u:"m²", vat0:1, hint:"All floors added together", ni:[[1700,2000],[2000,2400],[2400,2800]], dg:[[1600,2000],[2000,2450],[2800,3350]]},
+  reno:{n:"Renovating existing rooms", u:"m²", lv:["Light: decorating and tidying up","Medium: new kitchen, bathroom, some rewiring","Full: stripped back and rebuilt inside"], ni:[[200,450],[650,1100],[1100,1800]], dg:[[500,900],[1100,1550],[1700,2350]]}
+};
+/* Extras in £ before VAT (the Belfast guide's prices with 20% VAT taken off). Donegal uses these times 1.15. */
+const EXTRAS = {
+  opening:{n:"Large opening knocked through, with steel", u:"each", r:[1750,4200]},
+  roof:{n:"Rooflight", u:"each", r:[630,1400]},
+  bifold:{n:"Bi-fold or sliding doors, about 3 m", u:"set", r:[2400,5250]},
+  kitchen:{n:"Fitted kitchen", u:"each", r:[4900,11200]},
+  bath:{n:"Bathroom or WC", u:"each", r:[2400,5600]},
+  ufh:{n:"Underfloor heating", u:"m²", r:[45,65]},
+  heat:{n:"Extending the heating", u:"job", r:[1050,2100]},
+  patio:{n:"Putting the garden or patio right", u:"job", r:[1050,2800]}
+};
+const EUR = 1.15;
+const SRC = [
+  ["Northern Ireland extensions and garages","https://nitrades.co.uk/guides/single-storey-extension-costs-ni-2026","NI Trades, reviewed 12 September 2026. Before VAT, fees and spare money. Includes a fitted kitchen."],
+  ["A higher Northern Ireland view","https://mccannmoore.com/house-extension-cost-northern-ireland/","McCann Moore Architects: about £2,000 to £2,800 per m² before VAT, without a kitchen. Use the mid-range or high-end finish for design-led jobs."],
+  ["Northern Ireland lofts","https://www.ratedbuilder.co.uk/northern-ireland/loft-conversion-cost-northern-ireland","RatedBuilder, 8 August 2026. It doesn't say whether VAT is included. We add VAT, so lofts may read a little high."],
+  ["Northern Ireland renovation","https://cynosureproperties.co.uk/blog/cost-of-renovating-a-house-northern-ireland/","Cynosure Properties, updated 5 September 2026. It doesn't mention VAT either, so the same applies."],
+  ["Northern Ireland new houses","https://www.rhdarchitects.co.uk/blog/the-true-cost-of-building-a-house-or-extension-36t9x-7a2wk-ge5mn","RHD Architects: £1,700 to £2,400 per m² (2025), before VAT and fees. The top step uses the 2026 UK main contractor range from Homebuilding & Renovating."],
+  ["Extras","https://blog.liammcmahonbelfast.co.uk/house-extension-cost-belfast","Liam McMahon, Belfast, with the 20% VAT taken off. For Donegal we turned these into euro at £1 = €1.15, so treat them as a rough stand-in."],
+  ["Donegal extensions","https://buildme.ie/extension-cost-calculator-ireland/","BuildMe, November 2026, for Ireland outside Dublin with 13.5% VAT taken off. Basic and high-end are our own steps, in the same proportions as the Northern Ireland guide. Not specific to Donegal."],
+  ["Donegal lofts, garages and renovation","https://www.untangle.ie/guides/house-renovation-cost-ireland-2026","Untangle, 21 May 2026, before VAT. Lofts and garages are national prices. Renovation is lowered for rural Ulster."],
+  ["Donegal new houses","https://acreandarch.ie/articles/cost-to-build-one-off-house-ireland-2026/","Acre & Arch, 2026. We took 13.5% VAT off its ranges. Before You Build puts a mid-range Donegal house lower, at €1,722 to €2,050 before VAT."],
+  ["Northern Ireland council planning fees","https://www.armaghbanbridgecraigavon.gov.uk/resident/building-and-planning-fees-residents","£347 for a house extension and £1,035 for one new house. Building Control of about £390 is the middle of NI Trades' £365 to £420, for extensions up to 60 m²."],
+  ["VAT on building work","https://www.gov.uk/vat-builders/houses-and-flats","Usually 20% in Northern Ireland, 0% for most new houses, 5% in some cases such as a home left empty. In Ireland, building work is usually 13.5%."]
+];
+const HOURS = ["Site visit and survey","Concept design","Drawings","Planning application","Visuals","Meetings and emails","Travel","Other"];
+
+let own = getJSON("sdb-rates", {}) || {};
+const w = () => E.where, cur = () => w()==="dg" ? "€" : "£";
+const money = (n, c) => (c||cur()) + Math.round(n).toLocaleString("en-GB");
+const gbp = n => money(n, "£");
+const has = t => !!(TYPES[t] && TYPES[t][w()]);
+const rateOf = (t, l) => own[`${w()}.${t}.${l}`] || TYPES[t][w()][l];
+const exBase = t => EXTRAS[t].r.map(v => w()==="dg" ? Math.round(v*EUR/5)*5 : v);
+const exOf = t => own[`${w()}.x.${t}`] || exBase(t);
+const lvls = t => TYPES[t].lv || FIN;
+
+/* ---------- the estimate ---------- */
+const uid = () => "b" + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const targetRate = () => { const r = +getJSON("sdt-rate", 40); return r>0 ? r : 40; };
+const blank = o => ({id:uid(), title:"", pid:"", where:"ni", parts:[{t:"single", q:"", l:1}], ex:[], own:[], vat:"auto", cont:10, fees:{plan:"",bc:"",eng:"",oth:""}, h:{}, rate:targetRate(), buf:10, fx:[], line:"", qFee:true, qShow:false, created:new Date().toISOString(), ...o});
+const rows = () => (getJSON("sdb-all", [])||[]).filter(x=>x && !x.deleted);
+const jobs = () => getJSON("sdt-projects", []) || [];
+const jobOf = id => jobs().find(p=>p.id===id);
+let E = blank();
+
+const stdVat = () => w()==="dg" ? 13.5 : 20;
+const vatFor = t => E.vat !== "auto" ? num(E.vat) : (t && TYPES[t].vat0 && w()==="ni" ? 0 : stdVat());
+/* Extras follow the building work they go with: 0% only when everything here is a new house */
+const vatExtras = () => { if (E.vat !== "auto") return num(E.vat); const p = E.parts.filter(p=>num(p.q) && has(p.t)); return p.length && p.every(p=>vatFor(p.t)===0) ? 0 : stdVat(); };
+
+function calc(){
+  const lines = [], add = (n, lo, hi, v) => { if (lo>hi) [lo,hi] = [hi,lo]; if (hi>0) lines.push({n, lo, hi, v}); };
+  E.parts.forEach(p => { if (!num(p.q) || !has(p.t)) return; const [a,b] = rateOf(p.t, p.l), T = TYPES[p.t];
+    add(T.u==="m²" ? `${T.n}, ${num(p.q)} m²` : `${T.n}${num(p.q)>1?` × ${num(p.q)}`:""}`, a*num(p.q), b*num(p.q), vatFor(p.t)); });
+  const vx = vatExtras();
+  E.ex.forEach(x => { const [a,b] = exOf(x.t), X = EXTRAS[x.t]; add(X.u==="m²" ? `${X.n}, ${num(x.q)} m²` : X.n + (num(x.q)>1?` × ${num(x.q)}`:""), a*num(x.q), b*num(x.q), vx); });
+  E.own.forEach(o => { const a = num(o.lo), b = num(o.hi); add(o.d||"Your own item", a||b, b||a, vx); });
+  const s = k => lines.reduce((t,l)=>t+l[k],0), c = num(E.cont)/100;
+  const lo = s("lo"), hi = s("hi"), clo = lo*c, chi = hi*c;
+  const vlo = lines.reduce((t,l)=>t+l.lo*l.v/100,0)*(1+c), vhi = lines.reduce((t,l)=>t+l.hi*l.v/100,0)*(1+c);
+  const fees = lines.length ? ["plan","bc","eng","oth"].reduce((t,k)=>t+num(feeVal(k)),0) : 0;
+  const hours = HOURS.reduce((t,k)=>t+num(E.h[k]),0), costs = E.fx.reduce((t,x)=>t+num(x.a),0);
+  const raw = hours*(1+num(E.buf)/100)*num(E.rate) + costs, fee = Math.ceil(Math.round(raw*100)/100/5)*5;
+  const tlo = lo+clo+vlo+fees, thi = hi+chi+vhi+fees;
+  return {lines, lo, hi, clo, chi, vlo, vhi, fees, tlo, thi, rlo:roundTo(tlo,Math.floor), rhi:roundTo(thi,Math.ceil), hours, costs, fee, rates:[...new Set(lines.map(l=>l.v))]};
+}
+const roundTo = (n, f) => { const s = n<50000 ? 500 : 1000; return f(Math.round(n)/s)*s; };
+/* Council fees fill themselves in for Northern Ireland until you type your own */
+function feeAuto(k){
+  if (w()!=="ni") return "";
+  const ts = E.parts.filter(p=>has(p.t)).map(p=>p.t);
+  if (k==="plan") return ts.includes("house") ? 1035 : ts.some(t=>["single","side","wrap","two","loftd","lofth"].includes(t)) ? 347 : "";
+  if (k==="bc") return ts.length && !ts.includes("house") ? 390 : "";
+  return "";
+}
+const feeVal = k => E.fees[k]===""||E.fees[k]==null ? feeAuto(k) : E.fees[k];
+
+/* ---------- saving ---------- */
+const worth = () => E.title || E.pid || E.line || E.parts.some(p=>num(p.q)) || HOURS.some(k=>num(E.h[k])) || E.fx.length || E.own.length || E.ex.length;
+function save(){
+  if (!worth()) return;
+  const c = calc(), all = getJSON("sdb-all", []) || [];
+  Object.assign(E, {lo:c.lines.length?c.rlo:0, hi:c.lines.length?c.rhi:0, fee:c.fee, updated:new Date().toISOString()});
+  const i = all.findIndex(x=>x.id===E.id); if (i<0) all.push(E); else all[i] = E;
+  LS.setItem("sdb-all", JSON.stringify(all)); LS.setItem("sdb-last", E.id);
+}
+
+/* ---------- drawing ---------- */
+const opt = (v, t, on) => `<option value="${esc(v)}"${on?" selected":""}>${esc(t)}</option>`;
+function drawForm(){
+  $("job").innerHTML = opt("", "Not linked to a job", !E.pid) + jobs().filter(p=>p.id===E.pid || !["Complete","Lost"].includes(p.stage)).map(p=>opt(p.id, [p.client||"No name", p.project].filter(Boolean).join(" · "), p.id===E.pid)).join("");
+  $("title").value = E.title; $("line").value = E.line; $("cont").value = E.cont; $("rate").value = E.rate; $("buf").value = E.buf;
+  $("qFee").checked = E.qFee!==false; $("qShow").checked = !!E.qShow;
+  document.querySelectorAll("#where button").forEach(b=>{ b.classList.toggle("on", b.dataset.w===w()); b.setAttribute("aria-pressed", b.dataset.w===w()); });
+  document.querySelectorAll(".cur").forEach(e=>e.textContent=cur());
+  $("parts").innerHTML = E.parts.map((p,i)=>`<div class="part"><select class="s" data-p="${i}" data-k="t" aria-label="Type of work">${Object.keys(TYPES).filter(has).map(t=>opt(t, TYPES[t].n, t===p.t)).join("")}</select>
+    <div class="pr"><div><label class="f" for="pq${i}">${TYPES[p.t].u==="m²"?"Area (m²)":"How many"}</label><input type="number" id="pq${i}" min="0" step="any" inputmode="decimal" data-p="${i}" data-k="q" value="${esc(p.q)}"></div>
+    <div><label class="f" for="pl${i}">${TYPES[p.t].lv?"How much work":"Finish"}</label><select class="s" id="pl${i}" data-p="${i}" data-k="l">${lvls(p.t).map((n,j)=>opt(j, n, j===+p.l)).join("")}</select></div>
+    ${E.parts.length>1?`<button type="button" class="x" data-delp="${i}" aria-label="Remove this part">×</button>`:"<span></span>"}</div><small data-ps="${i}"></small></div>`).join("");
+  $("extras").innerHTML = E.ex.map((x,i)=>`<div class="er"><span>${EXTRAS[x.t].n}<small data-xs="${i}"></small></span><input type="number" min="0" step="any" inputmode="decimal" data-x="${i}" value="${esc(x.q)}" aria-label="${EXTRAS[x.t].n}, ${EXTRAS[x.t].u==="m²"?"area in m²":"how many"}"><button type="button" class="x" data-delx="${i}" aria-label="Remove">×</button></div>`).join("");
+  $("addExtra").innerHTML = opt("", "+ Add an extra…", true) + Object.keys(EXTRAS).filter(t=>!E.ex.some(x=>x.t===t)).map(t=>opt(t, EXTRAS[t].n)).join("");
+  $("own").innerHTML = E.own.map((o,i)=>`<div class="or"><input type="text" data-o="${i}" data-k="d" value="${esc(o.d)}" placeholder="e.g. Septic tank" aria-label="Item"><input type="number" min="0" inputmode="decimal" data-o="${i}" data-k="lo" value="${esc(o.lo)}" placeholder="Low ${cur()}" aria-label="Low price before VAT"><input type="number" min="0" inputmode="decimal" data-o="${i}" data-k="hi" value="${esc(o.hi)}" placeholder="High ${cur()}" aria-label="High price before VAT"><button type="button" class="x" data-delo="${i}" aria-label="Remove">×</button></div>`).join("") + (E.own.length?`<p class="sub">Prices before VAT.</p>`:"");
+  $("vat").innerHTML = [["auto","Work it out for me"],["0","No VAT (0%)"],...(w()==="ni"?[["5","5%, special cases"],["20","20%"]]:[["13.5","13.5%"],["23","23%"]])].map(([v,t])=>opt(v,t,String(E.vat)===v)).join("");
+  ["plan","bc","eng","oth"].forEach(k=>$("f_"+k).value = E.fees[k] ?? "");
+  $("hrs").innerHTML = HOURS.map(k=>`<label>${k}<input type="number" min="0" step="0.5" inputmode="decimal" data-h="${k}" value="${esc(E.h[k]||"")}" placeholder="0"></label>`).join("");
+  $("fx").innerHTML = E.fx.map((x,i)=>`<div class="or two"><input type="text" data-f="${i}" data-k="d" value="${esc(x.d)}" placeholder="e.g. Topographical survey" aria-label="Cost"><input type="number" min="0" inputmode="decimal" data-f="${i}" data-k="a" value="${esc(x.a)}" placeholder="£" aria-label="Amount in pounds"><button type="button" class="x" data-delf="${i}" aria-label="Remove">×</button></div>`).join("");
+  drawRates(); drawOut();
+}
+const range = (a,b) => Math.round(a)===Math.round(b) ? money(a) : `${money(a)} to ${money(b)}`;
+function drawOut(){
+  const c = calc();
+  document.querySelectorAll("[data-ps]").forEach(e=>{ const p = E.parts[e.dataset.ps], T = TYPES[p.t], [a,b] = rateOf(p.t,p.l); e.textContent = `${T.hint?T.hint+". ":""}${range(a,b)} ${T.u==="m²"?"per m²":"each"}${num(p.q)?`, so ${range(a*num(p.q),b*num(p.q))}`:""} before VAT`; });
+  document.querySelectorAll("[data-xs]").forEach(e=>{ const x = E.ex[e.dataset.xs], [a,b] = exOf(x.t); e.textContent = `${range(a,b)} ${EXTRAS[x.t].u==="m²"?"per m²":"each"} before VAT`; });
+  const ext = E.parts.some(p=>["single","side","wrap","two","reno"].includes(p.t) && num(p.q)) && w()==="ni";
+  $("kitchenNote").innerHTML = ext && E.ex.some(x=>x.t==="kitchen") ? `<p class="warn">The Northern Ireland extension rates already include a fitted kitchen, and a medium or full renovation usually does too. Keep this extra only if it's a second kitchen or a dearer one.</p>` : "";
+  $("vatNote").textContent = E.vat!=="auto" ? "You picked this rate yourself." : w()==="dg" ? "Building work in Ireland is usually 13.5%. Materials the client buys themselves are usually 23%." : "20% for work on an existing home, 0% for a new house. A home empty for two years or a change of use can be 5%: the builder confirms it.";
+  ["plan","bc"].forEach(k=>$("f_"+k).placeholder = feeAuto(k) || "Add if known");
+  const miss = [["plan","the planning fee"],["bc","Building Control"],["eng","the engineer"]].filter(([k])=>!num(feeVal(k)) && feeVal(k)!=="0" ).map(x=>x[1]);
+  $("feeNote").textContent = miss.length ? `Not in the total yet: ${miss.join(", ").replace(/, ([^,]*)$/," and $1")}.` : "";
+  $("result").innerHTML = !c.lines.length ? `<h2>Rough build cost</h2><p class="sub" style="font-size:15px">Add an area above to see the total.</p>` :
+    `<h2>Rough build cost</h2><div class="big">${range(c.rlo,c.rhi)}</div>
+     <table>${c.lines.map(l=>`<tr><td>${esc(l.n)}</td><td class="a">${range(l.lo,l.hi)}</td></tr>`).join("")}
+     ${c.chi?`<tr><td>Spare money, ${num(E.cont)}%</td><td class="a">${range(c.clo,c.chi)}</td></tr>`:""}
+     <tr><td>VAT${c.rates.length===1?`, ${c.rates[0]}%`:", mixed rates"}</td><td class="a">${range(c.vlo,c.vhi)}</td></tr>
+     ${c.fees?`<tr><td>Council, engineer and other fees</td><td class="a">${money(c.fees)}</td></tr>`:""}
+     <tr class="t"><td>Total before rounding</td><td class="a">${range(c.tlo,c.thi)}</td></tr></table>
+     <p class="sub">A rough guide from published prices, not a builder's price. Your own fee isn't included.</p>`;
+  const mid = (c.tlo+c.thi)/2;
+  $("feeOut").innerHTML = c.fee ? `<div class="offer" style="margin:0"><div class="k">Suggested fee</div><div style="font-family:Fraunces,serif;font-size:28px">${gbp(c.fee)}</div><p class="sub" style="margin:0">${c.hours?`${c.hours} hours${num(E.buf)?` plus ${num(E.buf)}%`:""} at £${num(E.rate)}`:""}${c.costs?`${c.hours?", and ":""}${gbp(c.costs)} of costs`:""}, rounded up to the next £5.${c.lines.length && w()==="ni" ? ` That's about ${(c.fee/mid*100).toFixed(1)}% of the middle build cost.`:""}</p></div>` : "";
+  const p = jobOf(E.pid);
+  $("qFee").disabled = !c.fee; $("qShow").disabled = !c.lines.length;
+  $("qNote").innerHTML = (p ? `Goes on ${esc(p.client||"this job")}'s quote. If that quote is already sent, a new version is started and the sent one stays as it is.` : "No job chosen, so this starts a new quote.") + (w()==="dg" ? ` <b>Donegal:</b> hold the quote until your accountant has answered on Irish VAT.` : "");
+  $("barB").textContent = c.lines.length ? range(c.rlo,c.rhi) : "–"; $("barF").textContent = c.fee ? gbp(c.fee) : "–";
+  drawSaved();
+}
+function drawSaved(){
+  const r = rows().sort((a,b)=>(a.updated||"")<(b.updated||"")?1:-1);
+  $("saved").innerHTML = r.length ? r.map(x=>{ const p = jobOf(x.pid), c = x.where==="dg"?"€":"£"; return `<div class="sv"><span><b>${esc(x.title||(p&&(p.client||p.project))||"No name")}</b><small>${[p&&x.title?p.client:"", x.hi?`${money(x.lo,c)} to ${money(x.hi,c)}`:"", x.fee?`fee ${gbp(x.fee)}`:""].filter(Boolean).map(esc).join(" · ")||"Nothing added yet"}</small></span>${x.id===E.id?'<i class="sub">open</i>':`<button type="button" class="btn ghost small" data-open="${esc(x.id)}">Open</button>`}<button type="button" class="x" data-rm="${esc(x.id)}" aria-label="Delete this estimate">×</button></div>`; }).join("") : `<p class="sub">Estimates save themselves as you go and appear here.</p>`;
+}
+function drawRates(){
+  const row = (key, label, r) => `<div class="rt"><span>${esc(label)}</span>${[0,1].map(i=>`<input type="number" min="0" inputmode="decimal" data-r="${key}" data-i="${i}" value="${r[i]}" class="${own[key]?"ch":""}" aria-label="${esc(label)}, ${i?"high":"low"}">`).join("")}</div>`;
+  $("rates").innerHTML = `<p class="rh">${w()==="dg"?"Donegal, in euro":"Northern Ireland, in pounds"}</p>` + Object.keys(TYPES).filter(has).map(t=>`<p class="rh">${TYPES[t].n}, ${TYPES[t].u==="m²"?"per m²":"whole job"}</p>` + [0,1,2].map(l=>row(`${w()}.${t}.${l}`, lvls(t)[l].split(":")[0], rateOf(t,l))).join("")).join("") +
+    `<p class="rh">Extras</p>` + Object.keys(EXTRAS).map(t=>row(`${w()}.x.${t}`, `${EXTRAS[t].n}${EXTRAS[t].u==="m²"?", per m²":""}`, exOf(t))).join("");
+  $("srcs").innerHTML = SRC.map(([n,u,t])=>`<li><a href="${u}" target="_blank" rel="noopener">${n}</a>. ${t}</li>`).join("");
+}
+
+/* ---------- events ---------- */
+const changed = redraw => { save(); redraw ? drawForm() : drawOut(); };
+document.querySelector(".wrapf").addEventListener("input", e=>{
+  const t = e.target, d = t.dataset, v = t.value;
+  if (d.p!==undefined) { const p = E.parts[d.p]; if (d.k==="t") { const was = TYPES[p.t].u; p.t = v; if (TYPES[v].u!==was) p.q = TYPES[v].u==="job" ? 1 : ""; return changed(true); } p[d.k] = d.k==="l" ? +v : v; return changed(); }
+  if (d.x!==undefined) { E.ex[d.x].q = v; return changed(); }
+  if (d.o!==undefined) { E.own[d.o][d.k] = v; return changed(); }
+  if (d.f!==undefined) { E.fx[d.f][d.k] = v; return changed(); }
+  if (d.h!==undefined) { E.h[d.h] = v; return changed(); }
+  if (d.r!==undefined) { const pair = [...document.querySelectorAll(`[data-r="${d.r}"]`)]; if (pair.some(i=>!num(i.value))) return; own = {...own, [d.r]: pair.map(i=>num(i.value))}; pair.forEach(i=>i.classList.add("ch")); LS.setItem("sdb-rates", JSON.stringify(own)); return changed(); }
+  if (t.id==="addExtra") { if (v) { E.ex.push({t:v, q:1}); changed(true); } return; }
+  if (t.id==="job") { E.pid = v; const p = jobOf(v); if (p && !E.title) E.title = p.project && !/,/.test(p.project) ? p.project : ""; return changed(true); }
+  if (["title","line","vat","cont","rate","buf"].includes(t.id)) { E[t.id] = v; return changed(); }
+  if (/^f_/.test(t.id)) { E.fees[t.id.slice(2)] = v; return changed(); }
+  if (t.id==="qFee"||t.id==="qShow") { E[t.id] = t.checked; return changed(); }
+});
+document.querySelector(".wrapf").addEventListener("click", e=>{
+  const t = e.target.closest("button"); if (!t) return; const d = t.dataset;
+  if (d.w && d.w!==w()) { E.where = d.w; E.vat = "auto"; E.fees = {plan:"",bc:"",eng:"",oth:""};
+    E.parts.forEach(p=>{ if (!has(p.t)) { const was = p.t; p.t = was==="garage" ? "garagej" : was==="garagej" ? "garage" : "loftd"; if (TYPES[p.t].u!==TYPES[was].u) p.q = TYPES[p.t].u==="job" ? 1 : ""; } }); return changed(true); }
+  if (d.delp) { E.parts.splice(+d.delp,1); return changed(true); }
+  if (d.delx) { E.ex.splice(+d.delx,1); return changed(true); }
+  if (d.delo) { E.own.splice(+d.delo,1); return changed(true); }
+  if (d.delf) { E.fx.splice(+d.delf,1); return changed(true); }
+  if (d.open) { const x = rows().find(x=>x.id===d.open); if (x) { openE(x); window.scrollTo(0,0); } return; }
+  if (d.rm) { if (!t.dataset.arm) { t.dataset.arm = 1; t.textContent = "Delete?"; t.style.fontSize = "13px"; setTimeout(()=>{ if (t.isConnected) drawSaved(); }, 3000); return; }
+    const at = new Date().toISOString(); LS.setItem("sdb-all", JSON.stringify((getJSON("sdb-all",[])||[]).map(x=>x.id===d.rm ? {id:x.id, deleted:true, updated:at} : x)));
+    if (d.rm===E.id) openE(blank()); else drawSaved(); return; }
+  if (t.id==="addPart") { E.parts.push({t:"single", q:"", l:1}); return changed(true); }
+  if (t.id==="addOwn") { E.own.push({d:"",lo:"",hi:""}); return changed(true); }
+  if (t.id==="addFx") { E.fx.push({d:"",a:""}); return changed(true); }
+  if (t.id==="resetRates") { if (!d.arm) { d.arm = 1; t.textContent = "Tap again to undo all your changes"; setTimeout(()=>{ delete d.arm; t.textContent = "Put the original rates back"; }, 3000); return; } own = {}; LS.setItem("sdb-rates", "{}"); return changed(true); }
+  if (t.id==="toQuote") return toQuote();
+  if (t.id==="copy") { const c = calc(); if (!c.lines.length) return flash(t, "Add an area first"); navigator.clipboard.writeText(wording(c)).then(()=>flash(t,"Copied"), ()=>flash(t,"Couldn't copy")); }
+});
+function flash(b, s){ const o = b.dataset.o || (b.dataset.o = b.textContent); b.textContent = s; clearTimeout(b._t); b._t = setTimeout(()=>b.textContent = o, 2000); }
+$("newE").onclick = ()=>{ openE(blank()); window.scrollTo(0,0); };
+function openE(x){ E = {...blank(), ...JSON.parse(JSON.stringify(x))}; LS.setItem("sdb-last", E.id); drawForm(); }
+
+/* ---------- what the client sees ---------- */
+const month = () => new Date().toLocaleDateString("en-GB",{month:"long",year:"numeric"});
+function snapshot(c){
+  const inc = [c.rates.length===1 ? (c.rates[0] ? `VAT at ${c.rates[0]}%` : "") : "VAT", num(E.cont) ? `${num(E.cont)}% for the unexpected` : "", num(feeVal("plan")) ? "the council planning fee" : "", num(feeVal("bc")) ? "Building Control" : "", num(feeVal("eng")) ? "a structural engineer" : ""].filter(Boolean);
+  return {id:E.id, range:range(c.rlo,c.rhi), what:c.lines.map(l=>l.n).join("; "), inc:inc.join(", ").replace(/, ([^,]*)$/," and $1"), month:month(), novat:c.rates.length===1 && !c.rates[0]};
+}
+function wording(c){
+  const s = snapshot(c);
+  return `As a rough guide, a project like this could cost about ${s.range} to build.\n\nThis covers: ${s.what}.${s.inc?`\nIt includes ${s.inc}.`:""}${s.novat?`\nNo VAT is included, as most new houses are zero-rated.`:""}\n\nIt is based on published average prices in ${s.month} and does not include our design fee. It is a guide to help you plan your budget, not a builder's quote. We recommend getting prices from at least three builders before you commit.`;
+}
+function toQuote(){
+  const c = calc(), b = $("toQuote"), fee = c.fee && E.qFee!==false ? c.fee : 0;
+  if (!fee && !c.lines.length) return flash(b, "Add an area or some hours first");
+  if (fee && !E.line.trim()) { $("line").focus(); return flash(b, "Say how the line should read"); }
+  save();
+  const p = jobOf(E.pid) || {};
+  LS.setItem("sdb-to-quote", JSON.stringify({id:E.id, pid:p.id||"", client:p.client||"", email:p.email||"", project:p.project && !/,/.test(p.project) ? p.project : E.title, site:p.site||"", fee, line:E.line.trim(), bc: c.lines.length ? {...snapshot(c), show:!!E.qShow} : null}));
+  location.href = "quote-builder.html#from=costs" + (p.id ? "&job=" + encodeURIComponent(p.id) : "");
+}
+
+/* ---------- start: the job you came from, else the last estimate ---------- */
+(()=>{
+  const jid = window.sdJobFromLink && sdJobFromLink(), byDate = rows().sort((a,b)=>(a.updated||"")<(b.updated||"")?1:-1);
+  history.replaceState(null, "", location.pathname);
+  if (jid && jobOf(jid)) { const x = byDate.find(r=>r.pid===jid), p = jobOf(jid); return openE(x || blank({pid:jid, title:p.project && !/,/.test(p.project) ? p.project : "", where:/donegal|letterkenny|buncrana|inishowen/i.test(p.site||"") ? "dg" : "ni"})); }
+  openE(byDate.find(r=>r.id===LS.getItem("sdb-last")) || blank());
+})();
+window.addEventListener("sd-costs", drawSaved);
+</script>
+</body>
+</html>

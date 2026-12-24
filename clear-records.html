@@ -166,6 +166,7 @@ const G = [
   {id:"contacts", name:"Contacts", match:["sdc-"], n:B=>size(val(B,"sdc-contacts"))},
   {id:"projects", name:"Projects and logged hours", match:["sdt-"], n:B=>size(val(B,"sdt-projects"))},
   {id:"quotes", name:"Quotes", match:["sdq-"], n:B=>size(val(B,"sdq-all")), more:B=>{ const i=Object.values(val(B,"sdq-all")||{}).filter(x=>x.issued||x.issuedOn||x.locked).length; return i?`${i} issued`:""; }},
+  {id:"costs", name:"Build cost estimates and your rates", match:["sdb-"], n:B=>size(val(B,"sdb-all"))},
   {id:"letters", name:"Letters of appointment", match:["sda-"], n:B=>size(val(B,"sda-all"))},
   {id:"invoices", name:"Invoices and credit notes", match:["sdi-all","sdi-current","sdi-n-","sdcn-n-"], n:B=>size(val(B,"sdi-all")), more:B=>{ const p=Object.values(val(B,"sdi-all")||{}).filter(x=>x.paid).length; return p?`${p} marked paid`:""; }},
   {id:"visits", name:"Site visits and their photos", match:["sdv-"], kind:"sdv", n:B=>photos(B,"sdv").length},

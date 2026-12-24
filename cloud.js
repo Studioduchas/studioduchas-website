@@ -7,8 +7,8 @@
   let ls; try { ls = window.localStorage; ls.getItem("x"); } catch(e) { return; }
   const REF = SB_URL.replace(/^https:\/\//,"").split(".")[0];
   const TOKEN = "sb-" + REF + "-auth-token";
-  const SYNC = /^(sda-all|sda-current|sdc-contacts|sdh-current|sdi-all|sdi-current|sdi-me|sdi-n-\d{4}|sdcn-n-\d{4}|sdn-all|sdn-current|sdp-current|sdp-jobs|sdq-all|sdq-current|sdq-n-\d{4}|sdq-summary|sdr-reviews|sdt-hours|sdt-projects|sdt-rate)$/;
-  const META = "sd-sync-meta", CONTACTS = "sdc-contacts", LISTS = {"sdc-contacts": "sd-contacts", "sdt-hours": "sd-hours"}, CLEARED = "sd-cleared", SEEN = "sd-cleared-seen";
+  const SYNC = /^(sda-all|sda-current|sdb-all|sdb-rates|sdc-contacts|sdh-current|sdi-all|sdi-current|sdi-me|sdi-n-\d{4}|sdcn-n-\d{4}|sdn-all|sdn-current|sdp-current|sdp-jobs|sdq-all|sdq-current|sdq-n-\d{4}|sdq-summary|sdr-reviews|sdt-hours|sdt-projects|sdt-rate)$/;
+  const META = "sd-sync-meta", CONTACTS = "sdc-contacts", LISTS = {"sdc-contacts": "sd-contacts", "sdt-hours": "sd-hours", "sdb-all": "sd-costs"}, CLEARED = "sd-cleared", SEEN = "sd-cleared-seen";
   const getMeta = () => { try { return JSON.parse(ls.getItem(META)) || {}; } catch(e) { return {}; } };
   const origSet = Storage.prototype.setItem;
   const setMeta = m => origSet.call(ls, META, JSON.stringify(m));
@@ -153,7 +153,7 @@ html:has(#emailBox.on) #sdPill,html:has(#fu.on) #sdPill,html:has(#ed.on) #sdPill
     setMeta(meta);
     return changed;
   }
-  /* Contacts and logged hours are merged with the cloud copy before every save, so a page left
+  /* Contacts, logged hours and build cost estimates are merged with the cloud copy before every save, so a page left
      open on another device can't put back something removed, or lose something added. */
   async function mergeList(key){
     const { data, error } = await client.from("studio_data").select("data").eq("key", key).maybeSingle();

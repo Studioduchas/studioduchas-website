@@ -997,6 +997,9 @@ if os.environ.get("QUOTE_BUILDER", "1") == "1":
     cr = open(os.path.join(HERE, "clear.html"), encoding="utf-8").read().replace("/*STYLE*/", _style)
     open(os.path.join(OUT, "clear-records.html"), "w", encoding="utf-8").write(cr)
     print("built clear-records.html")
+    bk = open(os.path.join(HERE, "buildcost.html"), encoding="utf-8").read().replace("/*STYLE*/", _style)
+    open(os.path.join(OUT, "build-costs.html"), "w", encoding="utf-8").write(bk)
+    print("built build-costs.html")
     # One shared menu on every private tool (Dec 2026)
     _APP = ('\n<link rel="manifest" href="studio-app.webmanifest">\n<link rel="apple-touch-icon" href="img/app-icon-180.png">'
             '\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">'
@@ -1004,7 +1007,7 @@ if os.environ.get("QUOTE_BUILDER", "1") == "1":
             '\n<meta name="theme-color" content="#4F6B6E">'
             '\n<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});</script>')
     _sh.copy(os.path.join(HERE, "nav.js"), os.path.join(OUT, "nav.js"))
-    for _f in ["quote-builder.html","invoice-builder.html","appointment-builder.html","projects-tracker.html","site-visit.html","planning-checklist.html","handover-pack.html","expenses-log.html","contacts-book.html","mailing-list.html","clear-records.html"]:
+    for _f in ["quote-builder.html","invoice-builder.html","appointment-builder.html","projects-tracker.html","site-visit.html","planning-checklist.html","handover-pack.html","expenses-log.html","build-costs.html","contacts-book.html","mailing-list.html","clear-records.html"]:
         _pth = os.path.join(OUT, _f); _h = open(_pth, encoding="utf-8").read()
         _t = '<meta name="robots" content="noindex, nofollow">'
         assert _t in _h, _f
@@ -1024,7 +1027,7 @@ if os.environ.get("QUOTE_BUILDER", "1") == "1":
         open(os.path.join(OUT, "cloud.js"), "w", encoding="utf-8").write(_cl)
         _sh.copy(os.path.join(HERE, "supabase.js"), os.path.join(OUT, "supabase.js"))
         _tag = '<meta name="robots" content="noindex, nofollow">'
-        for _f in ["quote-builder.html","invoice-builder.html","appointment-builder.html","projects-tracker.html","site-visit.html","planning-checklist.html","handover-pack.html","expenses-log.html","contacts-book.html","mailing-list.html","clear-records.html"]:
+        for _f in ["quote-builder.html","invoice-builder.html","appointment-builder.html","projects-tracker.html","site-visit.html","planning-checklist.html","handover-pack.html","expenses-log.html","build-costs.html","contacts-book.html","mailing-list.html","clear-records.html"]:
             _pth = os.path.join(OUT, _f); _h = open(_pth, encoding="utf-8").read()
             assert _tag in _h, _f
             _h = _h.replace(_tag, _tag + '\n<script src="supabase.js"></script>\n<script src="cloud.js"></script>', 1)

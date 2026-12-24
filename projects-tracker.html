@@ -601,6 +601,9 @@ window.addEventListener("hashchange", ()=>{ if (!jobFromHash()) sessionStorage.r
 const WORK = STAGES.filter(s=>s!=="Lost");                    // the 9 steps a job goes through
 const STEP_NEXT = {Enquiry:"Send a quote", Quoted:"Hear back on the quote", Appointed:"Get the letter signed and the deposit paid", Survey:"Do the site visit and survey", Concept:"Agree the concept with the client", Drawings:"Finish the drawings and submit planning", Submitted:"Wait for the planning decision", Decision:"Send the handover pack and balance invoice", Complete:""};
 const qOf = p => p.qref ? getJSON("sdq-all",{})[p.qref] : null;
+/* The latest build cost estimate saved for a job, from build-costs.html */
+const bcLine = p => { const x = (getJSON("sdb-all",[])||[]).filter(x=>x && !x.deleted && x.pid===p.id && x.hi).sort((a,b)=>(a.updated||"")<(b.updated||"")?1:-1)[0], c = x && x.where==="dg" ? "€" : "£";
+  return x ? `<p class="inv">Rough build cost <a href="${toolLink("build-costs.html",p)}">${c}${(+x.lo).toLocaleString("en-GB")} to ${c}${(+x.hi).toLocaleString("en-GB")}</a></p>` : ""; };
 const toolLink = (page, p) => `${page}#job=${encodeURIComponent(p.id)}`;
 /* Each milestone: the stage it belongs to, how we know it's done, where to do it, and where the job moves once it is */
 const MS = [
@@ -689,9 +692,9 @@ function drawJob(p){
    ${steps}
    <div class="jgrid"><div>${nextBox}${hrBox(p)}<div class="jbox"><h3>Checklist</h3><ul class="ms">${list}</ul></div></div>
    <div>
-    <div class="jbox"><h3>Money</h3><div class="kv2">Fee <b>${gbp(m.fee)}</b><br>Paid <b>${gbp(m.paid)}</b><br>${won||m.paid?`Still owed <b style="color:${m.owed?"#a4462f":"inherit"}">${gbp(m.owed)}</b><br>`:""}${p.qref?`Quote <b>${esc(p.qref)}</b>${q&&q.accepted?" (accepted)":q&&q.issued?" (sent)":" (draft)"}<br>`:""}</div><p class="inv">${inv}</p>${p.consultPaid?`<p class="inv"><b>Consultation paid ${gbp(p.consultPaid.amount)}</b>: take it off the first invoice</p>`:""}</div>
+    <div class="jbox"><h3>Money</h3><div class="kv2">Fee <b>${gbp(m.fee)}</b><br>Paid <b>${gbp(m.paid)}</b><br>${won||m.paid?`Still owed <b style="color:${m.owed?"#a4462f":"inherit"}">${gbp(m.owed)}</b><br>`:""}${p.qref?`Quote <b>${esc(p.qref)}</b>${q&&q.accepted?" (accepted)":q&&q.issued?" (sent)":" (draft)"}<br>`:""}</div>${bcLine(p)}<p class="inv">${inv}</p>${p.consultPaid?`<p class="inv"><b>Consultation paid ${gbp(p.consultPaid.amount)}</b>: take it off the first invoice</p>`:""}</div>
     <div class="jbox"><h3>Client</h3><div class="kv2">${p.email?`<a href="mailto:${esc(p.email)}">${esc(p.email)}</a><br>`:""}${p.phone?`<a href="tel:${esc(p.phone)}">${esc(p.phone)}</a><br>`:""}${p.found?`Found you via ${esc(p.found)}<br>`:""}${!p.email&&!p.phone?`<span class="sub">No contact details yet</span>`:""}</div>${calls.length?`<div style="margin-top:6px">${calls.map(x=>`<div class="call ${x.status==="cancelled"?"x":""}">${esc(x.kind)} · ${callWhen(x.start)}${x.paid?" · paid":""}</div>`).join(" ")}</div>`:""}</div>
-    <div class="jbox"><h3>Tools for this job</h3><div class="jtools"><a href="#" data-q="1">Quote</a><a href="${toolLink("appointment-builder.html",p)}">Appointment</a><a href="${toolLink("invoice-builder.html",p)}">Invoices</a><a href="${toolLink("site-visit.html",p)}">Site visit</a><a href="${toolLink("planning-checklist.html",p)}">Planning</a><a href="${toolLink("handover-pack.html",p)}">Handover</a></div></div>
+    <div class="jbox"><h3>Tools for this job</h3><div class="jtools"><a href="#" data-q="1">Quote</a><a href="${toolLink("build-costs.html",p)}">Build costs</a><a href="${toolLink("appointment-builder.html",p)}">Appointment</a><a href="${toolLink("invoice-builder.html",p)}">Invoices</a><a href="${toolLink("site-visit.html",p)}">Site visit</a><a href="${toolLink("planning-checklist.html",p)}">Planning</a><a href="${toolLink("handover-pack.html",p)}">Handover</a></div></div>
     ${p.notes?`<div class="jbox"><h3>Notes</h3><div style="white-space:pre-wrap;font-size:14px">${esc(p.notes)}</div></div>`:""}
    </div></div>`;
 }

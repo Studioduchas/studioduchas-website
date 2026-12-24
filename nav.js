@@ -2,7 +2,7 @@
 (() => {
   const GROUPS = [
     ["", [["projects-tracker.html", "Projects"]]],
-    ["Money", [["quote-builder.html", "Quotes"], ["appointment-builder.html", "Appointments"], ["invoice-builder.html", "Invoices"], ["expenses-log.html", "Expenses"]]],
+    ["Money", [["quote-builder.html", "Quotes"], ["build-costs.html", "Build costs"], ["appointment-builder.html", "Appointments"], ["invoice-builder.html", "Invoices"], ["expenses-log.html", "Expenses"]]],
     ["On site", [["site-visit.html", "Site visits"], ["planning-checklist.html", "Planning"], ["handover-pack.html", "Handover"]]],
     ["People", [["contacts-book.html", "Contacts"], ["mailing-list.html", "Mailing list"]]]
   ];

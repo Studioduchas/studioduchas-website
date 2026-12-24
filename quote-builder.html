@@ -146,6 +146,10 @@ ul.ni{margin:4px 0;padding-left:18px;font-size:13px;color:#4a4740}
     <p class="sub" style="margin-top:8px">For a discount, enter an amount in £ or a percentage like 10%.</p>
   </fieldset>
 
+  <fieldset><legend>Rough build cost</legend>
+    <div id="bcBox"></div>
+  </fieldset>
+
   <fieldset><legend>Payment</legend>
     <label class="chk" id="acctWrap"><input type="checkbox" id="acct"> Account client (first job done): nothing upfront, invoiced on completion, 30 days to pay</label>
     <label class="chk"><input type="checkbox" id="offFull"> Offer 5% off for paying in full upfront</label>
@@ -249,6 +253,14 @@ function bundleInterior(){
   if (b("lightmep").checked) ["lighting","mep"].forEach(id=>b(id).checked=false);
 }
 
+/* The build cost guide: shown to the client only when ticked, and never part of the fee */
+const bcText = b => [`A guide to what the building work could cost: ${b.what}.`, b.inc ? `It includes ${b.inc}.` : "", b.novat ? "No VAT is included, as most new houses are zero-rated." : "", `Based on published average prices in ${b.month}. Our fee is separate. This is not a builder's quote, so please get prices from at least three builders before you commit.`].filter(Boolean);
+function drawBc(){
+  $("bcBox").innerHTML = bc ? `<label class="chk"><input type="checkbox" data-bcshow ${bc.show?"checked":""}> Show it to the client <span class="p">${esc(bc.range)}</span></label><p class="sub">${esc(bc.what)}</p><button type="button" class="btn ghost small" data-bcdel="1">Take it off this quote</button> ` + bcLink("Change it") : `<p class="sub" style="margin-top:0">Optional. Work out a rough build cost, or a fee for an unusual job, and add it here.</p>` + bcLink("Open build costs");
+  applyLock();
+}
+const bcLink = t => `<a class="btn ghost small" href="build-costs.html${pid?"#job="+encodeURIComponent(pid):""}">${t}</a>`;
+
 function adhocRow(a, i){
   return `<div class="adhoc"><input type="text" placeholder="${a.kind==='d'?'Discount, e.g. Returning client':'Charge, e.g. Extra site visit'}" value="${esc(a.desc)}" data-ad="${i}" data-k="desc">
   <input type="text" placeholder="${a.kind==='d'?'£ or %':'£'}" value="${esc(a.amt)}" data-ad="${i}" data-k="amt">
@@ -257,9 +269,10 @@ function adhocRow(a, i){
 function drawAdhoc(){ $("adhocs").innerHTML = adhoc.map(adhocRow).join(""); }
 
 let osTouched = false;
+let bc = null;   // a build cost estimate attached from build-costs.html
 let pid = null, fromMsg = "", issued = "", accepted = "", replacedBy = "";
 function state(){
-  const st = {tier, adhoc, sel:{}, stg:{}, q:{}, pid, fromMsg, issued, accepted, replacedBy};
+  const st = {tier, adhoc, sel:{}, stg:{}, q:{}, pid, fromMsg, issued, accepted, replacedBy, bc: bc||undefined};
   ["client","co","email","addr","project","site","date","ref","note","hours","miles","upfront","valid"].forEach(k=>st[k]=$(k).value);
   st.osMap = $("osMap").checked; st.osTouched = osTouched;
   st.trade = $("trade").checked; st.acct = st.trade && $("acct").checked; if (st.acct) st.upfront = "0";
@@ -270,7 +283,7 @@ function state(){
   return st;
 }
 function load(st){
-  tier = st.tier||"f"; adhoc = st.adhoc||[]; pid = st.pid||null; fromMsg = st.fromMsg||""; issued = st.issued||""; accepted = st.accepted||""; replacedBy = st.replacedBy||"";
+  tier = st.tier||"f"; adhoc = st.adhoc||[]; bc = st.bc||null; pid = st.pid||null; fromMsg = st.fromMsg||""; issued = st.issued||""; accepted = st.accepted||""; replacedBy = st.replacedBy||"";
   ["client","co","email","addr","project","site","date","ref","note","hours","miles","upfront","valid"].forEach(k=>{ if(st[k]!==undefined) $(k).value=st[k]; });
   $("osMap").checked = !!st.osMap; osTouched = !!st.osTouched;
   $("trade").checked = !!st.trade; $("acct").checked = !!st.acct; if (st.co===undefined) $("co").value="";
@@ -352,6 +365,8 @@ function render(){
   <h2>Your quote</h2>
   <table><tr><th>Item</th><th class="a">Fee</th></tr>${rows}</table>
   <p class="small">No VAT is charged. The fee is fixed for the work described. Any extra work is agreed with you in writing first, at £${DATA.rate} an hour. ${DATA.tierNote[tier]}${tier==="f" && VISUAL_JOBS.some(id=>st.sel[id]) ? " "+DATA.tierNote.v : ""}</p>
+  ${bc && bc.show ? `<div class="offer"><div class="k">Rough build cost</div><p style="margin:4px 0;font-family:Fraunces,serif;font-size:20px">${esc(bc.range)}</p>
+  <p class="small" style="color:inherit;margin:0">${bcText(bc).map(esc).join(" ")}</p></div>` : ""}
   <h2>Payment</h2>
   <table>${up?`<tr><td>On acceptance, before work starts (${up}%)</td><td class="a">${gbp(total*up/100)}</td></tr>`:""}
   <tr><td>On completion (${100-up}%)</td><td class="a">${gbp(total*(100-up)/100)}</td></tr></table>
@@ -368,6 +383,7 @@ function render(){
   <p class="sign">Kind regards,<br>${SIGNHTML()}<br><span class="small">Architectural design · hello@studioduchas.com · studioduchas.com</span></p>
   <div class="foot"><span>Studio Dúchas · Northern Ireland</span><span>Quote ${esc(st.ref)}</span></div>`;
 
+  drawBc();
   linkBack(st, total);
   const sum = {ref:st.ref, trade:st.trade, acct:st.acct, co:st.trade?st.co:"", client:st.client, email:st.email, addr:st.addr, project:st.project, site:st.site, upfront:st.upfront===""?50:+st.upfront, offFull:st.offFull, offCash:st.offCash, total, lines:lines.map(l=>({name:l.name, amt:l.amt, stages:l.stages?l.stages.map(x=>({name:x.name, amt:price(x)})):undefined})), disc:calc().disc};
   keepQuote(st, total, sum);
@@ -394,7 +410,10 @@ ${items}
 
 Total fixed fee: ${gbp(total)} (no VAT is charged)
 Payment: ${up ? `${gbp(total*up/100)} (${up}%) on acceptance and ${gbp(total*(100-up)/100)} (${100-up}%) on completion` : "invoiced on completion, payable within 30 days"}
-Valid until: ${until}
+Valid until: ${until}${bc && bc.show ? `
+
+ROUGH BUILD COST
+${bc.range}. ${bcText(bc).join(" ")}` : ""}
 
 The fee is fixed for the work described. If anything extra is needed, we will agree the cost with you in writing before we do it.${(st.offFull||st.offCash)?`
 
@@ -419,6 +438,7 @@ ${sdSign(FN(), "hello@studioduchas.com")}`;
 // events
 $("f").addEventListener("input", e=>{
   if (issued && !e.target.closest(".keep")) return;
+  if (e.target.dataset.bcshow!==undefined && bc) bc = {...bc, show:e.target.checked};
   if (e.target.dataset.s) bundleInterior();
   if (e.target.id==="osMap") osTouched = true;
   if (e.target.id==="acct" && !e.target.checked) $("upfront").value = 50;
@@ -429,6 +449,7 @@ $("f").addEventListener("input", e=>{
 $("f").addEventListener("click", e=>{
   if (issued && e.target.dataset.t) return;
   if (e.target.dataset.t){ tier=e.target.dataset.t; render(); }
+  if (e.target.dataset.bcdel){ bc = null; render(); return; }
   if (e.target.dataset.del!==undefined){ adhoc.splice(+e.target.dataset.del,1); drawAdhoc(); render(); }
 });
 $("addCharge").onclick=()=>{adhoc.push({kind:"c",desc:"",amt:""}); drawAdhoc(); render();};
@@ -537,8 +558,25 @@ function startFromProject(){
   return true;
 }
 
+/* Sent here from build-costs.html: goes on the job's open quote, or a new version if that one is already sent */
+function startFromCosts(){
+  let f; try { f = JSON.parse(LS.getItem("sdb-to-quote")); } catch(e) { f = null; }
+  LS.setItem("sdb-to-quote", "null");
+  if (!f) return false;
+  const mine = Object.values(getAll()).filter(x => x.state && !x.replacedBy && (f.pid ? x.pid===f.pid : (x.state.bc||{}).id===f.id || (x.state.adhoc||[]).some(a=>a.bc===f.id))).sort((a,b)=>(a.updated||"")<(b.updated||"")?1:-1);
+  const draft = mine.find(x=>!x.issued && !x.accepted), sent = mine.find(x=>x.issued && !x.accepted), won = mine.some(x=>x.accepted);
+  if (draft) load(draft.state);
+  else if (sent && !won) { const st = JSON.parse(JSON.stringify(sent.state)); st.ref = nextRef(); st.date = new Date().toISOString().slice(0,10); st.issued = ""; st.fromMsg = ""; load(st); }
+  else { fresh(); pid = f.pid || null; ["client","email","project","site"].forEach(k=>$(k).value = f[k]||""); }
+  bumpRef();
+  if (f.fee) { const a = {kind:"c", desc:f.line, amt:String(f.fee), bc:f.id}, i = adhoc.findIndex(x=>x.bc===f.id); if (i<0) adhoc.push(a); else adhoc[i] = a; }
+  else adhoc = adhoc.filter(x=>x.bc!==f.id);
+  if (f.bc) bc = f.bc; else if (bc && bc.id===f.id) bc = null;
+  drawAdhoc();
+  return true;
+}
 const saved = LS.getItem("sdq-current");
-if (!(location.hash.includes("from=project") && startFromProject())) {
+if (!(location.hash.includes("from=costs") && startFromCosts()) && !(location.hash.includes("from=project") && startFromProject())) {
   if (saved) { try{ load(JSON.parse(saved)); }catch(e){ fresh(); } } else fresh();
 }
 const copyM = location.hash.match(/copy=([^&]+)/), openM = location.hash.match(/open=([^&]+)/);
