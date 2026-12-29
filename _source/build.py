@@ -315,7 +315,7 @@ home = f'''
 
 <section class="band-paper"><div class="wrap">
   <div class="grid-2" style="align-items:end"><div class="stack"><span class="eyebrow">Stay connected</span><h2>From the sketchbook</h2></div>
-  <div class="stack"><p class="muted">Drawings, materials and the places that inspire the work. New posts most weeks on Instagram.</p><a class="btn ghost" style="justify-self:start" href="{INSTAGRAM}" target="_blank" rel="noopener">Follow on Instagram</a><a class="link" style="justify-self:start" href="journal.html">Read the journal</a></div></div>
+  <div class="stack"><p class="muted">Drawings, materials and the places that inspire the work. New posts every week on Instagram.</p><a class="btn ghost" style="justify-self:start" href="{INSTAGRAM}" target="_blank" rel="noopener">Follow on Instagram</a><a class="link" style="justify-self:start" href="journal.html">Read the journal</a></div></div>
 </div></section>
 {REVIEWS_STRIP}
 {WHERE}
@@ -372,7 +372,7 @@ about = f'''
 <section class="band-slate"><div class="wrap grid-2" style="align-items:start">
   <div class="stack"><span class="say">Dúchas · noun · DOO-khas</span><p class="meaning">Heritage, birthright, and a sense of belonging to a place.</p></div>
   <div class="stack"><p>Every project starts with listening. We want to understand the site, its history and materials, and the people who will live with the result. From there we develop ideas through hand sketches, careful drawings and clear visuals, so you can see and feel a design before a single decision is fixed.</p>
-  <p>Based in Derry, we offer architectural visuals, concept design and planning drawings for homeowners and the trades and developers who work with them, across the North West and Donegal. The work is personal, considered and honest about what each stage involves.</p>
+  <p>Based in Derry, we offer architectural visuals, concept design and planning drawings for homeowners and the trades and developers who work with them, across the North West and Donegal. We keep the work personal and considered, and we're honest about what each stage involves.</p>
   <p>Good design should feel like it belongs. Our aim is to create spaces that respect where they come from and are ready for what comes next.</p></div>
 </div></section>
 
@@ -534,8 +534,8 @@ pricing = f'''
   </div>
   <div class="pgroup" id="extensions"><span class="eyebrow">02 · Planning Drawings</span><h2>Extensions and alterations</h2>
     {prow("Single-storey extension or dormer", "Survey, existing and proposed plans, elevations and sections, site and location plans.", "595", "950")}
-    {prow("Two-storey extension", "As above, for larger or two-storey additions.", "795", "1,550")}
-    {prow("Certificate of Lawfulness", "Drawings to confirm your project doesn't need full planning permission. For homes in Northern Ireland.", "395", "550")}
+    {prow("Two-storey extension", "Survey, existing and proposed plans, elevations and sections, site and location plans, for a two-storey addition.", "795", "1,550")}
+    {prow("Certificate of Lawfulness", "Drawings and an application asking the council to confirm in writing that your project doesn't need planning permission. For homes in Northern Ireland.", "395", "550")}
     {prow("Loft or garage conversion", "Survey, existing and proposed plans and elevations, and in Northern Ireland a Certificate of Lawfulness application if planning permission isn't needed. If your loft needs a dormer, see the dormer price above.", "395", "550")}
     {prow("Work already built without paperwork", "For homes in Northern Ireland, often before a sale. We draw what was built and prepare the application to put it right, either a Certificate of Lawfulness or retrospective planning permission. The council makes the decision, so approval can't be guaranteed. Building Control approval is separate.", "395", "550")}
     {prow("Remote drawings · no site visit", "For a single-storey extension or dormer. You send your measurements, photos and a rough sketch, and we draw existing and proposed plans and elevations, plus site and location plans, ready for you to submit. Submission and support can be added.", REMOTE[0], REMOTE[1])}
@@ -547,7 +547,7 @@ pricing = f'''
   </div>
   <div class="pgroup" id="surveys"><span class="eyebrow">04</span><h2>Surveys</h2>
     {prow("Measured survey of a house", "A site visit to measure your house, drawn up as existing floor plans and elevations, sent as PDF. For a typical house up to about 150 m². Already included in every extension and Certificate of Lawfulness job, except remote drawings.", SURVEY[0], SURVEY[1])}
-    <div class="prow"><div><h3>Topographical survey · add-on</h3><p class="muted">Can be added to any service above. A site survey sourced through the studio from a local surveyor, and checked before it's used as the base for your design. The price depends on the site and project.</p></div><div class="pp"><span class="now" style="font-size:22px">Priced at quote</span></div></div>
+    <div class="prow"><div><h3>Topographical survey · add-on</h3><p class="muted">Can be added to any service above. We arrange a site survey with a local surveyor and check it before we design from it. The price depends on the site and project.</p></div><div class="pp"><span class="now" style="font-size:22px">Priced at quote</span></div></div>
   </div>
   <div class="pgroup" id="interior"><span class="eyebrow">05</span><h2>Interior Plans</h2>
     <p class="muted" style="margin:0 0 20px">For a home up to about 150 m². Order one on its own or add it to any project. We need a floor plan to draw on: send us yours, or add a measured survey.</p>
@@ -588,12 +588,12 @@ projects = f'''
 </div></section>
 <section class="band-paper"><div class="wrap">
   <div class="cards">
-    {projcard(1, "Concept Design", "Project title", "A short description of the site, the brief and the design idea will go here.")}
-    {projcard(2, "Planning Drawings", "Project title", "A short description of the site, the brief and the design idea will go here.")}
-    {projcard(3, "Architectural Visuals", "Project title", "A short description of the site, the brief and the design idea will go here.")}
-    {projcard(4, "Concept Design", "Project title", "A short description of the site, the brief and the design idea will go here.")}
-    {projcard(5, "Planning Drawings", "Project title", "A short description of the site, the brief and the design idea will go here.")}
-    {projcard(6, "Architectural Visuals", "Project title", "A short description of the site, the brief and the design idea will go here.")}
+    {projcard(1, "Concept Design", "Project coming soon", "Drawings, photos and the story behind the design will be added here.")}
+    {projcard(2, "Planning Drawings", "Project coming soon", "Drawings, photos and the story behind the design will be added here.")}
+    {projcard(3, "Architectural Visuals", "Project coming soon", "Drawings, photos and the story behind the design will be added here.")}
+    {projcard(4, "Concept Design", "Project coming soon", "Drawings, photos and the story behind the design will be added here.")}
+    {projcard(5, "Planning Drawings", "Project coming soon", "Drawings, photos and the story behind the design will be added here.")}
+    {projcard(6, "Architectural Visuals", "Project coming soon", "Drawings, photos and the story behind the design will be added here.")}
   </div>
   <div class="btn-row" style="margin-top:48px"><a class="btn" href="{INSTAGRAM}" target="_blank" rel="noopener">Follow the studio on Instagram</a></div>
 </div></section>
@@ -709,7 +709,7 @@ trade = f'''
 <section class="band-paper"><div class="wrap">
   <div class="stack" style="max-width:640px"><span class="eyebrow">Who it's for</span><h2>Built around how you work</h2></div>
   <div class="tcards">
-    <div class="tcard"><span class="num">01</span><h3>Developers and self-build companies</h3><p class="muted">Outline, full planning and reserved matters drawings for single plots and small sites, with house types drawn once and reused across plots.</p></div>
+    <div class="tcard"><span class="num">01</span><h3>Developers and self-build companies</h3><p class="muted">Outline, full planning and reserved matters drawings for single plots and small sites, with house types designed once and adapted for each plot.</p></div>
     <div class="tcard"><span class="num">02</span><h3>Builders and contractors</h3><p class="muted">Planning drawings and Certificates of Lawfulness for your customers' extensions and alterations, plus lighting and M&amp;E position plans for your electrician and plumber to price from.</p></div>
     <div class="tcard"><span class="num">03</span><h3>Interior designers and showrooms</h3><p class="muted">Concept and photoreal visuals of kitchens, bathrooms and interiors that help your clients say yes, with layout, lighting and M&amp;E plans to match.</p></div>
     <div class="tcard"><span class="num">04</span><h3>Estate agents</h3><p class="muted">A pack for homes with room to grow: a measured floor plan and one sketch of what the property could be, so buyers can picture it. The sketch is an idea, not a planning permission.</p></div>
@@ -724,7 +724,7 @@ trade = f'''
   <div class="stack">
     <div class="bundle"><div><h3>More than one plot or house type</h3><p class="muted">Once a house type is designed, we can adapt it for other plots on the same site, so each extra plot costs less. Interior plans for several homes also cost less each when ordered together.</p></div></div>
     <div class="bundle"><div><h3>Visual packs</h3><p class="muted">Several concept or photoreal images of one project, priced together for less than buying them one at a time.</p></div></div>
-    <div class="bundle"><div><h3>Repeat work</h3><p class="muted">Regular work through the year gets better rates. The more we work together, the better it gets.</p></div></div>
+    <div class="bundle"><div><h3>Repeat work</h3><p class="muted">Regular work through the year gets better rates.</p></div></div>
     <div class="bundle"><div><h3>Small developments</h3><p class="muted">Site layout, house types, plot drawings and the planning application priced as parts, instead of a full fee per house. Larger schemes are quoted individually.</p></div></div>
     <p class="muted" style="font-size:14px">Trade quotes never cost more than the homeowner prices on the <a href="pricing.html">pricing page</a>. Once agreed, the quote is fixed. Council fees, Ordnance Survey maps, surveys, engineers and specialist reports are extra, and Building Regulations drawings can be discussed case by case. A trade price sheet comes with your trade account.</p>
   </div>
@@ -936,7 +936,7 @@ if os.environ.get("QUOTE_BUILDER", "1") == "1":
         {"id": "xrm", "name": "Extra plot or house type, reserved matters", "f": 1036, "s": 1560, "qty": 1, "trade": 1, "plan": 1, "inc": "Same site and same instruction as the first house"}]},
       {"name": "Trade: development package, up to 10 homes (enter how many)", "trade": 1, "items": [
         {"id": "dlayout", "name": "Site layout", "f": 65, "s": 65, "qty": 1, "min": 595, "unit": "plot", "trade": 1, "inc": "Layout and location plans showing every plot, access and parking"},
-        {"id": "dnew", "name": "New house type", "f": 625, "s": 625, "qty": 1, "trade": 1, "inc": "Designed for the site and reused across plots"},
+        {"id": "dnew", "name": "New house type", "f": 625, "s": 625, "qty": 1, "trade": 1, "inc": "Designed for the site and adapted for other plots"},
         {"id": "dexist", "name": "Your existing house type", "f": 295, "s": 295, "qty": 1, "trade": 1, "inc": "Your own standard type drawn up for planning"},
         {"id": "dplot", "name": "Plot drawings", "f": 75, "s": 75, "qty": 1, "unit": "plot", "trade": 1, "inc": "Handing, levels and boundaries for each plot"},
         {"id": "dapp", "name": "Application pack", "f": 425, "s": 425, "qty": 1, "os": 1, "trade": 1, "inc": "Forms, design statement, submission and liaison until a decision"}]},

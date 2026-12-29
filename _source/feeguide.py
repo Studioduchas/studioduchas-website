@@ -28,7 +28,7 @@ PACKAGES = [
    ("Planning drawings", 565, 850, ["Floor plans, elevations, sections and site layout", "Design statement where needed"]),
    ("Submission and support", 200, 300, ["Forms and submission", "Liaison until a decision"]),
  ]),
- ("clopud", "Certificate of Lawfulness", "Confirms your project doesn't need full planning permission.", [
+ ("clopud", "Certificate of Lawfulness", "Confirms in writing that your project doesn't need planning permission.", [
    ("Survey and check", 125, 175, ["Site visit and measured survey", "Check against permitted development rules"]),
    ("Drawings", 200, 275, ["Existing and proposed plans and elevations", "Site and location plans"]),
    ("Submission", 70, 100, ["Forms and submission", "Liaison until the certificate is issued"]),

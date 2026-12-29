@@ -80,6 +80,8 @@ ARTICLES = [
   "service": "planning", "cta": "See planning drawings"},
 ]
 
+ARTICLES.sort(key=lambda a: a["date"], reverse=True)  # newest first, whatever order they were added in
+
 def _d(s): return datetime.date.fromisoformat(s).strftime("%-d %B %Y")
 
 def build(OUT, HERE, page, CTA):
