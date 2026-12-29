@@ -7,7 +7,7 @@
   let ls; try { ls = window.localStorage; ls.getItem("x"); } catch(e) { return; }
   const REF = SB_URL.replace(/^https:\/\//,"").split(".")[0];
   const TOKEN = "sb-" + REF + "-auth-token";
-  const SYNC = /^(sda-all|sda-current|sdb-all|sdb-rates|sdc-contacts|sdh-current|sdi-all|sdi-current|sdi-me|sdi-n-\d{4}|sdcn-n-\d{4}|sdn-all|sdn-current|sdp-current|sdp-jobs|sdq-all|sdq-current|sdq-n-\d{4}|sdq-summary|sdr-reviews|sdt-hours|sdt-projects|sdt-rate)$/;
+  const SYNC = /^(sda-all|sda-current|sdb-all|sdb-rates|sdc-contacts|sdh-current|sdi-all|sdi-current|sdi-me|sdi-n-\d{4}|sdcn-n-\d{4}|sdn-all|sdn-current|sdp-current|sdp-jobs|sdq-all|sdq-current|sdq-n-\d{4}|sdq-summary|sdr-reviews|sdt-hours|sdt-n-\d{4}|sdt-projects|sdt-rate)$/;
   const META = "sd-sync-meta", CONTACTS = "sdc-contacts", LISTS = {"sdc-contacts": "sd-contacts", "sdt-hours": "sd-hours", "sdb-all": "sd-costs"}, CLEARED = "sd-cleared", SEEN = "sd-cleared-seen";
   const getMeta = () => { try { return JSON.parse(ls.getItem(META)) || {}; } catch(e) { return {}; } };
   const origSet = Storage.prototype.setItem;
