@@ -34,7 +34,9 @@ legend{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--
 label.f{display:block;font-size:12px;color:#6b665d;margin:8px 0 3px}
 input[type=text],input[type=email],input[type=date],input[type=number],textarea{width:100%;font:inherit;padding:7px 9px;border:1px solid var(--stone);border-radius:6px;background:#fff}
 textarea{min-height:70px;resize:vertical}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row2>*{min-width:0}
+/* iPhone date boxes ignore width:100% unless their own styling is off */
+@supports (-webkit-touch-callout:none){input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;min-height:2.55em}input[type=date]::-webkit-date-and-time-value{text-align:left}}
 .chk{display:flex;gap:8px;align-items:flex-start;padding:5px 0;cursor:pointer}
 .chk input{margin-top:3px;flex:none;accent-color:var(--slate)}
 .chk .p{margin-left:auto;white-space:nowrap;color:var(--slate);font-weight:600}
@@ -230,6 +232,14 @@ body.onjob .top,body.onjob #views,body.onjob #stats,body.onjob #board,body.onjob
 .regs button.on{background:var(--oak);border-color:var(--oak);color:var(--lime)}
 body.onjob #regs{display:none!important}
 .fhint{font-size:13px;color:#4a4740;margin:5px 0 0}.fhint:empty{display:none}.fhint.bad{color:#a4462f;font-weight:700}
+#mp{display:none;position:fixed;inset:0;z-index:12;background:var(--lime);flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#mp.on{display:flex}
+#mp .mph{padding:12px 16px}#mp .mph h2{font-size:22px;margin:0 0 4px}#mp .mph p{margin:2px 0 0;font-size:14px}#mpSay{min-height:3em}
+#mpErr:empty,#mpFor:empty{display:none}#mpErr{color:#a4462f;font-weight:700}
+#mp .mpw{position:relative;flex:1;min-height:0}#mpMap{position:absolute;inset:0}
+#mpPin{position:absolute;left:50%;top:50%;width:34px;height:44px;margin:-43px 0 0 -17px;z-index:800;pointer-events:none}
+#mp .mpb{display:flex;gap:8px;padding:12px 16px}#mp .mpb .btn:disabled{opacity:.45;cursor:default}
+html:has(#mp.on) #sdPill{display:none}
 .geob{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .jtools{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .jtools a{font-size:13.5px;text-decoration:none;color:var(--oak);background:var(--lime);border-radius:6px;padding:8px 10px}
@@ -293,7 +303,7 @@ button.hrow{cursor:pointer}.hrow .n{font-weight:700}.hrow small{display:block;fo
   <div class="row2"><div><label class="f" for="e_pcode">Postcode or Eircode</label><input type="text" id="e_pcode" placeholder="BT48 0AA or F91 X1Y2" autocapitalize="characters" autocomplete="off"></div><div><label class="f" for="e_region">NI or ROI</label><select id="e_region"><option value="">Not sure yet</option><option value="ni">Northern Ireland</option><option value="roi">Republic of Ireland</option></select></div></div>
   <p class="fhint" id="regNote" role="status"></p>
   <label class="f" for="e_geo">Map coordinates (optional)</label><input type="text" id="e_geo" placeholder="54.99721, -7.30917" autocomplete="off">
-  <div class="geob"><a class="btn ghost small" id="geoFind" href="https://www.google.com/maps" target="_blank" rel="noopener">Find on Google Maps</a><button type="button" class="btn ghost small" id="geoMe">I'm on site: use my location</button></div>
+  <div class="geob"><button type="button" class="btn small" id="geoPick">Pick on a map</button><a class="btn ghost small" id="geoFind" href="https://www.google.com/maps" target="_blank" rel="noopener">Find on Google Maps</a><button type="button" class="btn ghost small" id="geoMe">I'm on site: use my location</button></div>
   <p class="fhint" id="geoNote" role="status"></p>
   <div class="row2"><div><label class="f">How they found you</label><select id="e_found" style="width:100%;padding:7px;font:inherit;border:1px solid var(--stone);border-radius:6px"><option value="">Not known</option><option>Instagram</option><option>Facebook</option><option>Google search</option><option>Recommended by someone</option><option>A builder or trade partner</option><option>Saw my work or a sign</option><option>Other</option></select></div><div><label class="f">Fixed fee (£)</label><input type="number" id="e_fee" min="0" step="0.01"></div></div>
   <input type="hidden" id="e_qref"><p class="sub" id="edQuote" style="margin:8px 0 0"></p>
@@ -317,6 +327,12 @@ button.hrow{cursor:pointer}.hrow .n{font-weight:700}.hrow small{display:block;fo
     <button type="button" class="btn ghost" id="delP" style="margin-left:auto;color:#a4462f;border-color:#a4462f">Delete</button>
   </div>
 </div></div>
+
+<div id="mp" role="dialog" aria-modal="true" aria-labelledby="mpH">
+  <div class="mph"><h2 id="mpH">Find the house</h2><p id="mpFor" style="font-weight:700"></p><p id="mpSay" role="status"></p><p id="mpErr" role="alert"></p></div>
+  <div class="mpw"><div id="mpMap"></div><svg id="mpPin" viewBox="0 0 34 44" aria-hidden="true"><path d="M17 43C17 43 32 27 32 16A15 15 0 0 0 2 16C2 27 17 43 17 43Z" fill="#a4462f" stroke="#fff" stroke-width="2"/><circle cx="17" cy="16" r="5.5" fill="#fff"/></svg></div>
+  <div class="mpb"><button type="button" class="btn" id="mpUse">Use this spot</button><button type="button" class="btn ghost" id="mpCancel">Cancel</button></div>
+</div>
 
 <div id="hr"><form id="hrForm" autocomplete="off">
   <h2 style="font-size:22px;margin-bottom:4px" id="hrTitle">Log hours</h2>
@@ -367,7 +383,12 @@ let region = LS.getItem("sdt-region") || "";
 const regOf = p => sdPlace.region(p) || "none";
 const shown = () => region ? P.filter(p=>regOf(p)===region) : P;
 const regTag = p => { const r = sdPlace.region(p); return `<span class="rg ${r||"no"}">${sdPlace.tag(r)||"NI or ROI?"}</span>`; };
-const mapUrl = q => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+/* In the iPhone home-screen app a web link to Google Maps opens a blank page over this one before the Maps app takes over,
+   and it's still there when you come back. Google's own app link goes straight to the app instead. */
+const HOMEAPP = navigator.standalone === true;
+const mapUrl = q => HOMEAPP ? "comgooglemaps://?q=" + encodeURIComponent(q) : "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+const mapTarget = HOMEAPP ? "" : ' target="_blank" rel="noopener"';
+if (HOMEAPP) { $("geoFind").removeAttribute("target"); }
 const save = () => LS.setItem("sdt-projects", JSON.stringify(P));
 
 /* ---------- enquiry numbers ----------
@@ -580,7 +601,7 @@ const geoHref = () => { const g = readGeo($("e_geo").value), a = edSite(); $("ge
 $("geoFind").addEventListener("click", e=>{
   const {g, a} = geoHref(); edKeep();
   if (!g && !a) { e.preventDefault(); geoSay("Add the address or postcode first.", true); return; }
-  if (!g) geoSay("In Google Maps, press and hold on the house (or right-click on a computer), copy the two numbers, then come back and paste them above.");
+  if (!g) geoSay("In Google Maps, press and hold on the house (or right-click on a computer), copy the two numbers, then come back and paste them above."+(HOMEAPP?" If nothing opened, the Google Maps app isn't installed: use Pick on a map instead.":""));
 });
 $("geoMe").onclick = ()=>{
   if (!navigator.geolocation) { geoSay("This device can't share its location.", true); return; }
@@ -589,6 +610,54 @@ $("geoMe").onclick = ()=>{
     $("e_geo").value = r.coords.latitude.toFixed(5)+", "+r.coords.longitude.toFixed(5); edKeep(); if (geoCheck()) geoSay(`Added, accurate to about ${Math.round(r.coords.accuracy)} m. Tap Save to keep it.`); },
     x=>{ if (editing===forP) geoSay(x.code===1 ? "Location is blocked for this site. Allow it in your browser or phone settings, then try again." : "We couldn't get your location. Try again outside.", true); }, {enableHighAccuracy:true, timeout:20000, maximumAge:0});
 };
+/* ---------- pick the site on a map, inside the form (Dec 2026) ----------
+   Never leaves the page, so it can't blank the iPhone home-screen app. Map: OpenStreetMap, through Leaflet.
+   There is no address search: free lookups can't be used for client addresses, so it opens on the town and you move to the house.
+   Town positions are approximate and only choose where the map opens. */
+const MP_T = {Derry:[54.997,-7.319],Londonderry:[54.997,-7.319],Waterside:[54.99,-7.29],Belfast:[54.597,-5.93],Holywood:[54.64,-5.83],Bangor:[54.654,-5.669],Donaghadee:[54.643,-5.537],Newtownards:[54.592,-5.697],Ballynahinch:[54.402,-5.897],Dromore:[54.414,-6.151],Hillsborough:[54.462,-6.084],Lisburn:[54.512,-6.044],Crumlin:[54.622,-6.214],Downpatrick:[54.328,-5.715],Castlewellan:[54.257,-5.941],Banbridge:[54.349,-6.271],Newcastle:[54.211,-5.892],Newry:[54.176,-6.339],Newtownabbey:[54.66,-5.908],Carrickfergus:[54.716,-5.806],Ballyclare:[54.752,-6.0],Larne:[54.853,-5.811],Antrim:[54.716,-6.215],Ballymena:[54.864,-6.276],Magherafelt:[54.755,-6.607],Maghera:[54.843,-6.671],Limavady:[55.053,-6.946],Dungiven:[54.928,-6.924],Eglinton:[55.027,-7.18],Claudy:[54.91,-7.153],Ballykelly:[55.044,-7.02],Coleraine:[55.132,-6.668],Ballymoney:[55.071,-6.51],Ballycastle:[55.205,-6.243],Portstewart:[55.182,-6.714],Portrush:[55.204,-6.653],Bushmills:[55.205,-6.522],Armagh:[54.35,-6.655],Portadown:[54.423,-6.444],Craigavon:[54.447,-6.388],Lurgan:[54.463,-6.335],Caledon:[54.35,-6.837],Aughnacloy:[54.415,-6.975],Dungannon:[54.503,-6.77],Enniskillen:[54.344,-7.632],Belleek:[54.479,-8.091],Fivemiletown:[54.378,-7.315],Clogher:[54.41,-7.173],Augher:[54.43,-7.139],Omagh:[54.6,-7.3],Cookstown:[54.643,-6.745],Castlederg:[54.707,-7.594],Strabane:[54.827,-7.463],
+ Letterkenny:[54.95,-7.734],Buncrana:[55.136,-7.456],Carndonagh:[55.25,-7.263],Moville:[55.189,-7.04],Lifford:[54.832,-7.478],Ballybofey:[54.799,-7.79],Ramelton:[55.037,-7.649],Milford:[55.088,-7.698],Dunfanaghy:[55.183,-7.97],Donegal:[54.654,-8.11],Bundoran:[54.478,-8.281],Ballyshannon:[54.501,-8.19],Dungloe:[54.95,-8.36],Killybegs:[54.636,-8.44],Sligo:[54.271,-8.476],Strandhill:[54.27,-8.6],Rosses:[54.306,-8.565],Tubbercurry:[54.054,-8.729],Ballymote:[54.09,-8.517],Manorhamilton:[54.306,-8.177],Leitrim:[53.947,-8.09],Cavan:[53.991,-7.36],Monaghan:[54.249,-6.968],Dundalk:[54.004,-6.405],Ballina:[54.115,-9.155],Mayo:[53.855,-9.3],Roscommon:[53.628,-8.189],Galway:[53.274,-9.049],Longford:[53.727,-7.793],Dublin:[53.348,-6.26],Cork:[51.898,-8.475],Limerick:[52.664,-8.623],Waterford:[52.259,-7.11]};
+const MP_BT = {18:"Holywood",19:"Bangor",20:"Bangor",21:"Donaghadee",22:"Newtownards",23:"Newtownards",24:"Ballynahinch",25:"Dromore",26:"Hillsborough",27:"Lisburn",28:"Lisburn",29:"Crumlin",30:"Downpatrick",31:"Castlewellan",32:"Banbridge",33:"Newcastle",34:"Newry",35:"Newry",36:"Newtownabbey",37:"Newtownabbey",38:"Carrickfergus",39:"Ballyclare",40:"Larne",41:"Antrim",42:"Ballymena",43:"Ballymena",44:"Ballymena",45:"Magherafelt",46:"Maghera",47:"Waterside",48:"Derry",49:"Limavady",51:"Coleraine",52:"Coleraine",53:"Ballymoney",54:"Ballycastle",55:"Portstewart",56:"Portrush",57:"Bushmills",60:"Armagh",61:"Armagh",62:"Portadown",63:"Portadown",64:"Craigavon",65:"Craigavon",66:"Lurgan",67:"Lurgan",68:"Caledon",69:"Aughnacloy",70:"Dungannon",71:"Dungannon",74:"Enniskillen",75:"Fivemiletown",76:"Clogher",77:"Augher",78:"Omagh",79:"Omagh",80:"Cookstown",81:"Castlederg",82:"Strabane",92:"Enniskillen",93:"Belleek",94:"Enniskillen"};
+const MP_EIR = {F91:"Sligo",F92:"Letterkenny",F93:"Lifford",F94:"Ballybofey",F56:"Ballymote",F26:"Ballina",H12:"Cavan",H18:"Monaghan",H91:"Galway",A91:"Dundalk",N39:"Longford",F42:"Roscommon"};
+/* Where to open: the saved spot, else a town named in the address, else the postcode or Eircode area */
+function mpStart(){
+  const g = readGeo($("e_geo").value); if (g) return {at:g.split(", ").map(Number), z:18, town:""};
+  const t = $("e_addr").value.replace(/\b[\w'’]+\s+(road|rd|street|st|park|avenue|ave|drive|lane|terrace|close|crescent|court|place|way|gardens|heights)\b/gi, " "), pc = sdPlace.postcode($("e_pcode").value);
+  const named = Object.keys(MP_T).map(n=>[n, t.search(new RegExp("\\b"+n+"\\b","i"))]).filter(x=>x[1]>=0).sort((a,b)=>a[1]-b[1])[0];
+  const bt = (pc.match(/^BT(\d+) /)||[])[1], town = named ? named[0] : bt ? (+bt<=17 ? "Belfast" : MP_BT[bt]) : MP_EIR[pc.slice(0,3)];
+  return town ? {at:MP_T[town], z:14, town:town==="Waterside"?"the Waterside":town} : {at:[54.6,-7.4], z:8, town:""};
+}
+let mpMap = null, mpLoad = null;
+const mpLib = () => mpLoad = mpLoad || new Promise((ok,no)=>{
+  const c = document.createElement("link"); c.rel = "stylesheet"; c.href = "leaflet.css"; document.head.appendChild(c);
+  const s = document.createElement("script"); s.src = "leaflet.js"; s.onload = ok; s.onerror = ()=>{ mpLoad = null; no(); }; document.head.appendChild(s); });
+const mpClose = () => { $("mp").classList.remove("on"); $("geoPick").focus(); };
+$("geoPick").onclick = async ()=>{
+  geoSay("Opening the map…");
+  try { await mpLib(); } catch(e) { geoSay("The map couldn't load. Check your connection and try again.", true); return; }
+  geoSay(""); $("mp").classList.add("on");
+  const s = mpStart(), look = [$("e_addr").value.trim(), $("e_pcode").value.trim()].filter(Boolean).join(", ");
+  $("mpFor").textContent = look ? "Looking for: " + look : "";
+  $("mpErr").textContent = "";
+  if (!mpMap) {
+    mpMap = L.map("mpMap", {zoomControl:true, maxBounds:[[49,-12],[61,3]]});
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'})
+      .on("tileerror", ()=>{ $("mpErr").textContent = "Some of the map couldn't load. Check your connection."; }).on("load", ()=>{ $("mpErr").textContent = ""; }).addTo(mpMap);
+    mpMap.attributionControl.setPrefix(false);
+    mpMap.on("click", e=>mpMap.setView(e.latlng, Math.max(mpMap.getZoom(), 17)));
+    mpMap.on("zoomend moveend", mpReady);
+    if (window.ResizeObserver) new ResizeObserver(()=>mpMap.invalidateSize({animate:false})).observe($("mpMap"));   // keeps the pin on the true centre
+  }
+  mpMap.invalidateSize(); mpMap.setView(s.at, s.z, {animate:false}); mpTown = s.town; mpReady();
+};
+let mpTown = "";
+/* Only a close-up view can be saved, so the middle of a town never ends up as the site */
+function mpReady(){
+  const near = mpMap.getZoom() >= 16; $("mpUse").disabled = !near;
+  $("mpSay").textContent = near ? "Put the pin on the house, then tap Use this spot." : (mpTown ? `The map opens on ${mpTown}. ` : "") + "Move and zoom in until you can see the house.";
+}
+$("mpUse").onclick = ()=>{ mpMap.invalidateSize({animate:false}); const c = mpMap.getCenter(); $("e_geo").value = c.lat.toFixed(5)+", "+c.lng.toFixed(5); mpClose(); if (geoCheck()) geoSay("Added from the map. Tap Save to keep it."); geoHref(); edKeep(); };
+$("mpCancel").onclick = mpClose;
+
 function commit(){
   if (!geoCheck()) { $("e_geo").focus(); return false; }
   FIELDS.forEach(k=>editing[k]=$("e_"+k).value.trim());
@@ -798,7 +867,7 @@ function moveTo(p, to, why){
 }
 function siteBox(p){
   const a = sdPlace.parts(p), r = sdPlace.region(p);
-  return `<div class="jbox"><h3>Site</h3><div class="kv2">${a.addr?`${esc(a.addr)}<br>`:""}${a.pcode?`<b>${esc(a.pcode)}</b><br>`:""}${r?`${sdPlace.name(r)}<br>`:""}${p.geo?`${esc(p.geo)}<br>`:""}${!a.addr&&!a.pcode?`<span class="sub">No address yet</span><br>`:""}${p.geo||p.site?`<a href="${esc(mapUrl(p.geo||[p.site,sdPlace.name(r)].filter(Boolean).join(", ")))}" target="_blank" rel="noopener">Open in Google Maps</a>`:""}</div>
+  return `<div class="jbox"><h3>Site</h3><div class="kv2">${a.addr?`${esc(a.addr)}<br>`:""}${a.pcode?`<b>${esc(a.pcode)}</b><br>`:""}${r?`${sdPlace.name(r)}<br>`:""}${p.geo?`${esc(p.geo)}<br>`:""}${!a.addr&&!a.pcode?`<span class="sub">No address yet</span><br>`:""}${p.geo||p.site?`<a href="${esc(mapUrl(p.geo||[p.site,sdPlace.name(r)].filter(Boolean).join(", ")))}"${mapTarget}>Open in Google Maps</a>`:""}</div>
     ${r?"":`<p style="margin:10px 0 6px;font-size:14px">Which side of the border is it?</p><div class="geob" style="margin:0"><button type="button" class="btn small" data-reg="ni">Northern Ireland</button><button type="button" class="btn small" data-reg="roi">Republic of Ireland</button></div>`}</div>`;
 }
 function drawJob(p){
