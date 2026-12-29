@@ -142,6 +142,9 @@ LEGAL_PAGES = ("legal.html", "terms.html", "privacy.html", "accessibility.html")
 
 PH = '<div class="ph" role="img" aria-label="Image coming soon"><img src="img/logo-stacked-lime.svg" alt=""></div>'
 SLOT_PREFIX = {"index.html": "HOME", "about.html": "ABOUT", "services.html": "SERV", "projects.html": "PROJ", "trade.html": "TRADE", "house-extensions.html": "EXT", "new-homes.html": "NEW"}
+# HOME-01 (the old hero panel) was retired on 29 Dec 2026, so home codes start at 02 and stay the same.
+SLOT_START = {"index.html": 2}
+
 def slots(fname, body):
     """Give each picture placeholder its slot code (HOME-01...). If website-source/photos/<CODE>.jpg exists, show the photo instead."""
     pre = SLOT_PREFIX.get(fname)
@@ -152,7 +155,7 @@ def slots(fname, body):
         for ln in open(ap, encoding="utf-8"):
             if ":" in ln: k, v = ln.split(":", 1); alts[k.strip().upper()] = v.strip()
     parts = body.split(PH); out = parts[0]
-    for i, rest in enumerate(parts[1:], 1):
+    for i, rest in enumerate(parts[1:], SLOT_START.get(fname, 1)):
         code = f"{pre}-{i:02d}"
         src = os.path.join(HERE, "photos", code + ".jpg")
         if os.path.exists(src):
@@ -284,14 +287,13 @@ REVIEWS_STRIP = ('<section><div class="wrap"><div class="stack" style="max-width
     + '</div></div></section>') if REVIEWS else ""
 
 home = f'''
-<section class="hero"><div class="wrap grid-2">
+<section class="hero band-slate hero-slate"><div class="wrap">
   <div class="stack">
-    <span class="eyebrow">Studio Dúchas · Architectural design in Derry</span>
+    <span class="eyebrow">Architectural design · Derry</span>
     <h1>Rooted in heritage. Designed for place.</h1>
     <p class="lead">Architectural design, visuals and planning drawings for homes, extensions and the places people care about, across Derry, the North West and Donegal.</p>
-    <div class="btn-row" style="margin-top:8px"><a class="btn" href="contact.html">Start a conversation</a><a class="btn ghost" href="services.html">See services</a></div>
+    <div class="btn-row" style="margin-top:8px"><a class="btn light" href="contact.html">Start a conversation</a><a class="btn ghost" href="services.html">See services</a></div>
   </div>
-  <figure style="margin:0"><div class="ph" role="img" aria-label="Image coming soon"><img src="img/logo-stacked-lime.svg" alt=""></div></figure>
 </div></section>
 
 <section class="band-paper"><div class="wrap">

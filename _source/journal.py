@@ -5,6 +5,21 @@
 import html, os, shutil, datetime
 
 ARTICLES = [
+ {"slug": "garage-conversion-the-room-you-already-own", "date": "2026-12-23", "title": "Garage conversions: the room you already own",
+  "summary": "Plenty of garages hold a lawnmower and some boxes but no car. Here's what it takes to turn one into a proper room.",
+  "alt": "Example sketch: a garage plan with a car and boxes behind an up-and-over door, and an arrow to the same space converted into a warm room with a sofa, a desk, storage and a new wall with a window.",
+  "body": """<p>A lot of garages in Northern Ireland hold a lawnmower, some boxes and no car. Converting one can give you a snug, a home office, a playroom or a guest room without building an extension.</p>
+<h2>The usual moves</h2>
+<ul><li>Swap the up-and-over door for a wall and a window</li>
+<li>Insulate the floor, walls and roof</li>
+<li>Raise or level the floor and get the damp-proofing right</li>
+<li>Think about light, heat and how you get in from the house</li></ul>
+<h2>Make it feel like part of the house</h2>
+<p>The difference between a converted garage and a real room is usually in the details: a floor level with the rest of the house, a window that lines up with the others on the front, and a door from the hall rather than through the utility room. Getting those right at the drawing stage costs very little.</p>
+<h2>Permission and approval</h2>
+<p>Whether you need planning permission depends on the house and the changes. Turning a garage into a room for your own house is often mostly internal work, but check the original permission for your house first, because some have conditions that limit changes. The new front wall and window can matter too. Building Control approval is normally needed, so it's worth checking early.</p>
+<p>We can check what applies to your house and prepare the drawings you need.</p>""",
+  "href": "house-extensions.html", "cta": "See extensions and conversions"},
  {"slug": "extension-planning-permission-northern-ireland", "date": "2026-12-22", "title": "Do I need planning permission for an extension in Northern Ireland?",
   "summary": "Often you don't, if the extension stays within set limits. Here are the main ones in plain English, and how to get the answer in writing.",
   "alt": "Diagram: a house plan with three rear extension limits. Single storey on a detached house up to 4 metres, single storey on other houses up to 3 metres, and two storey up to 3 metres.",

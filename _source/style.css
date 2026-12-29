@@ -311,3 +311,8 @@ details.stages .pp .now{font-size:22px}
 .eyebrow,.spec dt,.sub-h,.stg .sn,.sline li.end,.legal .n,.card .num,.tcard .num{color:#7A6040}
 .band-slate .eyebrow,.aside-card .eyebrow,.founding .eyebrow,.say{color:#E4DFD4}
 .soon,.sline li.off .lbl{color:#6E6A61}
+.hero-slate{padding-block:clamp(56px,9vw,120px)}
+.hero-slate h1{color:var(--lime);max-width:14ch}
+.hero-slate .lead{color:var(--lime);opacity:.9;max-width:52ch}
+.hero-slate .btn.ghost{color:var(--lime);border-color:var(--lime)}
+.hero-slate .btn.ghost:hover{background:var(--lime);color:var(--slate)}
