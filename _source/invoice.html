@@ -196,7 +196,8 @@ function depositFor(){ const q = quote ? quote.ref : $("qref").value; if(!q) ret
   const L = Object.values(getJSON("sdi-all",{})).filter(i=>i.type==="dep" && i.qref===q).sort((a,b)=>a.num<b.num?1:-1); return L.find(i=>i.paid) || L[0] || null; }
 function warnings(s){
   const w = [];
-  if (/donegal|\bF9[234]\b/i.test([s.addr,s.site,s.project].join(" "))) w.push(`This looks like a Donegal job. Check with your accountant whether Irish VAT applies before sending, because this ${isCn()?"credit note":"invoice"} says no VAT is charged.`);
+  const jobs = getJSON("sdt-projects",[]), jp = (quote && quote.pid && jobs.find(p=>p.id===quote.pid)) || (s.qref && jobs.find(p=>p.qref===s.qref)), reg = window.sdPlace && jp && sdPlace.region(jp);
+  if (reg==="roi" || (reg!=="ni" && /donegal|\bF9[234]\b/i.test([s.addr,s.site,s.project].join(" ")))) w.push(`This looks like a Republic of Ireland job. Check with your accountant whether Irish VAT applies before sending, because this ${isCn()?"credit note":"invoice"} says no VAT is charged.`);
   if (type==="bal" && quote && quote.upfront!==0) { const d = depositFor(); if (!d) w.push("There's no saved deposit invoice for this job. Check the deposit was paid before taking it off."); else if (!d.paid) w.push(`Deposit invoice ${d.num} isn't marked as paid yet. Open it below and mark it paid first.`); }
   return w;
 }

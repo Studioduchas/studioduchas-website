@@ -57,7 +57,7 @@ select.s{width:100%;font:inherit;padding:8px;border:1px solid var(--stone);borde
     <div class="row2"><div><label class="f">Client</label><input type="text" data-k="client"></div><div><label class="f">Site address</label><input type="text" data-k="site"></div></div>
     <label class="f">Proposal (as it will be described on the application)</label><input type="text" data-k="desc" placeholder="e.g. Single-storey rear extension to dwelling">
     <div class="row2 noprint">
-      <div><label class="f">Where</label><select class="s" data-k="sys" id="sys"><option value="ni">Northern Ireland</option><option value="roi">Donegal (Republic of Ireland)</option></select></div>
+      <div><label class="f">Where</label><select class="s" data-k="sys" id="sys"><option value="ni">Northern Ireland</option><option value="roi">Republic of Ireland</option></select></div>
       <div><label class="f">Application type</label><select class="s" data-k="type" id="type"></select></div>
     </div>
     <div class="row2"><div class="noprint"><label class="f">Council</label><select class="s" data-k="council" id="council"></select></div><div><label class="f">Council reference (once given)</label><input type="text" data-k="ref"></div></div>
@@ -102,7 +102,7 @@ function getJSON(k, d){ try { return JSON.parse(LS.getItem(k)) ?? d; } catch(e){
 
 const COUNCILS = {
  ni:["Derry City and Strabane","Causeway Coast and Glens","Mid Ulster","Fermanagh and Omagh","Belfast","Antrim and Newtownabbey","Ards and North Down","Armagh City, Banbridge and Craigavon","Lisburn and Castlereagh","Mid and East Antrim","Newry, Mourne and Down"],
- roi:["Donegal County Council"]
+ roi:["Carlow County Council", "Cavan County Council", "Clare County Council", "Cork City Council", "Cork County Council", "Donegal County Council", "Dublin City Council", "Dún Laoghaire-Rathdown County Council", "Fingal County Council", "Galway City Council", "Galway County Council", "Kerry County Council", "Kildare County Council", "Kilkenny County Council", "Laois County Council", "Leitrim County Council", "Limerick City and County Council", "Longford County Council", "Louth County Council", "Mayo County Council", "Meath County Council", "Monaghan County Council", "Offaly County Council", "Roscommon County Council", "Sligo County Council", "South Dublin County Council", "Tipperary County Council", "Waterford City and County Council", "Westmeath County Council", "Wexford County Council", "Wicklow County Council"]
 };
 const TYPES = {
  ni:[["hh","Householder (extension or alteration)"],["full","Full permission (new or replacement house)"],["outline","Outline permission"],["rm","Reserved matters"],["clud","Certificate of Lawfulness (proposed)"]],
@@ -140,16 +140,16 @@ const ITEMS = {
   ["Before you submit","Check the County Development Plan and planning history","Zoning, landscape and scenic areas, rural housing policy, protected structures"],
   ["Before you submit","Confirm who owns the land","A letter of consent is needed from any other owner"],
   ["Before you submit","Check exempted development rules","Some extensions don't need permission",["ext"]],
-  ["Before you submit","Local need (rural housing) evidence","Donegal's rural housing policy may ask for proof of local ties",["house","outline"]],
+  ["Before you submit","Local need (rural housing) evidence","The council's rural housing policy may ask for proof of local ties",["house","outline"]],
   ["Before you submit","Pre-planning meeting (optional)","Recommended for one-off rural houses",["house","outline"]],
   ["Notices","Newspaper notice published","In an approved newspaper; apply within 2 weeks of the notice"],
-  ["Notices","Site notice erected","On or before the day you apply, visible from the road, kept up for 5 weeks"],
+  ["Notices","Site notice erected","Within the 2 weeks before you apply, visible from the road, kept up for 5 weeks"],
   ["Drawings","Site location map with the site outlined in red","Ordnance Survey; 1:1000 in towns, 1:2500 elsewhere; other land owned in blue"],
   ["Drawings","Site layout plan","Usually 1:500, boundaries, access, sight lines, drainage, site notice position"],
   ["Drawings","Existing floor plans and elevations","Usually 1:100 or 1:200",["ext","ret"]],
   ["Drawings","Proposed floor plans, elevations and sections","Usually 1:100 or 1:200, materials noted",["ext","house","consq","ret"]],
   ["Drawings","Indicative layout","Showing the principle of the house on the site",["outline"]],
-  ["Forms and certificates","Application form completed (online or on paper)","Check whether Donegal's online planning portal suits the application"],
+  ["Forms and certificates","Application form completed (online or on paper)","Check how the council takes online applications, and use its current form"],
   ["Forms and certificates","Copy of the newspaper notice and site notice",""],
   ["Forms and certificates","Letter of consent from the landowner","If your client is not the owner"],
   ["Forms and certificates","Agent authority from the client",""],
@@ -169,11 +169,16 @@ let J = null;
 function blank(){ return {id:"j"+Date.now().toString(36), sys:"ni", type:"hh", council:"Derry City and Strabane", ticks:{}, notes:{}, conds:[]}; }
 const items = () => ITEMS[J.sys].map((it,i)=>({i, g:it[0], t:it[1], h:it[2], only:it[3]})).filter(x=>!x.only || x.only.includes(J.type));
 
+/* The council, when the address names the county (or has a Donegal Eircode). Cities and Dublin are left for you to choose. */
+function roiCouncil(site){ const s = String(site||""); if (/\bF9[234]\b/i.test(s)) return "Donegal County Council";
+  const hit = COUNCILS.roi.filter(c=>{ const m = c.match(/^(\S+) (City and )?County Council$/); return m && !/^(Cork|Galway)$/.test(m[1]) && new RegExp("\\b"+m[1]+"\\b","i").test(s); }); return hit.length===1 ? hit[0] : ""; }
+/* NI or ROI follows the project, unless the checklist has been started */
+function sysFrom(p){ const r = window.sdPlace && sdPlace.region(p); if (!r || r===J.sys || Object.values(J.ticks).some(Boolean) || J.d_submitted) return; J.sys = r; J.council = ""; }
 function drawSel(){
   $("type").innerHTML = TYPES[J.sys].map(([v,t])=>`<option value="${v}"${v===J.type?" selected":""}>${t}</option>`).join("");
   if(!TYPES[J.sys].some(t=>t[0]===J.type)){ J.type=TYPES[J.sys][0][0]; $("type").value=J.type; }
-  $("council").innerHTML = COUNCILS[J.sys].map(c=>`<option${c===J.council?" selected":""}>${c}</option>`).join("");
-  if(!COUNCILS[J.sys].includes(J.council)){ J.council=COUNCILS[J.sys][0]; }
+  if(!COUNCILS[J.sys].includes(J.council)) J.council = J.sys==="ni" ? COUNCILS.ni[0] : roiCouncil(J.site);
+  $("council").innerHTML = (J.council?"":'<option value="">Choose the council</option>') + COUNCILS[J.sys].map(c=>`<option${c===J.council?" selected":""}>${c}</option>`).join("");
 }
 function drawList(){
   let g="", h="";
@@ -221,7 +226,7 @@ function save(){ plMove(); const jobs=getJSON("sdp-jobs",{}); J.updated=new Date
 function phText(){ const t=(TYPES[J.sys].find(x=>x[0]===J.type)||[])[1]; return [[J.client,J.site].filter(Boolean).map(esc).join(" · "), [t,J.council,J.ref?"Ref "+esc(J.ref):""].filter(Boolean).join(" · ")].filter(Boolean).join("<br>"); }
 function drawSaved(){
   const jobs=Object.values(getJSON("sdp-jobs",{})).sort((a,b)=>(b.updated||"").localeCompare(a.updated||""));
-  $("saved").innerHTML = jobs.length ? jobs.map(j=>`<div><span><b>${esc(j.client||"No name")}</b> ${esc(j.site||"")} · ${j.sys==="ni"?"NI":"Donegal"}${j.outcome?" · "+esc(j.outcome):""}</span>${j.id===J.id?'<span class="small">Open</span>':`<button type="button" class="btn ghost small" data-open="${j.id}">Open</button>`}</div>`).join("") : '<p class="sub">Nothing saved yet.</p>';
+  $("saved").innerHTML = jobs.length ? jobs.map(j=>`<div><span><b>${esc(j.client||"No name")}</b> ${esc(j.site||"")} · ${j.sys==="ni"?"NI":"ROI"}${j.outcome?" · "+esc(j.outcome):""}</span>${j.id===J.id?'<span class="small">Open</span>':`<button type="button" class="btn ghost small" data-open="${j.id}">Open</button>`}</div>`).join("") : '<p class="sub">Nothing saved yet.</p>';
 }
 function drawPick(){
   const P=getJSON("sdt-projects",[]).filter(p=>!["Complete","Lost"].includes(p.stage));
@@ -244,18 +249,19 @@ document.addEventListener("click", e=>{
   if (t.dataset.open){ J=getJSON("sdp-jobs",{})[t.dataset.open]; all(); LS.setItem("sdp-current",J.id); window.scrollTo(0,0); }
 });
 $("addCond").onclick=()=>{ J.conds.push({t:"",done:false}); drawConds(); save(); };
-$("pick").onchange=()=>{ const p=getJSON("sdt-projects",[]).find(x=>x.id===$("pick").value); if(!p) return; J.client=p.client||""; J.site=p.site||""; J.desc=J.desc||p.project||""; J.projectId=p.id; all(); save(); };
+$("pick").onchange=()=>{ const p=getJSON("sdt-projects",[]).find(x=>x.id===$("pick").value); if(!p) return; J.client=p.client||""; J.site=p.site||""; J.desc=J.desc||p.project||""; J.projectId=p.id; sysFrom(p); all(); save(); };
 $("newBtn").onclick=()=>{ const b=$("newBtn"); if(!b.dataset.arm){ b.dataset.arm=1; b.textContent="Tap again to start"; setTimeout(()=>{delete b.dataset.arm;b.textContent="New job";},3000); return; } delete b.dataset.arm; b.textContent="New job"; J=blank(); all(); save(); window.scrollTo(0,0); };
 window.addEventListener("beforeprint", ()=>{ document.title=`Studio Duchas planning checklist${J.client?" - "+J.client:""}`; });
 window.addEventListener("afterprint", ()=>{ document.title="Planning checklist | Studio Dúchas"; });
 
 const cur=LS.getItem("sdp-current"); J = (cur && getJSON("sdp-jobs",{})[cur]) || blank();
 /* Opened from a project page (#job=): open that job's checklist, or start one for it */
-(()=>{ const want = window.sdJobFromLink && sdJobFromLink(); if (!want || J.projectId===want) return;
+(()=>{ const want = window.sdJobFromLink && sdJobFromLink(); if (!want) return;
+  if (J.projectId===want) { const p0 = getJSON("sdt-projects",[]).find(x=>x.id===want); if (p0) sysFrom(p0); return; }
   const mine = Object.values(getJSON("sdp-jobs",{})).filter(j=>j.projectId===want).sort((a,b)=>(b.updated||"").localeCompare(a.updated||""));
   const p = getJSON("sdt-projects",[]).find(x=>x.id===want);
-  if (mine.length) { J = mine[0]; LS.setItem("sdp-current", J.id); }
-  else if (p) { J = blank(); Object.assign(J, {client:p.client||"", site:p.site||"", desc:p.project||"", projectId:p.id}); } })();
+  if (mine.length) { J = mine[0]; LS.setItem("sdp-current", J.id); if (p) sysFrom(p); }
+  else if (p) { J = blank(); Object.assign(J, {client:p.client||"", site:p.site||"", desc:p.project||"", projectId:p.id}); sysFrom(p); } })();
 drawPick(); all();
 if (J.projectId && [...$("pick").options].some(o=>o.value===J.projectId)) $("pick").value = J.projectId;
 </script>

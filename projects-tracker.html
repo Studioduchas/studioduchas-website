@@ -221,7 +221,16 @@ body.onjob .top,body.onjob #views,body.onjob #stats,body.onjob #board,body.onjob
 .ms .ac{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .ms .lk{background:none;border:0;padding:0;font:inherit;font-size:12.5px;color:var(--slate);text-decoration:underline;cursor:pointer}
 .ms .grp{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--turf);font-weight:700;padding:12px 0 2px;border:0}
-.kv2{font-size:14px;line-height:1.7}.kv2 b{font-weight:700}
+.kv2{font-size:14px;line-height:1.7}.kv2 a{color:var(--slate)}.kv2 b{font-weight:700}
+/* ---------- NI / ROI (Dec 2026) ---------- */
+.rg{display:inline-block;font-family:Karla,sans-serif;font-size:11px;letter-spacing:.06em;font-weight:700;line-height:1.3;padding:2px 7px;border-radius:4px;vertical-align:middle;white-space:nowrap}
+.rg.ni{background:#dbe5e6;color:#2f4a4d}.rg.roi{background:#d9ead6;color:#27512f}.rg.no{background:#fff;color:#6b665d;box-shadow:inset 0 0 0 1px #B9B4AA}
+.regs{display:flex;flex-wrap:wrap;gap:6px;padding:14px 20px 0}
+.regs button{font:inherit;font-size:14px;font-weight:700;border:1px solid var(--stone);background:#fff;color:var(--oak);border-radius:8px;padding:8px 14px;cursor:pointer}
+.regs button.on{background:var(--oak);border-color:var(--oak);color:var(--lime)}
+body.onjob #regs{display:none!important}
+.fhint{font-size:13px;color:#4a4740;margin:5px 0 0}.fhint:empty{display:none}.fhint.bad{color:#a4462f;font-weight:700}
+.geob{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .jtools{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .jtools a{font-size:13.5px;text-decoration:none;color:var(--oak);background:var(--lime);border-radius:6px;padding:8px 10px}
 .jtools a:hover{background:#e9e4da}
@@ -262,6 +271,7 @@ button.hrow{cursor:pointer}.hrow .n{font-weight:700}.hrow small{display:block;fo
     <label class="btn ghost small" style="cursor:pointer">Import backup<input type="file" id="imp" accept=".json" hidden></label>
   </div>
 </div>
+<div class="regs" id="regs" role="group" aria-label="Show jobs in"></div>
 <div class="views" id="views"></div>
 <div class="stats" id="stats"></div>
 <div id="listview" style="padding:4px 20px 30px"></div>
@@ -278,8 +288,14 @@ button.hrow{cursor:pointer}.hrow .n{font-weight:700}.hrow small{display:block;fo
   <div class="row2"><div><label class="f">Client name(s)</label><input type="text" id="e_client"></div><div><label class="f">Stage</label><select id="e_stage"></select></div></div>
   <div class="row2"><div><label class="f">Email</label><input type="email" id="e_email"></div><div><label class="f">Phone</label><input type="text" id="e_phone"></div></div>
   <label class="f">Project</label><input type="text" id="e_project">
-  <div class="row2"><div><label class="f">Site address</label><input type="text" id="e_site"></div><div><label class="f">How they found you</label><select id="e_found" style="width:100%;padding:7px;font:inherit;border:1px solid var(--stone);border-radius:6px"><option value="">Not known</option><option>Instagram</option><option>Facebook</option><option>Google search</option><option>Recommended by someone</option><option>A builder or trade partner</option><option>Saw my work or a sign</option><option>Other</option></select></div></div>
-  <div class="row2"><div><label class="f">Quote reference</label><input type="text" id="e_qref" placeholder="SD-2026-001"></div><div><label class="f">Fixed fee (£)</label><input type="number" id="e_fee" min="0" step="0.01"></div></div>
+  <label class="f" for="e_addr">Site address</label><input type="text" id="e_addr" placeholder="House number, street, town, county" autocomplete="off">
+  <div class="row2"><div><label class="f" for="e_pcode">Postcode or Eircode</label><input type="text" id="e_pcode" placeholder="BT48 0AA or F91 X1Y2" autocapitalize="characters" autocomplete="off"></div><div><label class="f" for="e_region">NI or ROI</label><select id="e_region"><option value="">Not sure yet</option><option value="ni">Northern Ireland</option><option value="roi">Republic of Ireland</option></select></div></div>
+  <p class="fhint" id="regNote" role="status"></p>
+  <label class="f" for="e_geo">Map coordinates (optional)</label><input type="text" id="e_geo" placeholder="54.99721, -7.30917" autocomplete="off">
+  <div class="geob"><button type="button" class="btn ghost small" id="geoFind">Find on Google Maps</button><button type="button" class="btn ghost small" id="geoMe">I'm on site: use my location</button></div>
+  <p class="fhint" id="geoNote" role="status"></p>
+  <div class="row2"><div><label class="f">How they found you</label><select id="e_found" style="width:100%;padding:7px;font:inherit;border:1px solid var(--stone);border-radius:6px"><option value="">Not known</option><option>Instagram</option><option>Facebook</option><option>Google search</option><option>Recommended by someone</option><option>A builder or trade partner</option><option>Saw my work or a sign</option><option>Other</option></select></div><div><label class="f">Fixed fee (£)</label><input type="number" id="e_fee" min="0" step="0.01"></div></div>
+  <input type="hidden" id="e_qref"><p class="sub" id="edQuote" style="margin:8px 0 0"></p>
   <div class="money" id="e_money"></div>
   <div class="row2"><div><label class="f">Next action</label><input type="text" id="e_next" placeholder="e.g. Chase planning officer"></div><div><label class="f">By</label><input type="date" id="e_nextDate"></div></div>
   <div class="box" id="lostBox" style="display:none">
@@ -339,12 +355,18 @@ const fmtShort = d => d ? new Date(d+"T12:00").toLocaleDateString("en-GB",{day:"
 const today = () => new Date().toISOString().slice(0,10);
 function getJSON(k, d){ try { return JSON.parse(LS.getItem(k)) ?? d; } catch(e){ return d; } }
 const STAGES = ["Enquiry","Quoted","Appointed","Survey","Concept","Drawings","Submitted","Decision","Complete","Lost"];
-const FIELDS = ["client","email","phone","project","site","stage","qref","fee","next","nextDate","notes","lostWhy","lostNote","holdUntil","holdNote","theirWhy","theirNote","found"];
+const FIELDS = ["client","email","phone","project","addr","pcode","geo","region","stage","qref","fee","next","nextDate","notes","lostWhy","lostNote","holdUntil","holdNote","theirWhy","theirNote","found"];
 const FOUND = ['Instagram', 'Facebook', 'Google search', 'Recommended by someone', 'A builder or trade partner', 'Saw my work or a sign', 'Other'];
 const THEIR = ['The price', 'I went with another designer', 'The project is on hold or cancelled', "The timing didn't suit", "I wasn't sure it was the right fit", 'Something else'];
 const FB_URL = "https://studioduchas.com/feedback.html";
 let view = LS.getItem("sdt-view") || "list";
 let P = getJSON("sdt-projects", []), editing = null;
+/* One dashboard, shown whole or for one side of the border. The choice is remembered on this device. */
+let region = LS.getItem("sdt-region") || "";
+const regOf = p => sdPlace.region(p) || "none";
+const shown = () => region ? P.filter(p=>regOf(p)===region) : P;
+const regTag = p => { const r = sdPlace.region(p); return `<span class="rg ${r||"no"}">${sdPlace.tag(r)||"NI or ROI?"}</span>`; };
+const mapUrl = q => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
 const save = () => LS.setItem("sdt-projects", JSON.stringify(P));
 
 /* ---------- enquiry numbers ----------
@@ -394,9 +416,12 @@ function render(){
   document.body.classList.toggle("onjob", !!jp);
   if (jp) { drawJob(jp); return; }
   $("jobview").style.display = "none";
-  const held = P.filter(p=>p.hold && !["Complete","Lost"].includes(p.stage)).sort((a,b)=>(a.holdUntil||"9")<(b.holdUntil||"9")?-1:1);
+  const cnt = r => P.filter(p=>regOf(p)===r).length;
+  if (region==="none" && !cnt("none")) { region = ""; LS.setItem("sdt-region", ""); }
+  $("regs").innerHTML = [["","All jobs",P.length],["ni","Northern Ireland",cnt("ni")],["roi","Republic of Ireland",cnt("roi")],...(cnt("none")?[["none","Not set",cnt("none")]]:[])].map(([k,t,n])=>`<button type="button" data-r="${k}" class="${region===k?"on":""}" aria-pressed="${region===k}">${t} (${n})</button>`).join("");
+  const held = shown().filter(p=>p.hold && !["Complete","Lost"].includes(p.stage)).sort((a,b)=>(a.holdUntil||"9")<(b.holdUntil||"9")?-1:1);
   const due = held.filter(isLate).length;
-  $("views").innerHTML = `<button type="button" data-v="list" class="${view==="list"?"on":""}">List</button><button type="button" data-v="board" class="${view==="board"?"on":""}">Board</button><button type="button" data-v="hold" class="${view==="hold"?"on":""}">On hold (${held.length})${due?` · ${due} to check`:""}</button><button type="button" data-v="lost" class="${view==="lost"?"on":""}">Lost (${P.filter(p=>p.stage==="Lost").length})</button><button type="button" data-v="src" class="${view==="src"?"on":""}">Where jobs come from</button><button type="button" data-v="hours" class="${view==="hours"?"on":""}">Hours and profit</button>`;
+  $("views").innerHTML = `<button type="button" data-v="list" class="${view==="list"?"on":""}">List</button><button type="button" data-v="board" class="${view==="board"?"on":""}">Board</button><button type="button" data-v="hold" class="${view==="hold"?"on":""}">On hold (${held.length})${due?` · ${due} to check`:""}</button><button type="button" data-v="lost" class="${view==="lost"?"on":""}">Lost (${shown().filter(p=>p.stage==="Lost").length})</button><button type="button" data-v="src" class="${view==="src"?"on":""}">Where jobs come from</button><button type="button" data-v="hours" class="${view==="hours"?"on":""}">Hours and profit</button>`;
   $("srcview").style.display = view==="src" ? "" : "none";
   if (view==="src") drawSources();
   $("hoursview").style.display = view==="hours" ? "" : "none";
@@ -407,7 +432,7 @@ function render(){
   $("holdlist").style.display = view==="hold" ? "" : "none";
   $("lostview").style.display = view==="lost" ? "" : "none";
   $("holdlist").innerHTML = held.length ? held.map(card).join("") : `<p class="empty-note">No jobs on hold. Open a project and tick On hold to park it here.</p>`;
-  const lost = P.filter(p=>p.stage==="Lost"), whyC = {}; lost.forEach(p=>{ const w=p.lostWhy||"No reason given"; whyC[w]=(whyC[w]||0)+1; });
+  const lost = shown().filter(p=>p.stage==="Lost"), whyC = {}; lost.forEach(p=>{ const w=p.lostWhy||"No reason given"; whyC[w]=(whyC[w]||0)+1; });
   const thC = {}; lost.filter(p=>p.theirWhy).forEach(p=>{ thC[p.theirWhy]=(thC[p.theirWhy]||0)+1; });
   const asked = lost.filter(p=>p.askedWhy).length, answered = lost.filter(p=>p.theirWhy).length, thMax = Math.max(1, ...Object.values(thC));
   const max = Math.max(1, ...Object.values(whyC)), lostVal = lost.reduce((a,p)=>a+(+p.fee||0),0);
@@ -418,11 +443,11 @@ function render(){
     <p class="sub" style="margin:8px 0 0">${lost.length} lost job${lost.length>1?"s":""}${lostVal?`, ${gbp(lostVal)} in quoted fees`:""}. These are left out of all the money totals on the board.</p>
     <button type="button" class="btn ghost small" id="lostCsv" style="margin-top:10px">Download as a spreadsheet (CSV)</button></div>
     <div class="holdlist" style="padding:0">${lostS.map(card).join("")}</div>` : `<p class="empty-note">No lost jobs. When you move a project to Lost, it appears here with the reason.</p>`;
-  const active = P.filter(p=>!p.hold && !["Complete","Lost"].includes(p.stage) && p.stage!=="Enquiry" && p.stage!=="Quoted");
-  const won = P.filter(p=>!["Enquiry","Quoted","Lost"].includes(p.stage));
+  const active = shown().filter(p=>!p.hold && !["Complete","Lost"].includes(p.stage) && p.stage!=="Enquiry" && p.stage!=="Quoted");
+  const won = shown().filter(p=>!["Enquiry","Quoted","Lost"].includes(p.stage));
   let fees=0, paid=0; won.forEach(p=>{const m=money(p); fees+=m.fee; paid+=m.paid;});
-  const pipeline = P.filter(p=>p.stage==="Quoted").reduce((a,p)=>a+(+p.fee||0),0);
-  const late = P.filter(isLate).length;
+  const pipeline = shown().filter(p=>p.stage==="Quoted").reduce((a,p)=>a+(+p.fee||0),0);
+  const late = shown().filter(isLate).length;
   $("stats").innerHTML = `
    <div class="stat"><div class="k">Live projects</div><b>${active.length}</b></div>
    <div class="stat"><div class="k">Quotes out</div><b>${gbp(pipeline)}</b></div>
@@ -432,13 +457,13 @@ function render(){
    <div class="stat ${late?"warn":""}"><div class="k">Overdue actions</div><b>${late}</b></div>
 `;
   $("board").innerHTML = STAGES.filter(s=>s!=="Lost").map(s=>{
-    const items = P.filter(p=>p.stage===s && !(p.hold && !["Complete","Lost"].includes(s))).sort((a,b)=>(a.nextDate||"9")<(b.nextDate||"9")?-1:1);
+    const items = shown().filter(p=>p.stage===s && !(p.hold && !["Complete","Lost"].includes(s))).sort((a,b)=>(a.nextDate||"9")<(b.nextDate||"9")?-1:1);
     return `<div class="col" data-col="${s}"><h2>${s}<span>${items.length}</span></h2>${items.map(card).join("") || (s==="Enquiry"?'<p class="empty-note">Add a project to start.</p>':"")}</div>`;
   }).join("");
 }
 function drawSources(){
   const WON = p => !["Enquiry","Quoted","Lost"].includes(p.stage);
-  const rows = [...FOUND, ""].map(f=>{ const L = P.filter(p=>(p.found||"")===f); if(!L.length) return null;
+  const rows = [...FOUND, ""].map(f=>{ const L = shown().filter(p=>(p.found||"")===f); if(!L.length) return null;
     const won = L.filter(WON), lost = L.filter(p=>p.stage==="Lost"), decided = won.length + lost.length;
     return {f: f || "Not known", n: L.length, won: won.length, lost: lost.length, rate: decided ? Math.round(won.length/decided*100)+"%" : "–", fees: won.reduce((a,p)=>a+(+p.fee||0),0)}; }).filter(Boolean).sort((a,b)=>b.n-a.n);
   $("srcview").innerHTML = rows.length ? `<div class="lsum"><h3>Where jobs come from</h3>
@@ -451,7 +476,7 @@ function card(p){
   const H = p.hold && !["Complete","Lost"].includes(p.stage);
   return `<div class="pc ${p.stage==="Lost"?"lost":p.stage==="Complete"?"done":""} ${H?"held":""}" draggable="${H?"false":"true"}" data-id="${p.id}">
     ${H?`<div><span class="tag">${esc(p.stage)}</span><span class="tag hold">On hold</span></div>`:""}
-    <div class="c">${esc(p.client)||"New client"}</div><div class="p">${esc(p.project)}</div>${p.enqNo?`<div class="eno">${esc(p.enqNo)}</div>`:""}
+    <div class="c">${esc(p.client)||"New client"}</div><div class="p">${esc(p.project)}</div><div class="eno">${regTag(p)}${p.enqNo?" "+esc(p.enqNo):""}</div>
     ${m.fee&&p.stage!=="Lost"?`<div class="m"><span>Fee <b>${gbp(m.fee)}</b></span>${!["Enquiry","Quoted","Lost"].includes(p.stage)?`<span class="${m.owed?"owe":""}">${m.owed?"Owes "+gbp(m.owed):"Paid in full"}</span>`:""}</div>`:""}
     ${(()=>{ const x = expiry(p); if (!x || x.left > 5) return "";
       if (x.left >= 0) return `<div class="exp">Quote expires ${x.left===0?"today":fmtShort(x.exp)}<br><button type="button" class="btn ghost small" data-fu="${p.id}">Follow-up email</button></div>`;
@@ -468,10 +493,13 @@ function card(p){
 
 function open(p){
   editing = p; p._prev = p.stage;
-  $("edTitle").textContent = p.client ? p.client : "New project";
+  $("edTitle").textContent = p.client || (P.includes(p) ? "New client" : "New enquiry");
   $("edEnq").textContent = p.enqNo ? "Enquiry " + p.enqNo : "The enquiry number is added when you save.";
   $("e_stage").innerHTML = STAGES.map(s=>`<option${s===p.stage?" selected":""}>${s}</option>`).join("");
   FIELDS.forEach(k=>{ if(k!=="stage") $("e_"+k).value = p[k]||""; });
+  const at = sdPlace.parts(p); $("e_addr").value = at.addr; $("e_pcode").value = at.pcode;
+  $("e_region").value = sdPlace.region(p); regTouched = !!p.region; regHint(); geoSay("");
+  $("edQuote").innerHTML = p.qref ? `Quote <b>${esc(p.qref)}</b>` : "";
   $("e_hold").checked = !!p.hold; edShow();
   const cq = getJSON("sdq-current", null);
   $("toQ").textContent = cq && (cq.pid===p.id || (p.qref && cq.ref===p.qref)) ? "Open quote" : p.qref ? "New quote" : "Create quote";
@@ -480,12 +508,66 @@ function open(p){
 }
 function drawMoney(){
   const m = money({qref:$("e_qref").value, fee:$("e_fee").value});
+  $("e_money").style.display = $("e_qref").value || +$("e_fee").value ? "" : "none";
   $("e_money").innerHTML = `<div>Fee<b>${gbp(m.fee)}</b></div><div>Paid<b>${gbp(m.paid)}</b></div><div>Still owed<b>${gbp(m.owed)}</b></div>` +
-    `<p class="inv" style="grid-column:1/-1">${m.inv.length ? "Invoices: " + m.inv.map(i=>i.type==="cn"?`${esc(i.num)} credit ${gbp(Math.abs(i.total))} ${i.paid?((i.cnHow||"").startsWith("Taken")?"(applied)":"(refunded)"):"(not settled)"}`:`${esc(i.num)} ${gbp(i.total)} ${i.paid?"(paid)":"(unpaid)"}`).join(" · ") : "No invoices with this quote reference yet. Paid amounts come from invoices marked paid in the invoice builder."}</p>`;
+    `<p class="inv" style="grid-column:1/-1">${m.inv.length ? "Invoices: " + m.inv.map(i=>i.type==="cn"?`${esc(i.num)} credit ${gbp(Math.abs(i.total))} ${i.paid?((i.cnHow||"").startsWith("Taken")?"(applied)":"(refunded)"):"(not settled)"}`:`${esc(i.num)} ${gbp(i.total)} ${i.paid?"(paid)":"(unpaid)"}`).join(" · ") : "No invoices for this quote yet. Paid amounts come from invoices marked paid in the invoice builder."}</p>`;
 }
 function edShow(){ $("holdRow").style.display = $("e_hold").checked ? "" : "none"; $("lostBox").style.display = $("e_stage").value==="Lost" ? "" : "none"; }
+/* ---------- address, NI or ROI, and map coordinates ---------- */
+let regTouched = false;
+const edSite = () => sdPlace.join($("e_addr").value, $("e_pcode").value);
+/* Follows the postcode or county until you choose for yourself */
+function regHint(){
+  const g = sdPlace.guess(edSite()), n = $("regNote");
+  if (!regTouched) $("e_region").value = g;
+  const r = $("e_region").value, clash = g && r && g!==r;
+  n.className = "fhint" + (clash ? " bad" : "");
+  n.textContent = clash ? `Check this: the address looks like ${sdPlace.name(g)}.` : g && !regTouched ? "Worked out from the address. Change it if it's wrong." : "";
+}
+/* Move a postcode typed into the address into its own box */
+$("e_addr").addEventListener("change", ()=>{ const x = sdPlace.split($("e_addr").value); if (x.pcode && !$("e_pcode").value.trim()) { $("e_addr").value = x.addr; $("e_pcode").value = x.pcode; } regHint(); });
+$("e_pcode").addEventListener("change", ()=>{ const v = $("e_pcode").value.trim(), pc = sdPlace.postcode(v); $("e_pcode").value = pc && pc.replace(/ /g,"")===v.replace(/\s/g,"").toUpperCase() ? pc : v.toUpperCase(); regHint(); });
+["e_addr","e_pcode"].forEach(id=>$(id).addEventListener("input", regHint));
+$("e_region").addEventListener("change", ()=>{ regTouched = !!$("e_region").value; regHint(); });
+/* Reads "54.99, -7.31", "54.99° N, 7.31° W", degrees and minutes, or a full Google Maps link. Gives "lat, lng", or null. */
+function readGeo(s){
+  s = String(s||"").trim(); try { if (/^https?:/i.test(s)) s = decodeURIComponent(s); } catch(e) {}
+  const N = "(-?\\d{1,3}(?:\\.\\d+)?)"; let a, b, m;
+  if (/^https?:/i.test(s)) {
+    m = s.match(new RegExp("!3d"+N+"!4d"+N)) || s.match(new RegExp("[?&](?:q|query|ll|destination)=(?:loc:)?"+N+",[ +]*"+N)) || s.match(new RegExp("/@"+N+","+N));
+    if (!m) return null; a = +m[1]; b = +m[2];
+  } else if ((m = s.match(/^(\d+)°\s*(\d+)['′’]\s*([\d.]+)?["″”]?\s*N[,\s]+(\d+)°\s*(\d+)['′’]\s*([\d.]+)?["″”]?\s*([EW])$/i))) {
+    a = +m[1] + m[2]/60 + (+m[3]||0)/3600; b = (+m[4] + m[5]/60 + (+m[6]||0)/3600) * (/w/i.test(m[7]) ? -1 : 1);
+  } else {
+    m = s.replace(/^\(|\)$/g,"").match(new RegExp("^"+N+"\\s*°?\\s*N?\\s*[,\\s]\\s*"+N+"\\s*°?\\s*([EW])?$","i")); if (!m) return null;
+    a = +m[1]; b = +m[2]; if (/w/i.test(m[3]||"")) b = -Math.abs(b);
+  }
+  return a>=49 && a<=61 && b>=-11 && b<=2 ? a.toFixed(5)+", "+b.toFixed(5) : null;
+}
+function geoSay(t, bad){ $("geoNote").className = "fhint" + (bad ? " bad" : ""); $("geoNote").textContent = t; }
+function geoCheck(){
+  const v = $("e_geo").value.trim(); if (!v) { geoSay(""); return true; }
+  const g = readGeo(v); if (g) { $("e_geo").value = g; geoSay(""); return true; }
+  geoSay(/goo\.gl/i.test(v) ? "Short map links don't contain the location. Open the link, then copy the two numbers." : "We can't read that as a place in Ireland or the UK. It should look like 54.99721, -7.30917, with the minus sign.", true); return false;
+}
+$("e_geo").addEventListener("change", geoCheck);
+$("geoFind").onclick = ()=>{
+  const g = readGeo($("e_geo").value), a = edSite();
+  if (!g && !a) { geoSay("Add the address or postcode first.", true); return; }
+  window.open(mapUrl(g || [a, sdPlace.name($("e_region").value)].filter(Boolean).join(", ")), "_blank", "noopener");
+  if (!g) geoSay("In Google Maps, right-click the house (or press and hold on a phone), copy the two numbers, and paste them above.");
+};
+$("geoMe").onclick = ()=>{
+  if (!navigator.geolocation) { geoSay("This device can't share its location.", true); return; }
+  const forP = editing; geoSay("Finding where you are…");
+  navigator.geolocation.getCurrentPosition(r=>{ if (editing!==forP || !$("ed").classList.contains("on")) return;
+    $("e_geo").value = r.coords.latitude.toFixed(5)+", "+r.coords.longitude.toFixed(5); if (geoCheck()) geoSay(`Added, accurate to about ${Math.round(r.coords.accuracy)} m. Tap Save to keep it.`); },
+    x=>{ if (editing===forP) geoSay(x.code===1 ? "Location is blocked for this site. Allow it in your browser or phone settings, then try again." : "We couldn't get your location. Try again outside.", true); }, {enableHighAccuracy:true, timeout:20000, maximumAge:0});
+};
 function commit(){
-  FIELDS.forEach(k=>editing[k]=$("e_"+k).value);
+  if (!geoCheck()) { $("e_geo").focus(); return false; }
+  FIELDS.forEach(k=>editing[k]=$("e_"+k).value.trim());
+  editing.site = sdPlace.join(editing.addr, editing.pcode);
   const wasHold = !!editing.hold; editing.hold = $("e_hold").checked;
   if (editing.stage === "Lost" && editing._prev !== "Lost") { editing.lostOn = today(); editing.lostFrom = editing._prev || ""; editing.hold = false; }
   delete editing._prev;
@@ -494,10 +576,12 @@ function commit(){
   editing.updated = new Date().toISOString();
   const isNew = !P.includes(editing); if(isNew) { giveEnq(editing); P.push(editing); }
   save(); $("ed").classList.remove("on"); if (isNew) goJob(editing.id); else render();
+  return true;
 }
 function blank(extra){ return {id:"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6), stage:"Enquiry", created:new Date().toISOString(), ...extra}; }
 
-$("newP").onclick = ()=>open(blank({}));
+$("newP").onclick = ()=>open(blank(region==="ni"||region==="roi" ? {region} : {}));
+$("regs").addEventListener("click", e=>{ const b = e.target.closest("[data-r]"); if (b) { region = b.dataset.r; LS.setItem("sdt-region", region); render(); } });
 $("fromQ").onclick = ()=>{
   const q = getJSON("sdq-summary", null);
   if(!q){ $("fromQ").textContent="No quote in this browser yet"; setTimeout(()=>$("fromQ").textContent="+ From latest quote",2500); return; }
@@ -506,11 +590,11 @@ $("fromQ").onclick = ()=>{
   open(blank({client:q.client, email:q.email, project:q.project, site:q.site||q.addr, qref:q.ref, fee:+(+q.total).toFixed(2), stage:"Quoted", next:"Follow up on quote", nextDate:new Date(Date.now()+7*864e5).toISOString().slice(0,10)}));
 };
 $("saveP").onclick = commit;
-$("toQ").onclick = ()=>{ commit();
+$("toQ").onclick = ()=>{ if (!commit()) return;
   const p = editing, m = (p.notes||"").split("\n\nWould like news")[0];
   LS.setItem("sdq-from", JSON.stringify({pid:p.id, qref:p.qref||"", client:p.client||"", email:p.email||"", project:p.project||"", site:p.site||"", message: p.enq ? m : "", interests:(p.interests||(p.enq?(p.project||"").split(", "):[]))}));
   location.href = "quote-builder.html#from=project"; };
-$("toC").onclick = ()=>{ commit(); LS.setItem("sdc-pending", JSON.stringify({name:editing.client||"", email:editing.email||"", phone:editing.phone||"", town:editing.site||"", notes:[editing.project,editing.qref].filter(Boolean).join(" · ")})); location.href="contacts-book.html#new=client"; };
+$("toC").onclick = ()=>{ if (!commit()) return; LS.setItem("sdc-pending", JSON.stringify({name:editing.client||"", email:editing.email||"", phone:editing.phone||"", town:editing.site||"", notes:[editing.project,editing.qref].filter(Boolean).join(" · ")})); location.href="contacts-book.html#new=client"; };
 $("closeP").onclick = ()=>$("ed").classList.remove("on");
 $("delP").onclick = ()=>{ const b=$("delP"); if(!b.dataset.arm){ b.dataset.arm=1; b.textContent="Tap again to delete"; return; } P=P.filter(p=>p!==editing); save(); $("ed").classList.remove("on"); render(); };
 ["e_qref","e_fee"].forEach(id=>$(id).addEventListener("input", drawMoney));
@@ -521,7 +605,7 @@ $("lostview").addEventListener("click", e=>{
   const w = e.target.dataset.why;
   if (w) { const p=P.find(x=>x.id===w); if(p){ if(!p.fbToken){ const a=new Uint8Array(9); crypto.getRandomValues(a); p.fbToken=[...a].map(x=>x.toString(36).padStart(2,"0")).join("").slice(0,14); p.updated=new Date().toISOString(); save(); } fuOpen(p,"why"); } return; }
   if (e.target.id === "lostCsv") { const q = v => `"${String(v??"").replace(/"/g,'""')}"`;
-    const rows = [["Enquiry number","Client","Project","Lost on","Stage reached","Quoted fee","Your reason","Your note","Asked why on","Their answer","Their words","Answered on"], ...P.filter(p=>p.stage==="Lost").map(p=>[p.enqNo||"",p.client,p.project,p.lostOn||"",p.lostFrom||"",p.fee||"",p.lostWhy||"",p.lostNote||"",p.askedWhy||"",p.theirWhy||"",p.theirNote||"",p.theirOn||""])];
+    const rows = [["Enquiry number","NI or ROI","Client","Project","Lost on","Stage reached","Quoted fee","Your reason","Your note","Asked why on","Their answer","Their words","Answered on"], ...shown().filter(p=>p.stage==="Lost").map(p=>[p.enqNo||"",sdPlace.tag(sdPlace.region(p)),p.client,p.project,p.lostOn||"",p.lostFrom||"",p.fee||"",p.lostWhy||"",p.lostNote||"",p.askedWhy||"",p.theirWhy||"",p.theirNote||"",p.theirOn||""])];
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([rows.map(r=>r.map(q).join(",")).join("\n")],{type:"text/csv"})); a.download = `studio-duchas-lost-jobs-${today()}.csv`; a.click(); return; }
   const r = e.target.dataset.reopen;
   if (r) { const p=P.find(x=>x.id===r); if(p){ p.stage = p.lostFrom && p.lostFrom!=="Lost" ? p.lostFrom : "Quoted"; p.lostWhy=""; p.lostNote=""; p.lostOn=""; p.next="Get back in touch"; p.nextDate=today(); p.updated=new Date().toISOString(); save(); view="board"; render(); } return; }
@@ -658,17 +742,17 @@ function nextText(p){
   const m = nextMs(p); return m ? {t:m.t.replace(/^Quote sent$/,"Send the quote"), d:"", late:false, auto:true} : {t:"", d:""};
 }
 function drawList(){
-  const live = P.filter(p=>!p.hold && !["Complete","Lost"].includes(p.stage));
+  const live = shown().filter(p=>!p.hold && !["Complete","Lost"].includes(p.stage));
   const order = (a,b)=> (isLate(b)-isLate(a)) || ((a.nextDate||"9")<(b.nextDate||"9")?-1:(a.nextDate||"9")>(b.nextDate||"9")?1:0) || (stepOf(b)-stepOf(a));
   const win = live.filter(p=>!["Enquiry","Quoted"].includes(p.stage)).sort(order), lead = live.filter(p=>["Enquiry","Quoted"].includes(p.stage)).sort(order);
-  const done = P.filter(p=>p.stage==="Complete").sort((a,b)=>(b.updated||"")>(a.updated||"")?1:-1).slice(0,5);
+  const done = shown().filter(p=>p.stage==="Complete").sort((a,b)=>(b.updated||"")>(a.updated||"")?1:-1).slice(0,5);
   const row = p => { const m = money(p), n = nextText(p), won = !["Enquiry","Quoted","Lost"].includes(p.stage);
-    return `<div class="lrow ${n.late?"late":""}" data-job="${p.id}"><div><div class="c">${esc(p.client)||"New client"}</div><div class="p">${esc(p.project)}</div>${p.enqNo?`<div class="eno">${esc(p.enqNo)}</div>`:""}</div>
+    return `<div class="lrow ${n.late?"late":""}" data-job="${p.id}"><div><div class="c">${esc(p.client)||"New client"}</div><div class="p">${esc(p.project)}</div><div class="eno">${regTag(p)}${p.enqNo?" "+esc(p.enqNo):""}</div></div>
       <div>${progBar(p)}</div>
       <div class="na ${n.late?"late":""}">${n.t?`${n.late?"Overdue: ":""}${esc(n.t)}${n.d?` <span class="d">· ${fmtShort(n.d)}</span>`:""}`:`<span class="d">No next step set</span>`}</div>
       <div class="mo ${won&&m.owed?"owe":""}">${m.fee?(won?(m.owed?"Owes "+gbp(m.owed):"Paid in full"):"Fee "+gbp(m.fee)):""}</div></div>`; };
   const head = `<div class="lhead"><span>Client</span><span>Stage</span><span>Next step</span><span>Money</span></div>`;
-  $("listview").innerHTML = !live.length && !done.length ? `<p class="empty-note">No projects yet. Tap <b>+ New project</b> to add one, or new website enquiries and Cal.com bookings will appear here by themselves.</p>` :
+  $("listview").innerHTML = !live.length && !done.length ? `<p class="empty-note">${region?`No ${sdPlace.name(region)||"unmarked"} jobs to show here. Tap <b>All jobs</b> above to see everything.`:`No projects yet. Tap <b>+ New project</b> to add one, or new website enquiries and Cal.com bookings will appear here by themselves.`}</p>` :
     (win.length?`<div class="lgrp">Jobs in progress (${win.length})</div>${head}${win.map(row).join("")}`:"") +
     (lead.length?`<div class="lgrp">Enquiries and quotes (${lead.length})</div>${win.length?"":head}${lead.map(row).join("")}`:"") +
     (done.length?`<div class="lgrp">Recently completed</div>${done.map(row).join("")}`:"");
@@ -686,6 +770,11 @@ function moveTo(p, to, why){
   if (WORK.indexOf(to) <= WORK.indexOf(p.stage||"Enquiry")) return false;
   p.stage = to; p.moved = {to, at:new Date().toISOString()}; p.next = STEP_NEXT[to] || ""; p.nextDate = p.next ? addD(today(), 7) : "";
   return true;
+}
+function siteBox(p){
+  const a = sdPlace.parts(p), r = sdPlace.region(p);
+  return `<div class="jbox"><h3>Site</h3><div class="kv2">${a.addr?`${esc(a.addr)}<br>`:""}${a.pcode?`<b>${esc(a.pcode)}</b><br>`:""}${r?`${sdPlace.name(r)}<br>`:""}${p.geo?`${esc(p.geo)}<br>`:""}${!a.addr&&!a.pcode?`<span class="sub">No address yet</span><br>`:""}${p.geo||p.site?`<a href="${esc(mapUrl(p.geo||[p.site,sdPlace.name(r)].filter(Boolean).join(", ")))}" target="_blank" rel="noopener">Open in Google Maps</a>`:""}</div>
+    ${r?"":`<p style="margin:10px 0 6px;font-size:14px">Which side of the border is it?</p><div class="geob" style="margin:0"><button type="button" class="btn small" data-reg="ni">Northern Ireland</button><button type="button" class="btn small" data-reg="roi">Republic of Ireland</button></div>`}</div>`;
 }
 function drawJob(p){
   $("jobview").style.display = "";
@@ -707,21 +796,23 @@ function drawJob(p){
   const calls = (p.calls||[]).filter(x=>x.start).sort((a,z)=>a.start<z.start?-1:1);
   const inv = m.inv.length ? m.inv.map(v=>`${esc(v.num)} ${gbp(Math.abs(v.total))}${v.type==="cn"?" credit":""} ${v.paid?"✓ paid":"unpaid"}`).join("<br>") : "No invoices yet";
   $("jobview").innerHTML = `<button type="button" class="jback" data-back="1">← All projects</button>
-   <div class="jhead"><div><h1>${esc(p.client)||"New client"} ${badge}</h1><p class="sub">${[p.project,p.site].filter(Boolean).map(esc).join(" · ")||"No project details yet"}</p>${p.enqNo?`<p class="sub">Enquiry <b>${esc(p.enqNo)}</b></p>`:""}</div>
+   <div class="jhead"><div><h1>${esc(p.client)||"New client"} ${regTag(p)} ${badge}</h1><p class="sub">${esc(p.project)||"No project details yet"}</p>${p.enqNo?`<p class="sub">Enquiry <b>${esc(p.enqNo)}</b></p>`:""}</div>
      <div class="btns"><button type="button" class="btn small" data-hr="1">+ Log hours</button><button type="button" class="btn ghost small" data-edit="1">Edit details</button>${p.stage!=="Lost"&&p.stage!=="Complete"?`<button type="button" class="btn ghost small" data-back1="1">◀ Back a stage</button><button type="button" class="btn ghost small" data-adv="1">Next stage ▶</button>`:""}</div></div>
    ${steps}
    <div class="jgrid"><div>${nextBox}${hrBox(p)}<div class="jbox"><h3>Checklist</h3><ul class="ms">${list}</ul></div></div>
    <div>
     <div class="jbox"><h3>Money</h3><div class="kv2">Fee <b>${gbp(m.fee)}</b><br>Paid <b>${gbp(m.paid)}</b><br>${won||m.paid?`Still owed <b style="color:${m.owed?"#a4462f":"inherit"}">${gbp(m.owed)}</b><br>`:""}${p.qref?`Quote <b>${esc(p.qref)}</b>${q&&q.accepted?" (accepted)":q&&q.issued?" (sent)":" (draft)"}<br>`:""}</div>${bcLine(p)}<p class="inv">${inv}</p>${p.consultPaid?`<p class="inv"><b>Consultation paid ${gbp(p.consultPaid.amount)}</b>: take it off the first invoice</p>`:""}</div>
+    ${siteBox(p)}
     <div class="jbox"><h3>Client</h3><div class="kv2">${p.email?`<a href="mailto:${esc(p.email)}">${esc(p.email)}</a><br>`:""}${p.phone?`<a href="tel:${esc(p.phone)}">${esc(p.phone)}</a><br>`:""}${p.found?`Found you via ${esc(p.found)}<br>`:""}${!p.email&&!p.phone?`<span class="sub">No contact details yet</span>`:""}</div>${calls.length?`<div style="margin-top:6px">${calls.map(x=>`<div class="call ${x.status==="cancelled"?"x":""}">${esc(x.kind)} · ${callWhen(x.start)}${x.paid?" · paid":""}</div>`).join(" ")}</div>`:""}</div>
     <div class="jbox"><h3>Tools for this job</h3><div class="jtools"><a href="#" data-q="1">Quote</a><a href="${toolLink("build-costs.html",p)}">Build costs</a><a href="${toolLink("appointment-builder.html",p)}">Appointment</a><a href="${toolLink("invoice-builder.html",p)}">Invoices</a><a href="${toolLink("site-visit.html",p)}">Site visit</a><a href="${toolLink("planning-checklist.html",p)}">Planning</a><a href="${toolLink("handover-pack.html",p)}">Handover</a></div></div>
     ${p.notes?`<div class="jbox"><h3>Notes</h3><div style="white-space:pre-wrap;font-size:14px">${esc(p.notes)}</div></div>`:""}
    </div></div>`;
 }
 $("jobview").addEventListener("click", e=>{
-  const t = e.target.closest("[data-back],[data-edit],[data-adv],[data-back1],[data-q],[data-tick],[data-untick],[data-skip],[data-reopen1]"); if (!t) return;
+  const t = e.target.closest("[data-reg],[data-back],[data-edit],[data-adv],[data-back1],[data-q],[data-tick],[data-untick],[data-skip],[data-reopen1]"); if (!t) return;
   const p = P.find(x=>x.id===jobFromHash()); if (!p) return;
   const d = t.dataset, stamp = () => { p.updated = new Date().toISOString(); save(); render(); };
+  if (d.reg) { p.region = d.reg; return stamp(); }
   if (d.back) { location.hash = ""; return; }
   if (d.edit) return open(p);
   if (d.q) { e.preventDefault(); return quoteFor(p); }
@@ -812,7 +903,7 @@ function hrBox(p){
 }
 
 function drawProfit(){
-  const rate = hrRate(), rows = P.map(p=>({p, x:profit(p)})), logged = rows.filter(r=>r.x.mins), done = logged.filter(r=>r.x.done && r.x.fee);
+  const rate = hrRate(), rows = shown().map(p=>({p, x:profit(p)})), logged = rows.filter(r=>r.x.mins), done = logged.filter(r=>r.x.done && r.x.fee);
   const sum = (L,f) => L.reduce((a,r)=>a+f(r),0), H = L => sum(L,r=>r.x.mins)/60;
   const cell = (l,v,c) => `<span data-l="${l}" class="${c||""}">${v}</span>`;
   const groups = {}; done.forEach(r=>{ const k=jobType(r.p); (groups[k]=groups[k]||[]).push(r); });
@@ -822,13 +913,13 @@ function drawProfit(){
   const jobs = logged.filter(r=>r.p.stage!=="Lost").sort((a,b)=>order(a)-order(b) || ((b.p.updated||"")>(a.p.updated||"")?1:-1)).map(({p,x})=>{ const left=x.budget-x.mins;
     const res = !x.fee ? "No fee yet" : x.done ? `${gbp0(x.perHour)} an hour` : left>=0 ? `${hm(left)} left` : `${hm(left)} over`;
     return `<button type="button" class="hrow j" data-job="${p.id}"><span class="n">${esc(p.client)||"New client"}<small>${esc(p.project)}${p.project?" · ":""}${esc(p.stage)}</small></span>${cell("Fee",x.fee?gbp0(x.fee):"–")}${cell("Costs",x.costs?gbp0(x.costs):"–")}${cell("Time",hm(x.mins))}${cell("Result",res,x.fee&&(x.done?x.perHour<rate:left<0)?"low":"")}</button>`; }).join("");
-  const kinds = KINDS.map(k=>[k, hrRows().filter(h=>h.kind===k && P.some(p=>p.id===h.pid)).reduce((a,h)=>a+h.mins,0)]).filter(k=>k[1]).sort((a,b)=>b[1]-a[1]), top = kinds.length ? kinds[0][1] : 1;
+  const kinds = KINDS.map(k=>[k, hrRows().filter(h=>h.kind===k && shown().some(p=>p.id===h.pid)).reduce((a,h)=>a+h.mins,0)]).filter(k=>k[1]).sort((a,b)=>b[1]-a[1]), top = kinds.length ? kinds[0][1] : 1;
   const lost = sum(logged.filter(r=>r.p.stage==="Lost"),r=>r.x.mins), blankDone = rows.filter(r=>r.x.done && !r.x.mins).length;
   $("hoursview").innerHTML = `<div class="hrtop"><label for="hrRate">Target rate £<input type="number" id="hrRate" min="1" step="1" inputmode="decimal" value="${rate}"> an hour</label>${logged.length?`<button type="button" class="btn ghost small" id="hrCsv">Download hours (CSV)</button>`:""}</div>` +
     (logged.length ? `<div class="lsum"><h3>What to charge next time</h3>${types?`<div class="hrow t hh"><span>Type of job</span><span>Jobs</span><span>Average fee</span><span>Average time</span><span>Earned an hour</span><span>Fee for ${gbp(rate)} an hour</span></div>${types}<p class="sub" style="margin:10px 0 0">Completed jobs only, after costs. ${blankDone?`${blankDone} completed job${blankDone>1?"s have":" has"} no hours logged and ${blankDone>1?"are":"is"} left out.`:""}</p>`:`<p class="sub" style="margin:0">This fills in once a job with logged hours is complete.</p>`}</div>
     ${jobs?`<div class="lsum"><h3>Job by job</h3><div class="hrow j hh"><span>Job</span><span>Fee</span><span>Costs</span><span>Time</span><span>Result</span></div>${jobs}</div>`:""}
     <div class="lsum"><h3>Where the time goes</h3>${kinds.map(([k,m])=>`<div class="bar"><span style="width:150px;flex:none">${k}</span><span style="flex:1"><i style="width:${Math.max(2,m/top*100)}%;background:var(--slate)"></i></span><b>${hm(m)}</b></div>`).join("")}${lost?`<p class="sub" style="margin:10px 0 0">${hm(lost)} went on jobs that didn't go ahead.</p>`:""}</div>`
-    : `<p class="empty-note">No hours logged yet. Tap <b>+ Log hours</b> after you finish a piece of work.</p>`);
+    : `<p class="empty-note">No hours logged${region?" on these jobs":""} yet. Tap <b>+ Log hours</b> after you finish a piece of work.</p>`);
 }
 
 /* ---------- the log hours box ---------- */

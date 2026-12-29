@@ -66,7 +66,7 @@ function hrBox(p){
 }
 
 function drawProfit(){
-  const rate = hrRate(), rows = P.map(p=>({p, x:profit(p)})), logged = rows.filter(r=>r.x.mins), done = logged.filter(r=>r.x.done && r.x.fee);
+  const rate = hrRate(), rows = shown().map(p=>({p, x:profit(p)})), logged = rows.filter(r=>r.x.mins), done = logged.filter(r=>r.x.done && r.x.fee);
   const sum = (L,f) => L.reduce((a,r)=>a+f(r),0), H = L => sum(L,r=>r.x.mins)/60;
   const cell = (l,v,c) => `<span data-l="${l}" class="${c||""}">${v}</span>`;
   const groups = {}; done.forEach(r=>{ const k=jobType(r.p); (groups[k]=groups[k]||[]).push(r); });
@@ -76,13 +76,13 @@ function drawProfit(){
   const jobs = logged.filter(r=>r.p.stage!=="Lost").sort((a,b)=>order(a)-order(b) || ((b.p.updated||"")>(a.p.updated||"")?1:-1)).map(({p,x})=>{ const left=x.budget-x.mins;
     const res = !x.fee ? "No fee yet" : x.done ? `${gbp0(x.perHour)} an hour` : left>=0 ? `${hm(left)} left` : `${hm(left)} over`;
     return `<button type="button" class="hrow j" data-job="${p.id}"><span class="n">${esc(p.client)||"New client"}<small>${esc(p.project)}${p.project?" · ":""}${esc(p.stage)}</small></span>${cell("Fee",x.fee?gbp0(x.fee):"–")}${cell("Costs",x.costs?gbp0(x.costs):"–")}${cell("Time",hm(x.mins))}${cell("Result",res,x.fee&&(x.done?x.perHour<rate:left<0)?"low":"")}</button>`; }).join("");
-  const kinds = KINDS.map(k=>[k, hrRows().filter(h=>h.kind===k && P.some(p=>p.id===h.pid)).reduce((a,h)=>a+h.mins,0)]).filter(k=>k[1]).sort((a,b)=>b[1]-a[1]), top = kinds.length ? kinds[0][1] : 1;
+  const kinds = KINDS.map(k=>[k, hrRows().filter(h=>h.kind===k && shown().some(p=>p.id===h.pid)).reduce((a,h)=>a+h.mins,0)]).filter(k=>k[1]).sort((a,b)=>b[1]-a[1]), top = kinds.length ? kinds[0][1] : 1;
   const lost = sum(logged.filter(r=>r.p.stage==="Lost"),r=>r.x.mins), blankDone = rows.filter(r=>r.x.done && !r.x.mins).length;
   $("hoursview").innerHTML = `<div class="hrtop"><label for="hrRate">Target rate £<input type="number" id="hrRate" min="1" step="1" inputmode="decimal" value="${rate}"> an hour</label>${logged.length?`<button type="button" class="btn ghost small" id="hrCsv">Download hours (CSV)</button>`:""}</div>` +
     (logged.length ? `<div class="lsum"><h3>What to charge next time</h3>${types?`<div class="hrow t hh"><span>Type of job</span><span>Jobs</span><span>Average fee</span><span>Average time</span><span>Earned an hour</span><span>Fee for ${gbp(rate)} an hour</span></div>${types}<p class="sub" style="margin:10px 0 0">Completed jobs only, after costs. ${blankDone?`${blankDone} completed job${blankDone>1?"s have":" has"} no hours logged and ${blankDone>1?"are":"is"} left out.`:""}</p>`:`<p class="sub" style="margin:0">This fills in once a job with logged hours is complete.</p>`}</div>
     ${jobs?`<div class="lsum"><h3>Job by job</h3><div class="hrow j hh"><span>Job</span><span>Fee</span><span>Costs</span><span>Time</span><span>Result</span></div>${jobs}</div>`:""}
     <div class="lsum"><h3>Where the time goes</h3>${kinds.map(([k,m])=>`<div class="bar"><span style="width:150px;flex:none">${k}</span><span style="flex:1"><i style="width:${Math.max(2,m/top*100)}%;background:var(--slate)"></i></span><b>${hm(m)}</b></div>`).join("")}${lost?`<p class="sub" style="margin:10px 0 0">${hm(lost)} went on jobs that didn't go ahead.</p>`:""}</div>`
-    : `<p class="empty-note">No hours logged yet. Tap <b>+ Log hours</b> after you finish a piece of work.</p>`);
+    : `<p class="empty-note">No hours logged${region?" on these jobs":""} yet. Tap <b>+ Log hours</b> after you finish a piece of work.</p>`);
 }
 
 /* ---------- the log hours box ---------- */

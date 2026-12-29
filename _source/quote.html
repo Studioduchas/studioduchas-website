@@ -288,7 +288,7 @@ function calc(){
     if (s.ask) lines.push({name:s.name, amt:n, inc:s.inc});
     else lines.push({name: s.unit ? `${s.name} (${n} ${n>1?s.unit+"s":s.unit})` : (n>1?n+" × ":"")+s.name, amt:Math.max(s.min||0, n*price(s)), inc:s.inc + (s.min && n*price(s)<s.min ? `. Minimum fee ${gbp(s.min)}` : ""), plan:s.plan}); } }
   const h=+st.hours||0; if(h>0) lines.push({name:`Additional design time (${h} hr at £${DATA.rate}/hr)`, amt:h*DATA.rate});
-  if (st.osMap) lines.push({name:"Ordnance Survey map and licence", amt:DATA.osMap, inc:"Licensed map for the site location plan (OSNI, or Tailte Éireann in Donegal)"});
+  if (st.osMap) lines.push({name:"Ordnance Survey map and licence", amt:DATA.osMap, inc:"Licensed map for the site location plan (OSNI, or Tailte Éireann in the Republic of Ireland)"});
   const m=+st.miles||0; if(m>0) lines.push({name:`Travel beyond 15 miles of Derry (${m} miles at 45p)`, amt:m*0.45});
   adhoc.filter(a=>a.kind==="c" && a.desc && parseFloat(a.amt)).forEach(a=>lines.push({name:a.desc, amt:parseFloat(String(a.amt).replace(/[£,]/g,""))}));
   const sub = lines.reduce((a,l)=>a+l.amt,0);

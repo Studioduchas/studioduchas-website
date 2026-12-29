@@ -13,7 +13,7 @@ const JP = (() => {
     P.filter(p => p.stage !== "Lost").forEach(p => {
       const qs = Q.filter(q => q.pid === p.id || (p.qref && q.ref === p.qref));
       qs.forEach(q => used.add(q.ref));
-      out.push({key: "p:"+p.id, p, label: `${p.client||"No name"}${p.project?" · "+p.project:""} (${p.stage||"Enquiry"})`, qs});
+      out.push({key: "p:"+p.id, p, label: `${p.client||"No name"}${p.project?" · "+p.project:""} (${[window.sdPlace && sdPlace.tag(sdPlace.region(p)), p.stage||"Enquiry"].filter(Boolean).join(", ")})`, qs});
     });
     Q.filter(q => !used.has(q.ref)).forEach(q => out.push({key: "q:"+q.ref, p: null, label: `${q.client||"No name"}${q.project?" · "+q.project:""} (quote not on tracker)`, qs: [q]}));
     out.forEach(j => j.qs.sort((a,b) => (b.ref > a.ref ? 1 : -1)));

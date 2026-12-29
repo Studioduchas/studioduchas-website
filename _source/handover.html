@@ -41,7 +41,7 @@
     <label class="f">Client email</label><input type="email" data-k="email">
     <label class="f">Site address</label><input type="text" data-k="site">
     <label class="f">Project</label><input type="text" data-k="desc">
-    <div class="row2"><div><label class="f">Where</label><select data-k="sys" style="width:100%;font:inherit;padding:7px;border:1px solid var(--stone);border-radius:6px"><option value="ni">Northern Ireland</option><option value="roi">Donegal</option></select></div><div><label class="f">Date of this pack</label><input type="date" data-k="date"></div></div>
+    <div class="row2"><div><label class="f">Where</label><select data-k="sys" style="width:100%;font:inherit;padding:7px;border:1px solid var(--stone);border-radius:6px"><option value="ni">Northern Ireland</option><option value="roi">Republic of Ireland</option></select></div><div><label class="f">Date of this pack</label><input type="date" data-k="date"></div></div>
     <div class="row2"><div><label class="f">Council</label><input type="text" data-k="council"></div><div><label class="f">Planning reference</label><input type="text" data-k="ref"></div></div>
     <div class="row2"><div><label class="f">Decision</label><input type="text" data-k="outcome" placeholder="Approved with conditions"></div><div><label class="f">Decision date</label><input type="date" data-k="d_decision"></div></div>
     <label class="f">Personal note to the client</label><textarea data-k="note" placeholder="e.g. It's been a pleasure working with you both. We hope the build goes smoothly, and we'd love to see the kitchen once it's finished."></textarea>
@@ -256,7 +256,7 @@ drawPick(); fill(); render();
 (()=>{ const want = window.sdJobFromLink && sdJobFromLink(); if (!want || H.projectId===want) return;
   const pj = Object.values(getJSON("sdp-jobs",{})).filter(j=>j.projectId===want).sort((a,b)=>(b.updated||"").localeCompare(a.updated||""))[0];
   const p = getJSON("sdt-projects",[]).find(x=>x.id===want); if (!p) return;
-  const load = () => { if (pj) { $("pick").value = pj.id; $("pick").onchange(); } else { Object.assign(H, {client:p.client||"", site:p.site||"", desc:p.project||"", email:p.email||"", projectId:p.id}); fill(); render(); } };
+  const load = () => { if (pj) { $("pick").value = pj.id; $("pick").onchange(); } else { Object.assign(H, {client:p.client||"", site:p.site||"", desc:p.project||"", email:p.email||"", projectId:p.id, sys:(window.sdPlace && sdPlace.region(p)) || H.sys || "ni"}); fill(); render(); } };
   const empty = !H.client && !H.projectId;
   if (empty) return load();
   const n = document.createElement("div");
