@@ -188,6 +188,7 @@ button.hrow{cursor:pointer}.hrow .n{font-weight:700}.hrow small{display:block;fo
 <div id="ed"><div class="card">
   <h2 style="font-size:22px;margin-bottom:4px" id="edTitle">Project</h2>
   <p class="sub" style="margin:0 0 6px" id="edEnq"></p>
+  <p class="fhint" id="edKept" role="status" style="font-weight:700;margin:0 0 6px"></p>
   <div class="row2"><div><label class="f">Client name(s)</label><input type="text" id="e_client"></div><div><label class="f">Stage</label><select id="e_stage"></select></div></div>
   <div class="row2"><div><label class="f">Email</label><input type="email" id="e_email"></div><div><label class="f">Phone</label><input type="text" id="e_phone"></div></div>
   <label class="f">Project</label><input type="text" id="e_project">
@@ -195,7 +196,7 @@ button.hrow{cursor:pointer}.hrow .n{font-weight:700}.hrow small{display:block;fo
   <div class="row2"><div><label class="f" for="e_pcode">Postcode or Eircode</label><input type="text" id="e_pcode" placeholder="BT48 0AA or F91 X1Y2" autocapitalize="characters" autocomplete="off"></div><div><label class="f" for="e_region">NI or ROI</label><select id="e_region"><option value="">Not sure yet</option><option value="ni">Northern Ireland</option><option value="roi">Republic of Ireland</option></select></div></div>
   <p class="fhint" id="regNote" role="status"></p>
   <label class="f" for="e_geo">Map coordinates (optional)</label><input type="text" id="e_geo" placeholder="54.99721, -7.30917" autocomplete="off">
-  <div class="geob"><button type="button" class="btn ghost small" id="geoFind">Find on Google Maps</button><button type="button" class="btn ghost small" id="geoMe">I'm on site: use my location</button></div>
+  <div class="geob"><a class="btn ghost small" id="geoFind" href="https://www.google.com/maps" target="_blank" rel="noopener">Find on Google Maps</a><button type="button" class="btn ghost small" id="geoMe">I'm on site: use my location</button></div>
   <p class="fhint" id="geoNote" role="status"></p>
   <div class="row2"><div><label class="f">How they found you</label><select id="e_found" style="width:100%;padding:7px;font:inherit;border:1px solid var(--stone);border-radius:6px"><option value="">Not known</option><option>Instagram</option><option>Facebook</option><option>Google search</option><option>Recommended by someone</option><option>A builder or trade partner</option><option>Saw my work or a sign</option><option>Other</option></select></div><div><label class="f">Fixed fee (£)</label><input type="number" id="e_fee" min="0" step="0.01"></div></div>
   <input type="hidden" id="e_qref"><p class="sub" id="edQuote" style="margin:8px 0 0"></p>
@@ -406,7 +407,7 @@ function open(p){
   $("e_hold").checked = !!p.hold; edShow();
   const cq = getJSON("sdq-current", null);
   $("toQ").textContent = cq && (cq.pid===p.id || (p.qref && cq.ref===p.qref)) ? "Open quote" : p.qref ? "New quote" : "Create quote";
-  drawMoney(); $("delP").textContent="Delete"; delete $("delP").dataset.arm;
+  drawMoney(); $("delP").textContent="Delete"; delete $("delP").dataset.arm; $("edKept").textContent = ""; geoHref(); edBase = edVals();
   $("ed").classList.add("on");
 }
 function drawMoney(){
@@ -416,6 +417,29 @@ function drawMoney(){
     `<p class="inv" style="grid-column:1/-1">${m.inv.length ? "Invoices: " + m.inv.map(i=>i.type==="cn"?`${esc(i.num)} credit ${gbp(Math.abs(i.total))} ${i.paid?((i.cnHow||"").startsWith("Taken")?"(applied)":"(refunded)"):"(not settled)"}`:`${esc(i.num)} ${gbp(i.total)} ${i.paid?"(paid)":"(unpaid)"}`).join(" · ") : "No invoices for this quote yet. Paid amounts come from invoices marked paid in the invoice builder."}</p>`;
 }
 function edShow(){ $("holdRow").style.display = $("e_hold").checked ? "" : "none"; $("lostBox").style.display = $("e_stage").value==="Lost" ? "" : "none"; }
+/* ---------- keep what's typed ----------
+   Opening another app, or the first cloud sync, can reload this page. What has been changed in the form is kept on this
+   device until it's saved or cancelled, and put back when the page opens again. */
+const ED_DRAFT = "sdt-draft"; let edBase = {};
+const edVals = () => ({...Object.fromEntries(FIELDS.map(k=>[k, $("e_"+k).value])), hold:$("e_hold").checked});
+function edKeep(){
+  if (!editing || !$("ed").classList.contains("on")) return;
+  const now = edVals(), ch = Object.fromEntries(Object.entries(now).filter(([k,v])=>v!==edBase[k]));
+  if (!Object.keys(ch).length) { edDrop(); return; }
+  const {_prev, ...p} = editing;
+  LS.setItem(ED_DRAFT, JSON.stringify({id:p.id, isNew:!P.includes(editing), p, ch, regTouched, at:Date.now()}));
+}
+const edDrop = () => LS.setItem(ED_DRAFT, "null");
+function edRestore(){
+  const d = getJSON(ED_DRAFT, null); if (!d || !d.ch) return;
+  const p = P.find(x=>x.id===d.id) || (d.isNew ? d.p : null);
+  if (!p || Date.now()-d.at > 7*864e5) { edDrop(); return; }
+  open(p); Object.entries(d.ch).forEach(([k,v])=>{ if (k==="hold") $("e_hold").checked = v; else if ($("e_"+k)) $("e_"+k).value = v; });
+  regTouched = d.regTouched; edShow(); regHint(); drawMoney(); geoHref();
+  $("edKept").textContent = "We kept what you were typing. Tap Save to keep it, or Cancel to discard it.";
+}
+["input","change"].forEach(t=>$("ed").addEventListener(t, ()=>{ geoHref(); edKeep(); }));
+
 /* ---------- address, NI or ROI, and map coordinates ---------- */
 let regTouched = false;
 const edSite = () => sdPlace.join($("e_addr").value, $("e_pcode").value);
@@ -454,17 +478,18 @@ function geoCheck(){
   geoSay(/goo\.gl/i.test(v) ? "Short map links don't contain the location. Open the link, then copy the two numbers." : "We can't read that as a place in Ireland or the UK. It should look like 54.99721, -7.30917, with the minus sign.", true); return false;
 }
 $("e_geo").addEventListener("change", geoCheck);
-$("geoFind").onclick = ()=>{
-  const g = readGeo($("e_geo").value), a = edSite();
-  if (!g && !a) { geoSay("Add the address or postcode first.", true); return; }
-  window.open(mapUrl(g || [a, sdPlace.name($("e_region").value)].filter(Boolean).join(", ")), "_blank", "noopener");
-  if (!g) geoSay("In Google Maps, right-click the house (or press and hold on a phone), copy the two numbers, and paste them above.");
-};
+/* A plain link, not window.open: in the iPhone home-screen app window.open can replace this page and lose the form */
+const geoHref = () => { const g = readGeo($("e_geo").value), a = edSite(); $("geoFind").href = mapUrl(g || [a, sdPlace.name($("e_region").value)].filter(Boolean).join(", ")); return {g, a}; };
+$("geoFind").addEventListener("click", e=>{
+  const {g, a} = geoHref(); edKeep();
+  if (!g && !a) { e.preventDefault(); geoSay("Add the address or postcode first.", true); return; }
+  if (!g) geoSay("In Google Maps, press and hold on the house (or right-click on a computer), copy the two numbers, then come back and paste them above.");
+});
 $("geoMe").onclick = ()=>{
   if (!navigator.geolocation) { geoSay("This device can't share its location.", true); return; }
   const forP = editing; geoSay("Finding where you are…");
   navigator.geolocation.getCurrentPosition(r=>{ if (editing!==forP || !$("ed").classList.contains("on")) return;
-    $("e_geo").value = r.coords.latitude.toFixed(5)+", "+r.coords.longitude.toFixed(5); if (geoCheck()) geoSay(`Added, accurate to about ${Math.round(r.coords.accuracy)} m. Tap Save to keep it.`); },
+    $("e_geo").value = r.coords.latitude.toFixed(5)+", "+r.coords.longitude.toFixed(5); edKeep(); if (geoCheck()) geoSay(`Added, accurate to about ${Math.round(r.coords.accuracy)} m. Tap Save to keep it.`); },
     x=>{ if (editing===forP) geoSay(x.code===1 ? "Location is blocked for this site. Allow it in your browser or phone settings, then try again." : "We couldn't get your location. Try again outside.", true); }, {enableHighAccuracy:true, timeout:20000, maximumAge:0});
 };
 function commit(){
@@ -478,7 +503,7 @@ function commit(){
   if (editing.stage !== "Lost") { editing.lostWhy = ""; editing.lostNote = ""; }
   editing.updated = new Date().toISOString();
   const isNew = !P.includes(editing); if(isNew) { giveEnq(editing); P.push(editing); }
-  save(); $("ed").classList.remove("on"); if (isNew) goJob(editing.id); else render();
+  save(); edDrop(); $("ed").classList.remove("on"); if (isNew) goJob(editing.id); else render();
   return true;
 }
 function blank(extra){ return {id:"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6), stage:"Enquiry", created:new Date().toISOString(), ...extra}; }
@@ -498,8 +523,8 @@ $("toQ").onclick = ()=>{ if (!commit()) return;
   LS.setItem("sdq-from", JSON.stringify({pid:p.id, qref:p.qref||"", client:p.client||"", email:p.email||"", project:p.project||"", site:p.site||"", message: p.enq ? m : "", interests:(p.interests||(p.enq?(p.project||"").split(", "):[]))}));
   location.href = "quote-builder.html#from=project"; };
 $("toC").onclick = ()=>{ if (!commit()) return; LS.setItem("sdc-pending", JSON.stringify({name:editing.client||"", email:editing.email||"", phone:editing.phone||"", town:editing.site||"", notes:[editing.project,editing.qref].filter(Boolean).join(" · ")})); location.href="contacts-book.html#new=client"; };
-$("closeP").onclick = ()=>$("ed").classList.remove("on");
-$("delP").onclick = ()=>{ const b=$("delP"); if(!b.dataset.arm){ b.dataset.arm=1; b.textContent="Tap again to delete"; return; } P=P.filter(p=>p!==editing); save(); $("ed").classList.remove("on"); render(); };
+$("closeP").onclick = ()=>{ edDrop(); $("ed").classList.remove("on"); };
+$("delP").onclick = ()=>{ const b=$("delP"); if(!b.dataset.arm){ b.dataset.arm=1; b.textContent="Tap again to delete"; return; } P=P.filter(p=>p!==editing); save(); edDrop(); $("ed").classList.remove("on"); render(); };
 ["e_qref","e_fee"].forEach(id=>$(id).addEventListener("input", drawMoney));
 ["e_hold","e_stage"].forEach(id=>$(id).addEventListener("change", edShow));
 $("e_hold").addEventListener("change", ()=>{ if($("e_hold").checked && !$("e_holdUntil").value) $("e_holdUntil").value = new Date(Date.now()+30*864e5).toISOString().slice(0,10); });
@@ -517,7 +542,7 @@ $("holdlist").addEventListener("click", e=>{
   const r = e.target.dataset.restart;
   if (r) { const p=P.find(x=>x.id===r); if(p){ p.hold=false; p.next = p.next || "Pick the job back up"; p.nextDate = today(); p.updated=new Date().toISOString(); save(); render(); } return; }
   const c=e.target.closest(".pc"); if(c) goJob(c.dataset.id); });
-$("ed").addEventListener("click", e=>{ if(e.target.id==="ed") $("ed").classList.remove("on"); });
+$("ed").addEventListener("click", e=>{ if(e.target.id==="ed" && !getJSON(ED_DRAFT, null)) $("ed").classList.remove("on"); });   // a stray tap outside can't lose typing
 
 const FN = () => { try { const m = JSON.parse(LS.getItem("sdi-me"))||{}; return (m.me_first||(m.me_name||"").trim().split(/\s+/)[0]||"").trim(); } catch(e){ return ""; } };
 /*MAIL*/
@@ -802,6 +827,7 @@ if (window.sdCloud) sdCloud.ready.then(async c=>{
   await c.from("bookings").update({status:"tracked"}).in("id", data.map(q=>q.id));
   $("stats").insertAdjacentHTML("afterbegin", `<div class="stat"><div class="k">Cal.com</div><b style="font-size:16px">${data.length} booking update${data.length>1?"s":""}</b></div>`);
 });
+edRestore();
 </script>
 </body>
 </html>
