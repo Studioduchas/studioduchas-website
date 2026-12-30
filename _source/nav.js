@@ -41,6 +41,26 @@
     tag: r => r === "ni" ? "NI" : r === "roi" ? "ROI" : "",
     name: r => r === "ni" ? "Northern Ireland" : r === "roi" ? "Republic of Ireland" : ""
   };
+  /* ---------- pounds and euro (Dec 2026) ----------
+     NI jobs are priced in £ and ROI jobs in €. Every set price is kept in £ and turned into € at your own rate (sdm-fx).
+     A quote keeps its currency (cur) and rate (fx), and its letter and invoices follow it. Records from before this have no cur: they are £. */
+  const saved = k => { try { return JSON.parse(localStorage.getItem(k)); } catch(e) { return null; } };
+  const cents = n => Math.round((+n||0)*100)/100;
+  const cash = window.sdMoney = {
+    rate: () => { const r = +saved("sdm-fx"); return r > 0.5 && r < 3 ? r : 1.2; },
+    sym: c => c === "EUR" ? "€" : "£",
+    /* A set £ price in €, rounded up: to the next €5, or the next €1 for small ones such as the hourly rate */
+    price: (n, fx) => { const v = cents(n*fx); return v >= 50 ? Math.ceil(v/5)*5 : Math.ceil(v); },
+    cents,
+    fmt: (n, c, dp) => { n = cents(n); return (n < 0 ? "−" : "") + cash.sym(c) + Math.abs(n).toLocaleString("en-GB", {minimumFractionDigits: dp ?? (n % 1 ? 2 : 0), maximumFractionDigits: 2}); },
+    ofQuote: q => ({cur: (q.sum && q.sum.cur) || (q.state && q.state.cur) || "GBP", fx: (q.sum && q.sum.fx) || (q.state && q.state.fx) || cash.rate()}),
+    /* The currency of a job's fee: its quote's, or the one saved with a fee typed by hand */
+    of: p => { const q = p && p.qref && (saved("sdq-all") || {})[p.qref]; return q ? cash.ofQuote(q) : {cur: (p && p.cur) || "GBP", fx: (p && p.fx) || cash.rate()}; },
+    swap: (n, from, to, fx) => from === to ? +n || 0 : to === "EUR" ? n*fx : n/fx,
+    /* Totals never add £ to €: "£1,200 + €840" */
+    total(list, blank){ const t = {GBP: 0, EUR: 0}; list.forEach(([n, c]) => t[c === "EUR" ? "EUR" : "GBP"] += +n || 0);
+      return ["GBP", "EUR"].filter(c => cents(t[c])).map(c => cash.fmt(t[c], c)).join(" + ") || cash.fmt(0, blank); }
+  };
   const css = `#sdNav{background:#2B2A27;color:#F2EEE6;font:14px Karla,system-ui,sans-serif;position:relative;z-index:8}
 #sdNav .in{display:flex;align-items:center;gap:4px 14px;padding:0 14px;overflow-x:auto;scrollbar-width:none;white-space:nowrap;min-height:44px}
 #sdNav .in::-webkit-scrollbar{display:none}

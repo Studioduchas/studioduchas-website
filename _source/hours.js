@@ -40,14 +40,16 @@ function profit(p){
   const won = !["Enquiry","Quoted","Lost"].includes(p.stage), q = qOf(p), hrs = hrOf(p), mins = hrs.reduce((a,h)=>a+h.mins,0), costs = costOf(p);
   const consult = p.consultPaid ? +p.consultPaid.amount||0 : 0;   // on top of the fee only when the quote already takes it off
   const credited = q && q.state && q.state.consultCredit ? consult||95 : 0;
-  const fee = p.stage==="Lost" || p.stage==="Enquiry" ? consult : money(p).fee + credited;
+  /* Hours, costs and your target rate are in £, so a euro fee is counted in £ at its quote's rate */
+  const {cur, fx} = sdMoney.of(p), eur = cur==="EUR" && fx;
+  const fee = p.stage==="Lost" || p.stage==="Enquiry" ? consult : sdMoney.swap(money(p).fee, cur, "GBP", fx) + credited;
   const net = fee - costs, rate = hrRate();
-  return {won, hrs, mins, costs, fee, net, perHour: mins ? net/(mins/60) : 0, budget: Math.max(0, net/rate*60), done: p.stage==="Complete", need: mins/60*rate + costs};
+  return {won, eur, hrs, mins, costs, fee, net, perHour: mins ? net/(mins/60) : 0, budget: Math.max(0, net/rate*60), done: p.stage==="Complete", need: mins/60*rate + costs};
 }
 /* The services on the quote, so similar jobs are compared with each other */
 function jobType(p){
   const q = qOf(p), own = ((q && q.state && q.state.adhoc)||[]).map(a=>a.desc);
-  const names = ((q && q.sum && q.sum.lines)||[]).map(l=>l.name).filter(n=>!own.includes(n) && !/^(Additional design time|Ordnance Survey|Travel beyond)/.test(n));
+  const names = ((q && q.sum && q.sum.lines)||[]).map(l=>l.name).filter(n=>!own.includes(n) && !/^(Additional design time|Ordnance Survey|Tailte Éireann|Travel beyond)/.test(n));
   return names.sort().join(" + ") || p.project || "Other";
 }
 
@@ -61,7 +63,7 @@ function hrBox(p){
   const row = h => `<button type="button" class="hre" data-hred="${h.id}"><span>${fmtShort(h.date)} · ${esc(h.kind)}${h.note?`<small>${esc(h.note)}</small>`:""}</span><b>${hm(h.mins)}</b></button>`;
   return `<div class="jbox" id="hrbox"><h3>Hours</h3><div class="hrt"><b>${x.mins?hm(x.mins):"0h"}</b><button type="button" class="btn small" data-hr="1">+ Log hours</button></div>
     ${x.fee&&!x.done&&p.stage!=="Lost"?`<div class="hrbar ${left<0?"over":""}"><i style="width:${pct}%"></i></div>`:""}
-    <p class="hrsay">${say}</p>${x.costs?`<p class="inv">After ${gbp(x.costs)} of costs from your expenses log.</p>`:""}
+    <p class="hrsay">${say}</p>${x.costs?`<p class="inv">After ${gbp(x.costs)} of costs from your expenses log.</p>`:""}${x.eur&&x.fee?`<p class="inv">The euro fee is counted here as ${gbp0(x.fee)}, at £1 = €${x.eur}.</p>`:""}
     ${x.hrs.slice(0,4).map(row).join("")}${x.hrs.length>4?`<details><summary>${x.hrs.length-4} earlier</summary>${x.hrs.slice(4).map(row).join("")}</details>`:""}</div>`;
 }
 
@@ -79,7 +81,7 @@ function drawProfit(){
   const kinds = KINDS.map(k=>[k, hrRows().filter(h=>h.kind===k && shown().some(p=>p.id===h.pid)).reduce((a,h)=>a+h.mins,0)]).filter(k=>k[1]).sort((a,b)=>b[1]-a[1]), top = kinds.length ? kinds[0][1] : 1;
   const lost = sum(logged.filter(r=>r.p.stage==="Lost"),r=>r.x.mins), blankDone = rows.filter(r=>r.x.done && !r.x.mins).length;
   $("hoursview").innerHTML = `<div class="hrtop"><label for="hrRate">Target rate £<input type="number" id="hrRate" min="1" step="1" inputmode="decimal" value="${rate}"> an hour</label>${logged.length?`<button type="button" class="btn ghost small" id="hrCsv">Download hours (CSV)</button>`:""}</div>` +
-    (logged.length ? `<div class="lsum"><h3>What to charge next time</h3>${types?`<div class="hrow t hh"><span>Type of job</span><span>Jobs</span><span>Average fee</span><span>Average time</span><span>Earned an hour</span><span>Fee for ${gbp(rate)} an hour</span></div>${types}<p class="sub" style="margin:10px 0 0">Completed jobs only, after costs. ${blankDone?`${blankDone} completed job${blankDone>1?"s have":" has"} no hours logged and ${blankDone>1?"are":"is"} left out.`:""}</p>`:`<p class="sub" style="margin:0">This fills in once a job with logged hours is complete.</p>`}</div>
+    (logged.length ? `<div class="lsum"><h3>What to charge next time</h3>${types?`<div class="hrow t hh"><span>Type of job</span><span>Jobs</span><span>Average fee</span><span>Average time</span><span>Earned an hour</span><span>Fee for ${gbp(rate)} an hour</span></div>${types}<p class="sub" style="margin:10px 0 0">Completed jobs only, after costs. ${done.some(r=>r.x.eur)?"Euro fees are counted in £. ":""}${blankDone?`${blankDone} completed job${blankDone>1?"s have":" has"} no hours logged and ${blankDone>1?"are":"is"} left out.`:""}</p>`:`<p class="sub" style="margin:0">This fills in once a job with logged hours is complete.</p>`}</div>
     ${jobs?`<div class="lsum"><h3>Job by job</h3><div class="hrow j hh"><span>Job</span><span>Fee</span><span>Costs</span><span>Time</span><span>Result</span></div>${jobs}</div>`:""}
     <div class="lsum"><h3>Where the time goes</h3>${kinds.map(([k,m])=>`<div class="bar"><span style="width:150px;flex:none">${k}</span><span style="flex:1"><i style="width:${Math.max(2,m/top*100)}%;background:var(--slate)"></i></span><b>${hm(m)}</b></div>`).join("")}${lost?`<p class="sub" style="margin:10px 0 0">${hm(lost)} went on jobs that didn't go ahead.</p>`:""}</div>`
     : `<p class="empty-note">No hours logged${region?" on these jobs":""} yet. Tap <b>+ Log hours</b> after you finish a piece of work.</p>`);

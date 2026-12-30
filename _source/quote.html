@@ -118,14 +118,19 @@ ul.ni{margin:4px 0;padding-left:18px;font-size:13px;color:#4a4740}
 
   <fieldset><legend>Prices</legend>
     <div class="toggle" id="tier"><button type="button" data-t="f" class="on">Launch prices</button><button type="button" data-t="s">Standard prices</button></div>
+    <div class="toggle" id="curT" style="margin-top:8px"><button type="button" data-c="GBP">£ Northern Ireland</button><button type="button" data-c="EUR">€ Republic of Ireland</button></div>
+    <p class="sub" id="curNote" role="status" style="margin:6px 0 0"></p>
+    <div id="fxBox" style="display:none"><label class="f" for="fx">Your euro rate: £1 = €</label><input type="number" id="fx" min="0.5" max="3" step="0.01" inputmode="decimal">
+      <p class="sub" style="margin:4px 0 0">Used for every euro quote you haven't issued yet. Prices are rounded up to the next €5. Issued quotes keep their own rate.</p>
+      <p class="locked-note" style="background:#f6e3d6;color:#8a3b12;margin:8px 0 0"><b>Check VAT before you send this.</b> The quote says no VAT is charged. Irish Revenue lists architects' work on property in Ireland among services that can need Irish VAT registration at any turnover, so ask your accountant first.</p></div>
   </fieldset>
 
   <fieldset id="svc"><legend>Services</legend></fieldset>
 
   <fieldset><legend>Extras</legend>
-    <label class="chk">Extra hours at £<span id="rate"></span>/hr <input class="qty" type="number" min="0" step="0.5" id="hours" value="0"></label>
-    <label class="chk">Travel miles beyond 15 miles of Derry (45p/mile, return trips) <input class="qty" type="number" min="0" id="miles" value="0"></label>
-    <label class="chk"><input type="checkbox" id="osMap"> Ordnance Survey map and licence (£<span id="osP"></span>, ticked for planning jobs)</label>
+    <label class="chk"><span>Extra hours at <span id="rate"></span>/hr</span> <input class="qty" type="number" min="0" step="0.5" id="hours" value="0"></label>
+    <label class="chk"><span>Travel miles beyond 15 miles of Derry (<span id="mileP"></span>/mile, return trips)</span> <input class="qty" type="number" min="0" id="miles" value="0"></label>
+    <label class="chk"><input type="checkbox" id="osMap"> <span><span id="osN"></span> (<span id="osP"></span>, ticked for planning jobs)</span></label>
     <label class="chk"><input type="checkbox" id="consultCredit"> Deduct £95 consultation already paid</label>
     <label class="chk" id="repeatWrap"><input type="checkbox" id="repeat"> Trade repeat work: 10% off planning drawings (third job or later within 12 months)</label>
   </fieldset>
@@ -134,7 +139,7 @@ ul.ni{margin:4px 0;padding-left:18px;font-size:13px;color:#4a4740}
     <div id="adhocs"></div>
     <button type="button" class="btn ghost small" id="addCharge">+ Add a charge</button>
     <button type="button" class="btn ghost small" id="addDisc">+ Add a discount</button>
-    <p class="sub" style="margin-top:8px">For a discount, enter an amount in £ or a percentage like 10%.</p>
+    <p class="sub" style="margin-top:8px">For a discount, enter an amount in <span class="curS"></span> or a percentage like 10%.</p>
   </fieldset>
 
   <fieldset><legend>Rough build cost</legend>
@@ -187,12 +192,13 @@ ul.ni{margin:4px 0;padding-left:18px;font-size:13px;color:#4a4740}
 const DATA = /*DATA*/;
 let LS; try { LS = window.localStorage; LS.getItem("x"); } catch(e) { LS = {getItem(){return null}, setItem(){}}; }
 const $ = id => document.getElementById(id);
-const gbp = n => "£" + (Math.round(n*100)/100).toLocaleString("en-GB",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+const cash = n => sdMoney.fmt(n, cur);
 const esc = s => String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const FN = () => { try { const m = JSON.parse(localStorage.getItem("sdi-me"))||{}; return (m.me_first||(m.me_name||"").trim().split(/\s+/)[0]||"").trim(); } catch(e){ return ""; } };
 const setFN = v => { try { const m = JSON.parse(localStorage.getItem("sdi-me"))||{}; m.me_first = v.trim(); localStorage.setItem("sdi-me", JSON.stringify(m)); } catch(e){} };
 const SIGNHTML = () => (FN()?`<span style="font-family:Fraunces,serif;font-size:20px">${esc(FN())}</span><br><b style="font-size:14px">Studio Dúchas</b>`:`<span style="font-family:Fraunces,serif;font-size:20px">Studio Dúchas</span>`);
 let tier = "f", adhoc = [];
+let cur = "GBP", fx = sdMoney.rate(), curTouched = false;   // the quote's currency, its € rate, and whether you chose the currency yourself
 
 // Build service checkboxes
 let html = "";
@@ -204,7 +210,7 @@ for (const g of DATA.groups) {
       html += `<div class="pkg" id="pk-${s.id}"><label class="chk"><input type="checkbox" data-s="${s.id}"> ${s.name}<span class="p" data-pp="${s.id}"></span></label><div class="stages">` +
         s.stages.map((st,i)=>`<label class="chk"><input type="checkbox" checked data-st="${s.id}:${i}"> ${st.name}<span class="p" data-sp="${s.id}:${i}"></span></label>`).join("") + `</div></div>`;
     } else if (s.ask) {
-      html += `<label class="chk">${s.name}<span style="margin-left:auto;margin-right:4px">£</span><input class="qty" type="number" min="0" step="5" value="0" data-q="${s.id}" aria-label="Agreed price in pounds"></label>`;
+      html += `<label class="chk">${s.name}<span style="margin-left:auto;margin-right:4px" class="curS"></span><input class="qty" type="number" min="0" step="5" value="0" data-q="${s.id}" aria-label="Agreed price"></label>`;
     } else if (s.qty) {
       html += `<label class="chk">${s.name}<span class="p" data-pp="${s.id}" style="margin-left:auto;margin-right:8px"></span><input class="qty" type="number" min="0" value="0" data-q="${s.id}"></label>`;
     } else {
@@ -214,10 +220,35 @@ for (const g of DATA.groups) {
   if (g.trade) html += `</div>`;
 }
 $("svc").insertAdjacentHTML("beforeend", html);
-$("rate").textContent = DATA.rate; $("osP").textContent = DATA.osMap;
 const VISUAL_JOBS = ["ext1","ext2","newhome","rm"];
 const ALL = {}; DATA.groups.forEach(g=>g.items.forEach(s=>ALL[s.id]=s));
-const price = o => tier==="f" ? o.f : o.s;
+const toCur = n => cur==="EUR" ? sdMoney.price(n, fx) : n;
+const listed = o => tier==="f" ? o.f : o.s, sumP = L => L.reduce((a,x)=>a+listed(x),0);
+const price = o => toCur(listed(o));
+/* In €, the whole package is rounded once and the last stage takes up the difference, so the stages always add up */
+const stagePrice = (s, i) => cur!=="EUR" ? listed(s.stages[i]) : i < s.stages.length-1 ? Math.round(listed(s.stages[i])*fx) : toCur(sumP(s.stages)) - s.stages.slice(0,-1).reduce((a,x)=>a+Math.round(listed(x)*fx),0);
+const hourly = () => toCur(DATA.rate), mile = () => cur==="EUR" ? sdMoney.cents(0.45*fx) : 0.45;
+const mileTxt = () => Math.round(mile()*100) + (cur==="EUR" ? "c" : "p");
+const osName = () => cur==="EUR" ? "Tailte Éireann map and licence" : "Ordnance Survey map and licence";
+const isRoi = () => cur==="EUR";
+/* Follows the job's side of the border until you choose for yourself. Never touches a quote that's issued or already invoiced. */
+function autoCur(){
+  if (issued || accepted) return;
+  fx = sdMoney.rate();
+  if (curTouched) return;
+  let P = [], I = {}; try { P = JSON.parse(LS.getItem("sdt-projects"))||[]; I = JSON.parse(LS.getItem("sdi-all"))||{}; } catch(e) {}
+  if (Object.values(I).some(i=>i.qref===$("ref").value)) return;
+  const p = pid && P.find(x=>x.id===pid), r = (p && sdPlace.region(p)) || sdPlace.guess($("site").value) || sdPlace.guess($("addr").value);
+  setCur(r==="roi" ? "EUR" : "GBP");
+}
+/* Amounts typed by hand are converted too, so £100 never turns into €100 */
+function setCur(c){
+  if (c===cur) return;
+  const conv = v => String(sdMoney.cents(sdMoney.swap(parseFloat(String(v).replace(/[£€,\s]/g,""))||0, cur, c, fx)));
+  adhoc = adhoc.map(a => !String(a.amt).trim() || String(a.amt).trim().endsWith("%") ? a : {...a, amt: conv(a.amt)});
+  document.querySelectorAll("[data-q]").forEach(el=>{ if (ALL[el.dataset.q].ask && +el.value) el.value = conv(el.value); });
+  cur = c; drawAdhoc();
+}
 
 // Lighting and M&E ticked together become the joint price; with a layout plan too, the full interior set
 function bundleInterior(){
@@ -237,7 +268,7 @@ const bcLink = t => `<a class="btn ghost small" href="build-costs.html${pid?"#jo
 
 function adhocRow(a, i){
   return `<div class="adhoc"><input type="text" placeholder="${a.kind==='d'?'Discount, e.g. Returning client':'Charge, e.g. Extra site visit'}" value="${esc(a.desc)}" data-ad="${i}" data-k="desc">
-  <input type="text" placeholder="${a.kind==='d'?'£ or %':'£'}" value="${esc(a.amt)}" data-ad="${i}" data-k="amt">
+  <input type="text" placeholder="${sdMoney.sym(cur)}${a.kind==='d'?' or %':''}" value="${esc(a.amt)}" data-ad="${i}" data-k="amt">
   <button type="button" class="x" data-del="${i}" aria-label="Remove">×</button></div>`;
 }
 function drawAdhoc(){ $("adhocs").innerHTML = adhoc.map(adhocRow).join(""); }
@@ -246,7 +277,7 @@ let osTouched = false;
 let bc = null;   // a build cost estimate attached from build-costs.html
 let pid = null, fromMsg = "", issued = "", accepted = "", replacedBy = "";
 function state(){
-  const st = {tier, adhoc, sel:{}, stg:{}, q:{}, pid, fromMsg, issued, accepted, replacedBy, bc: bc||undefined};
+  const st = {tier, adhoc, sel:{}, stg:{}, q:{}, pid, fromMsg, issued, accepted, replacedBy, bc: bc||undefined, cur, fx, curTouched};
   ["client","co","email","addr","project","site","date","ref","note","hours","miles","upfront","valid"].forEach(k=>st[k]=$(k).value);
   st.osMap = $("osMap").checked; st.osTouched = osTouched;
   st.trade = $("trade").checked; st.acct = st.trade && $("acct").checked; if (st.acct) st.upfront = "0";
@@ -257,6 +288,7 @@ function state(){
   return st;
 }
 function load(st){
+  cur = st.cur||"GBP"; fx = st.fx||sdMoney.rate(); curTouched = !!st.curTouched;
   tier = st.tier||"f"; adhoc = st.adhoc||[]; bc = st.bc||null; pid = st.pid||null; fromMsg = st.fromMsg||""; issued = st.issued||""; accepted = st.accepted||""; replacedBy = st.replacedBy||"";
   ["client","co","email","addr","project","site","date","ref","note","hours","miles","upfront","valid"].forEach(k=>{ if(st[k]!==undefined) $(k).value=st[k]; });
   $("osMap").checked = !!st.osMap; osTouched = !!st.osTouched;
@@ -280,28 +312,28 @@ function calc(){
   for (const [id,on] of Object.entries(st.sel)) {
     if (!on) continue; const s = ALL[id];
     if (s.stages) {
-      const stages = s.stages.map((x,i)=>({...x,i})).filter(x=>st.stg[`${id}:${x.i}`]!==false);
+      const stages = s.stages.map((x,i)=>({...x,i,p:stagePrice(s,i)})).filter(x=>st.stg[`${id}:${x.i}`]!==false);
       if (!stages.length) continue;
       const full = stages.length===s.stages.length;
-      lines.push({name: s.name + (full?"":" (selected stages)"), amt: stages.reduce((a,x)=>a+price(x),0), stages});
+      lines.push({name: s.name + (full?"":" (selected stages)"), amt: stages.reduce((a,x)=>a+x.p,0), stages});
     } else lines.push({name:s.name, amt:price(s), inc:s.inc, plan:s.plan});
   }
   for (const [id,q] of Object.entries(st.q)) { const n=+q||0; if(n>0){ const s=ALL[id]; if (s.trade && !st.trade) continue;
     if (s.ask) lines.push({name:s.name, amt:n, inc:s.inc});
-    else lines.push({name: s.unit ? `${s.name} (${n} ${n>1?s.unit+"s":s.unit})` : (n>1?n+" × ":"")+s.name, amt:Math.max(s.min||0, n*price(s)), inc:s.inc + (s.min && n*price(s)<s.min ? `. Minimum fee ${gbp(s.min)}` : ""), plan:s.plan}); } }
-  const h=+st.hours||0; if(h>0) lines.push({name:`Additional design time (${h} hr at £${DATA.rate}/hr)`, amt:h*DATA.rate});
-  if (st.osMap) lines.push({name:"Ordnance Survey map and licence", amt:DATA.osMap, inc:"Licensed map for the site location plan (OSNI, or Tailte Éireann in the Republic of Ireland)"});
-  const m=+st.miles||0; if(m>0) lines.push({name:`Travel beyond 15 miles of Derry (${m} miles at 45p)`, amt:m*0.45});
-  adhoc.filter(a=>a.kind==="c" && a.desc && parseFloat(a.amt)).forEach(a=>lines.push({name:a.desc, amt:parseFloat(String(a.amt).replace(/[£,]/g,""))}));
+    else lines.push({name: s.unit ? `${s.name} (${n} ${n>1?s.unit+"s":s.unit})` : (n>1?n+" × ":"")+s.name, amt:Math.max(toCur(s.min||0), n*price(s)), inc:s.inc + (s.min && n*price(s)<toCur(s.min) ? `. Minimum fee ${cash(toCur(s.min))}` : ""), plan:s.plan}); } }
+  const h=+st.hours||0; if(h>0) lines.push({name:`Additional design time (${h} hr at ${cash(hourly())}/hr)`, amt:h*hourly()});
+  if (st.osMap) lines.push({name:osName(), amt:toCur(DATA.osMap), inc:"Licensed map for the site location plan" + (isRoi() ? "" : " (OSNI)")});
+  const m=+st.miles||0; if(m>0) lines.push({name:`Travel beyond 15 miles of Derry (${m} miles at ${mileTxt()})`, amt:m*mile()});
+  adhoc.filter(a=>a.kind==="c" && a.desc && parseFloat(a.amt)).forEach(a=>lines.push({name:a.desc, amt:parseFloat(String(a.amt).replace(/[£€,]/g,""))}));
   const sub = lines.reduce((a,l)=>a+l.amt,0);
   const disc = [];
   adhoc.filter(a=>a.kind==="d" && String(a.amt).trim()).forEach(a=>{
-    const raw=String(a.amt).replace(/[£,\s]/g,""); let v;
+    const raw=String(a.amt).replace(/[£€,\s]/g,""); let v;
     if (raw.endsWith("%")) v = sub*parseFloat(raw)/100; else v=parseFloat(raw);
     if (v) disc.push({name:(a.desc||"Discount")+(raw.endsWith("%")?` (${raw})`:""), amt:-Math.abs(v)});
   });
   if (st.repeat && st.trade) { const pd = lines.filter(l=>l.stages||l.plan).reduce((a,l)=>a+l.amt,0); if (pd) disc.push({name:"Trade repeat work: 10% off planning drawings", amt:-Math.round(pd*10)/100}); }
-  if (st.consultCredit) disc.push({name:"Design consultation already paid", amt:-95});
+  if (st.consultCredit) disc.push({name:"Design consultation already paid"+(isRoi()?" (£95)":""), amt:-toCur(95)});
   const total = Math.max(0, sub + disc.reduce((a,d)=>a+d.amt,0));
   return {st, lines, disc, sub, total};
 }
@@ -309,9 +341,16 @@ function calc(){
 function fmtDate(d){ return d ? new Date(d+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}) : ""; }
 
 function render(){
+  autoCur();
+  const locked = !!(issued || accepted);
+  document.querySelectorAll("#curT button").forEach(b=>b.classList.toggle("on", b.dataset.c===cur));
+  document.querySelectorAll(".curS").forEach(e=>e.textContent = sdMoney.sym(cur));
+  $("fxBox").style.display = isRoi() ? "" : "none"; if (document.activeElement!==$("fx")) $("fx").value = fx.toFixed(2).replace(/0$/,"") === String(fx) ? fx.toFixed(2) : fx;
+  $("curNote").textContent = locked ? "Fixed when the quote was issued." : curTouched ? "You chose this for the quote." : "Follows the job's address. Tap to change it.";
+  $("rate").textContent = cash(hourly()); $("osP").textContent = cash(toCur(DATA.osMap)); $("osN").textContent = osName(); $("mileP").textContent = mileTxt();
   // side prices
-  document.querySelectorAll("[data-pp]").forEach(e=>{const s=ALL[e.dataset.pp]; e.textContent=gbp(s.stages? s.stages.reduce((a,x)=>a+price(x),0) : price(s));});
-  document.querySelectorAll("[data-sp]").forEach(e=>{const [id,i]=e.dataset.sp.split(":"); e.textContent=gbp(price(ALL[id].stages[i]));});
+  document.querySelectorAll("[data-pp]").forEach(e=>{const s=ALL[e.dataset.pp]; e.textContent=cash(s.stages? toCur(sumP(s.stages)) : price(s));});
+  document.querySelectorAll("[data-sp]").forEach(e=>{const [id,i]=e.dataset.sp.split(":"); e.textContent=cash(stagePrice(ALL[id],+i));});
   document.querySelectorAll(".pkg").forEach(p=>p.classList.toggle("on", p.querySelector("[data-s]").checked));
   document.querySelectorAll("#tier button").forEach(b=>b.classList.toggle("on", b.dataset.t===tier));
 
@@ -322,13 +361,13 @@ function render(){
   $("clientLbl").textContent = st.trade ? "Contact name" : "Client name(s)"; $("upfront").disabled = st.acct || !!issued;
   const until = st.date ? fmtDate(new Date(new Date(st.date+"T12:00").getTime()+ (+st.valid||30)*864e5).toISOString().slice(0,10)) : "";
   let rows = lines.map(l=>{
-    let r = `<tr><td><b>${esc(l.name)}</b>${l.inc?`<span class="inc">${esc(l.inc)}</span>`:""}</td><td class="a">${gbp(l.amt)}</td></tr>`;
-    if (l.stages) r += l.stages.map(x=>`<tr><td class="sub">${esc(x.name)}<span class="inc">${x.inc.map(esc).join(" · ")}</span></td><td class="a small">${gbp(price(x))}</td></tr>`).join("");
+    let r = `<tr><td><b>${esc(l.name)}</b>${l.inc?`<span class="inc">${esc(l.inc)}</span>`:""}</td><td class="a">${cash(l.amt)}</td></tr>`;
+    if (l.stages) r += l.stages.map(x=>`<tr><td class="sub">${esc(x.name)}<span class="inc">${x.inc.map(esc).join(" · ")}</span></td><td class="a small">${cash(x.p)}</td></tr>`).join("");
     return r;
   }).join("");
   if (!lines.length) rows = `<tr><td class="empty" colspan="2">Tick services on the left to build the quote.</td></tr>`;
-  if (disc.length) rows += `<tr><td>Subtotal</td><td class="a">${gbp(sub)}</td></tr>` + disc.map(d=>`<tr class="disc"><td>${esc(d.name)}</td><td class="a">−${gbp(-d.amt)}</td></tr>`).join("");
-  rows += `<tr class="tot"><td>Total fixed fee</td><td class="a">${gbp(total)}</td></tr>`;
+  if (disc.length) rows += `<tr><td>Subtotal</td><td class="a">${cash(sub)}</td></tr>` + disc.map(d=>`<tr class="disc"><td>${esc(d.name)}</td><td class="a">−${cash(-d.amt)}</td></tr>`).join("");
+  rows += `<tr class="tot"><td>Total fixed fee</td><td class="a">${cash(total)}</td></tr>`;
 
   $("sheet").innerHTML = `
   <div class="qhead"><img src="img/logo-stacked-lime.svg" alt="Studio Dúchas"><div class="meta"><b>Fee quote</b>Ref ${esc(st.ref)}<br>${fmtDate(st.date)}<br>Valid until ${until}</div></div>
@@ -338,20 +377,20 @@ function render(){
   ${st.note?`<p class="note">${esc(st.note)}</p>`:`<p class="note">Thank you for asking Studio Dúchas to help with your project. This quote sets out what's included and what it will cost.</p>`}
   <h2>Your quote</h2>
   <table><tr><th>Item</th><th class="a">Fee</th></tr>${rows}</table>
-  <p class="small">No VAT is charged. The fee is fixed for the work described. Any extra work is agreed with you in writing first, at £${DATA.rate} an hour. ${DATA.tierNote[tier]}${tier==="f" && VISUAL_JOBS.some(id=>st.sel[id]) ? " "+DATA.tierNote.v : ""}</p>
+  <p class="small">No VAT is charged. The fee is fixed for the work described. Any extra work is agreed with you in writing first, at ${cash(hourly())} an hour. ${DATA.tierNote[tier]}${tier==="f" && VISUAL_JOBS.some(id=>st.sel[id]) ? " "+DATA.tierNote.v : ""}</p>
   ${bc && bc.show ? `<div class="offer"><div class="k">Rough build cost</div><p style="margin:4px 0;font-family:Fraunces,serif;font-size:20px">${esc(bc.range)}</p>
   <p class="small" style="color:inherit;margin:0">${bcText(bc).map(esc).join(" ")}</p></div>` : ""}
   <h2>Payment</h2>
-  <table>${up?`<tr><td>On acceptance, before work starts (${up}%)</td><td class="a">${gbp(total*up/100)}</td></tr>`:""}
-  <tr><td>On completion (${100-up}%)</td><td class="a">${gbp(total*(100-up)/100)}</td></tr></table>
+  <table>${up?`<tr><td>On acceptance, before work starts (${up}%)</td><td class="a">${cash(total*up/100)}</td></tr>`:""}
+  <tr><td>On completion (${100-up}%)</td><td class="a">${cash(total*(100-up)/100)}</td></tr></table>
   ${(st.offFull||st.offCash)?`<div class="offer"><div class="k">Save by paying in full</div>
   <p class="small" style="color:inherit;margin:4px 0 8px">As a small studio, we'd rather pass savings on to you than lose them to card and transaction fees. If it suits you, you can pay the full fee upfront instead:</p>
-  <table>${st.offFull?`<tr><td>Paid in full upfront by bank transfer (5% off)</td><td class="a">${gbp(total*0.95)}</td></tr>`:""}
-  ${st.offCash?`<tr><td>Paid in full upfront in cash (${st.offFull?"a further 5%, ":""}${st.offFull?"10% off in total":"5% off"})</td><td class="a">${gbp(total*(st.offFull?0.90:0.95))}</td></tr>`:""}</table>
+  <table>${st.offFull?`<tr><td>Paid in full upfront by bank transfer (5% off)</td><td class="a">${cash(total*0.95)}</td></tr>`:""}
+  ${st.offCash?`<tr><td>Paid in full upfront in cash (${st.offFull?"a further 5%, ":""}${st.offFull?"10% off in total":"5% off"})</td><td class="a">${cash(total*(st.offFull?0.90:0.95))}</td></tr>`:""}</table>
   <p class="small" style="margin-top:6px">Every payment, cash included, gets a written receipt.</p></div>`:""}
   <p class="small">${st.trade?`${up?"The deposit is due before work starts. Other invoices":"Invoices"} are payable within 30 days by bank transfer, made out to your company with your purchase order number if you use one.${up?" Final drawings and images are released once paid.":""}`:"Invoices are payable within 14 days by bank transfer. Final drawings are released once paid."}</p>
   <h2>Not included</h2>
-  <ul class="ni">${(st.trade ? ["Council planning fees, paid directly to the council", ...DATA.notIncluded.slice(1)] : DATA.notIncluded).map(x=>`<li>${x}</li>`).join("")}</ul>
+  <ul class="ni">${(st.trade ? ["Council planning fees, paid directly to the council", ...DATA.notIncluded.slice(1)] : isRoi() ? [DATA.feesRoi, ...DATA.notIncluded.slice(1)] : DATA.notIncluded).map(x=>`<li>${x}</li>`).join("")}</ul>
   <h2>Next steps</h2>
   <p class="small" style="font-size:14px;color:inherit">To go ahead, reply to confirm and we'll send ${st.trade ? (up?"the business terms and the first invoice":"the business terms") : "the terms of engagement and the first invoice"}. This quote is valid until ${until}.</p>
   <p class="sign">Kind regards,<br>${SIGNHTML()}<br><span class="small">Architectural design · hello@studioduchas.com · studioduchas.com</span></p>
@@ -359,7 +398,7 @@ function render(){
 
   drawBc();
   linkBack(st, total);
-  const sum = {ref:st.ref, trade:st.trade, acct:st.acct, co:st.trade?st.co:"", client:st.client, email:st.email, addr:st.addr, project:st.project, site:st.site, upfront:st.upfront===""?50:+st.upfront, offFull:st.offFull, offCash:st.offCash, total, lines:lines.map(l=>({name:l.name, amt:l.amt, stages:l.stages?l.stages.map(x=>({name:x.name, amt:price(x)})):undefined})), disc:calc().disc};
+  const sum = {ref:st.ref, cur, fx, trade:st.trade, acct:st.acct, co:st.trade?st.co:"", client:st.client, email:st.email, addr:st.addr, project:st.project, site:st.site, upfront:st.upfront===""?50:+st.upfront, offFull:st.offFull, offCash:st.offCash, total, lines:lines.map(l=>({name:l.name, amt:l.amt, stages:l.stages?l.stages.map(x=>({name:x.name, amt:x.p})):undefined})), disc:calc().disc};
   keepQuote(st, total, sum);
   LS.setItem("sdq-current", JSON.stringify(st));
   LS.setItem("sdq-summary", JSON.stringify(sum));
@@ -369,7 +408,7 @@ function render(){
 function emailText(){
   if(document.activeElement!==$("emFirst")) $("emFirst").value = FN();
   const {st,total,until,lines} = render();
-  const items = lines.map(l=>`  • ${l.name}: ${gbp(l.amt)}`).concat(calc().disc.map(d=>`  • ${d.name}: −${gbp(-d.amt)}`)).join("\n");
+  const items = lines.map(l=>`  • ${l.name}: ${cash(l.amt)}`).concat(calc().disc.map(d=>`  • ${d.name}: −${cash(-d.amt)}`)).join("\n");
   const up = Math.min(100,Math.max(0,+st.upfront||0));
   $("emSubj").value = `Your fee quote from Studio Dúchas${st.project?" – "+st.project:""} (${st.ref})`;
   $("emBody").value =
@@ -382,8 +421,8 @@ Please find our quote attached (ref ${st.ref}). It sets out what each service in
 SUMMARY
 ${items}
 
-Total fixed fee: ${gbp(total)} (no VAT is charged)
-Payment: ${up ? `${gbp(total*up/100)} (${up}%) on acceptance and ${gbp(total*(100-up)/100)} (${100-up}%) on completion` : "invoiced on completion, payable within 30 days"}
+Total fixed fee: ${cash(total)} (no VAT is charged)
+Payment: ${up ? `${cash(total*up/100)} (${up}%) on acceptance and ${cash(total*(100-up)/100)} (${100-up}%) on completion` : "invoiced on completion, payable within 30 days"}
 Valid until: ${until}${bc && bc.show ? `
 
 ROUGH BUILD COST
@@ -393,8 +432,8 @@ The fee is fixed for the work described. If anything extra is needed, we will ag
 
 PAYING IN FULL
 If you would prefer to pay the full fee upfront, we can offer a reduced price:${st.offFull?`
-  • By bank transfer (5% off): ${gbp(total*0.95)}`:""}${st.offCash?`
-  • In cash (${st.offFull?"10%":"5%"} off): ${gbp(total*(st.offFull?0.90:0.95))}`:""}
+  • By bank transfer (5% off): ${cash(total*0.95)}`:""}${st.offCash?`
+  • In cash (${st.offFull?"10%":"5%"} off): ${cash(total*(st.offFull?0.90:0.95))}`:""}
 We provide a written receipt for every payment.`:""}
 
 NEXT STEPS
@@ -414,6 +453,7 @@ $("f").addEventListener("input", e=>{
   if (issued && !e.target.closest(".keep")) return;
   if (e.target.dataset.bcshow!==undefined && bc) bc = {...bc, show:e.target.checked};
   if (e.target.dataset.s) bundleInterior();
+  if (e.target.id==="fx") { const v = +e.target.value; if (!(v>0.5 && v<3)) return; LS.setItem("sdm-fx", JSON.stringify(v)); }
   if (e.target.id==="osMap") osTouched = true;
   if (e.target.id==="acct" && !e.target.checked) $("upfront").value = 50;
   if ((e.target.dataset.s || e.target.dataset.q) && !osTouched) $("osMap").checked = [...document.querySelectorAll("[data-s]:checked")].some(c=>ALL[c.dataset.s].stages || ALL[c.dataset.s].os) || [...document.querySelectorAll("[data-q]")].some(c=>+c.value>0 && ALL[c.dataset.q].os);
@@ -422,6 +462,8 @@ $("f").addEventListener("input", e=>{
 });
 $("f").addEventListener("click", e=>{
   if (issued && e.target.dataset.t) return;
+  if (issued && e.target.dataset.c) return;
+  if (e.target.dataset.c){ curTouched = true; setCur(e.target.dataset.c); render(); return; }
   if (e.target.dataset.t){ tier=e.target.dataset.t; render(); }
   if (e.target.dataset.bcdel){ bc = null; render(); return; }
   if (e.target.dataset.del!==undefined){ adhoc.splice(+e.target.dataset.del,1); drawAdhoc(); render(); }
@@ -453,7 +495,7 @@ function drawSaved(){
   $("acceptBtn").style.display = issued && !accepted && !replacedBy ? "" : "none";
   $("issueBtn").textContent = issued ? "Issued ✓" : "Issue quote";
   applyLock();
-  $("qsaved").innerHTML = all.length ? all.map(x=>`<div class="${x.ref===cur?"cur":""}"><span><b>${esc(x.ref)}</b> ${esc(x.client||"No name")}${x.project?" · "+esc(x.project):""} · ${gbp(x.total)}<span class="st ${x.accepted?"ac":x.replacedBy?"rp":x.issued?"is":""}">${x.accepted?"Accepted "+fmtD(x.accepted):x.replacedBy?"Replaced":x.issued?"Issued "+fmtD(x.issued):"Draft"}</span></span>${x.ref===cur?'<i class="sub">open</i>':`<button type="button" class="btn ghost small" data-qopen="${esc(x.ref)}">Open</button>`}<button type="button" class="btn ghost small" data-qcopy="${esc(x.ref)}">Copy</button></div>`).join("") : `<p class="sub">Quotes appear here once they have a client name.</p>`;
+  $("qsaved").innerHTML = all.length ? all.map(x=>`<div class="${x.ref===cur?"cur":""}"><span><b>${esc(x.ref)}</b> ${esc(x.client||"No name")}${x.project?" · "+esc(x.project):""} · ${sdMoney.fmt(x.total, sdMoney.ofQuote(x).cur)}<span class="st ${x.accepted?"ac":x.replacedBy?"rp":x.issued?"is":""}">${x.accepted?"Accepted "+fmtD(x.accepted):x.replacedBy?"Replaced":x.issued?"Issued "+fmtD(x.issued):"Draft"}</span></span>${x.ref===cur?'<i class="sub">open</i>':`<button type="button" class="btn ghost small" data-qopen="${esc(x.ref)}">Open</button>`}<button type="button" class="btn ghost small" data-qcopy="${esc(x.ref)}">Copy</button></div>`).join("") : `<p class="sub">Quotes appear here once they have a client name.</p>`;
 }
 function applyLock(){
   const on = !!issued;
@@ -479,7 +521,7 @@ $("acceptBtn").onclick = ()=>{
   Object.values(all).forEach(x => { if (x.ref !== st.ref && st.pid && x.pid === st.pid && !x.accepted) { x.replacedBy = st.ref; x.state.replacedBy = st.ref; x.updated = new Date().toISOString(); } });
   LS.setItem("sdq-all", JSON.stringify(all));
   if (st.pid) { try { const P = JSON.parse(LS.getItem("sdt-projects"))||[]; const p = P.find(x=>x.id===st.pid);
-    if (p) { p.accepted = accepted; p.qref = st.ref; p.fee = Math.round(total*100)/100; if (["Enquiry","Quoted",""].includes(p.stage||"")) p.stage = "Appointed"; p.next = "Send letter of appointment and deposit invoice"; p.nextDate = new Date(Date.now()+2*864e5).toISOString().slice(0,10); p.updated = new Date().toISOString(); LS.setItem("sdt-projects", JSON.stringify(P));
+    if (p) { p.accepted = accepted; p.qref = st.ref; p.fee = Math.round(total*100)/100; p.cur = cur; p.fx = fx; if (["Enquiry","Quoted",""].includes(p.stage||"")) p.stage = "Appointed"; p.next = "Send letter of appointment and deposit invoice"; p.nextDate = new Date(Date.now()+2*864e5).toISOString().slice(0,10); p.updated = new Date().toISOString(); LS.setItem("sdt-projects", JSON.stringify(P));
       if (p.enq && window.sdCloud) sdCloud.ready.then(c => c.from("enquiries").update({status:"won"}).eq("id", p.enq)).catch(()=>{}); } } catch(e){} }
   drawSaved();
 };
@@ -508,9 +550,9 @@ function linkBack(st, total){
     (st.fromMsg ? `<p class="sub" style="margin:0 0 10px;padding:8px 10px;background:#fff;border-radius:6px;white-space:pre-wrap"><b>Their enquiry:</b> ${esc(st.fromMsg)}</p>` : "");
   const fee = Math.round(total*100)/100;
   if (p.accepted && p.qref !== st.ref) return;
-  if (p.qref === st.ref && +p.fee === fee) return;
+  if (p.qref === st.ref && +p.fee === fee && (p.cur||"GBP") === cur && (cur==="GBP" || p.fx === fx)) return;
   const first = !p.qref;
-  p.qref = st.ref; p.fee = fee; p.updated = new Date().toISOString();
+  p.qref = st.ref; p.fee = fee; p.cur = cur; p.fx = fx; p.updated = new Date().toISOString();
   if (first && (!p.stage || p.stage === "Enquiry")) { p.stage = "Quoted"; p.next = "Follow up on quote"; p.nextDate = new Date(Date.now()+7*864e5).toISOString().slice(0,10); }
   LS.setItem("sdt-projects", JSON.stringify(P));
   if (first && p.enq && window.sdCloud) sdCloud.ready.then(c => c.from("enquiries").update({status:"quoted"}).eq("id", p.enq)).catch(()=>{});
@@ -543,7 +585,8 @@ function startFromCosts(){
   else if (sent && !won) { const st = JSON.parse(JSON.stringify(sent.state)); st.ref = nextRef(); st.date = new Date().toISOString().slice(0,10); st.issued = ""; st.fromMsg = ""; load(st); }
   else { fresh(); pid = f.pid || null; ["client","email","project","site"].forEach(k=>$(k).value = f[k]||""); }
   bumpRef();
-  if (f.fee) { const a = {kind:"c", desc:f.line, amt:String(f.fee), bc:f.id}, i = adhoc.findIndex(x=>x.bc===f.id); if (i<0) adhoc.push(a); else adhoc[i] = a; }
+  autoCur();   // the fee worked out in build costs is in £
+  if (f.fee) { const a = {kind:"c", desc:f.line, amt:String(toCur(f.fee)), bc:f.id}, i = adhoc.findIndex(x=>x.bc===f.id); if (i<0) adhoc.push(a); else adhoc[i] = a; }
   else adhoc = adhoc.filter(x=>x.bc!==f.id);
   if (f.bc) bc = f.bc; else if (bc && bc.id===f.id) bc = null;
   drawAdhoc();

@@ -206,7 +206,7 @@ button.hrow{cursor:pointer}.hrow .n{font-weight:700}.hrow small{display:block;fo
   <label class="f" for="e_geo">Map coordinates (optional)</label><input type="text" id="e_geo" placeholder="54.99721, -7.30917" autocomplete="off">
   <div class="geob"><button type="button" class="btn small" id="geoPick">Pick on a map</button><a class="btn ghost small" id="geoFind" href="https://www.google.com/maps" target="_blank" rel="noopener">Find on Google Maps</a><button type="button" class="btn ghost small" id="geoMe">I'm on site: use my location</button></div>
   <p class="fhint" id="geoNote" role="status"></p>
-  <div class="row2"><div><label class="f">How they found you</label><select id="e_found" style="width:100%;padding:7px;font:inherit;border:1px solid var(--stone);border-radius:6px"><option value="">Not known</option><option>Instagram</option><option>Facebook</option><option>Google search</option><option>Recommended by someone</option><option>A builder or trade partner</option><option>Saw my work or a sign</option><option>Other</option></select></div><div><label class="f">Fixed fee (£)</label><input type="number" id="e_fee" min="0" step="0.01"></div></div>
+  <div class="row2"><div><label class="f">How they found you</label><select id="e_found" style="width:100%;padding:7px;font:inherit;border:1px solid var(--stone);border-radius:6px"><option value="">Not known</option><option>Instagram</option><option>Facebook</option><option>Google search</option><option>Recommended by someone</option><option>A builder or trade partner</option><option>Saw my work or a sign</option><option>Other</option></select></div><div><label class="f" for="e_fee" id="feeL">Fixed fee (£)</label><input type="number" id="e_fee" min="0" step="0.01"></div></div>
   <input type="hidden" id="e_qref"><p class="sub" id="edQuote" style="margin:8px 0 0"></p>
   <div class="money" id="e_money"></div>
   <div class="row2"><div><label class="f">Next action</label><input type="text" id="e_next" placeholder="e.g. Chase planning officer"></div><div><label class="f">By</label><input type="date" id="e_nextDate"></div></div>
@@ -269,6 +269,8 @@ let LS; try { LS = window.localStorage; LS.getItem("x"); } catch(e) { LS = {getI
 const $ = id => document.getElementById(id);
 const esc = s => String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const gbp = n => "£" + (Math.round((+n||0)*100)/100).toLocaleString("en-GB",{minimumFractionDigits:(+n||0)%1?2:0,maximumFractionDigits:2});
+const cash = (p, n) => sdMoney.fmt(n, sdMoney.of(p).cur);   // in the job's own currency; gbp() is only for amounts that are always £
+const cashAll = (L, f) => sdMoney.total(L.map(p=>[f(p), sdMoney.of(p).cur]), region==="roi" ? "EUR" : "GBP");
 const fmtShort = d => d ? new Date(d+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"}) : "";
 const today = () => new Date().toISOString().slice(0,10);
 function getJSON(k, d){ try { return JSON.parse(LS.getItem(k)) ?? d; } catch(e){ return d; } }
@@ -311,11 +313,12 @@ function numberAll(){
 
 function money(p){
   const inv = Object.values(getJSON("sdi-all",{})).filter(i=>p.qref && i.qref===p.qref);
+  const {cur, fx} = sdMoney.of(p), val = i => sdMoney.swap(+i.total||0, i.cur||"GBP", cur, fx);   // an invoice made by hand can be in the other currency
   const cns = inv.filter(i=>i.type==="cn"), invs = inv.filter(i=>i.type!=="cn");
-  const refunded = cns.filter(i=>i.paid && !(i.cnHow||"").startsWith("Taken")).reduce((a,i)=>a+Math.abs(+i.total||0),0);
-  const credited = cns.filter(i=>i.cnWhy!=="Overpayment").reduce((a,i)=>a+Math.abs(+i.total||0),0);
-  const paid = invs.filter(i=>i.paid).reduce((a,i)=>a+(+i.total||0),0) - refunded;
-  const billed = invs.reduce((a,i)=>a+(+i.total||0),0);
+  const refunded = cns.filter(i=>i.paid && !(i.cnHow||"").startsWith("Taken")).reduce((a,i)=>a+Math.abs(val(i)),0);
+  const credited = cns.filter(i=>i.cnWhy!=="Overpayment").reduce((a,i)=>a+Math.abs(val(i)),0);
+  const paid = invs.filter(i=>i.paid).reduce((a,i)=>a+val(i),0) - refunded;
+  const billed = invs.reduce((a,i)=>a+val(i),0);
   const fee = Math.max(0, (+p.fee||0) - credited);
   return {inv, paid, billed, fee, credited, owed: Math.max(0, fee-paid)};
 }
@@ -358,25 +361,26 @@ function render(){
   const lost = shown().filter(p=>p.stage==="Lost"), whyC = {}; lost.forEach(p=>{ const w=p.lostWhy||"No reason given"; whyC[w]=(whyC[w]||0)+1; });
   const thC = {}; lost.filter(p=>p.theirWhy).forEach(p=>{ thC[p.theirWhy]=(thC[p.theirWhy]||0)+1; });
   const asked = lost.filter(p=>p.askedWhy).length, answered = lost.filter(p=>p.theirWhy).length, thMax = Math.max(1, ...Object.values(thC));
-  const max = Math.max(1, ...Object.values(whyC)), lostVal = lost.reduce((a,p)=>a+(+p.fee||0),0);
+  const max = Math.max(1, ...Object.values(whyC)), lostVal = lost.some(p=>+p.fee);
   const lostS = [...lost].sort((a,b)=>(b.lostOn||b.updated||"")>(a.lostOn||a.updated||"")?1:-1);
   $("lostview").innerHTML = lost.length ? `<div class="lsum"><h3>Why jobs were lost</h3>${Object.entries(whyC).sort((a,b)=>b[1]-a[1]).map(([w,n])=>`<div class="bar"><span style="width:170px">${esc(w)}</span><i style="width:${Math.round(n/max*160)}px"></i><b>${n}</b></div>`).join("")}
     <h3 style="margin-top:14px">What clients told you</h3>${answered ? Object.entries(thC).sort((a,b)=>b[1]-a[1]).map(([w,n])=>`<div class="bar"><span style="width:170px">${esc(w)}</span><i style="width:${Math.round(n/thMax*160)}px;background:#4F6B6E"></i><b>${n}</b></div>`).join("") : `<p class="sub" style="margin:0">No answers yet. Tap <b>Ask why</b> on a lost job to send a short, friendly email.</p>`}
     <p class="sub" style="margin:6px 0 0">Asked ${asked} of ${lost.length}, ${answered} answered.</p>
-    <p class="sub" style="margin:8px 0 0">${lost.length} lost job${lost.length>1?"s":""}${lostVal?`, ${gbp(lostVal)} in quoted fees`:""}. These are left out of all the money totals on the board.</p>
+    <p class="sub" style="margin:8px 0 0">${lost.length} lost job${lost.length>1?"s":""}${lostVal?`, ${cashAll(lost, p=>p.fee)} in quoted fees`:""}. These are left out of all the money totals on the board.</p>
     <button type="button" class="btn ghost small" id="lostCsv" style="margin-top:10px">Download as a spreadsheet (CSV)</button></div>
     <div class="holdlist" style="padding:0">${lostS.map(card).join("")}</div>` : `<p class="empty-note">No lost jobs. When you move a project to Lost, it appears here with the reason.</p>`;
   const active = shown().filter(p=>!p.hold && !["Complete","Lost"].includes(p.stage) && p.stage!=="Enquiry" && p.stage!=="Quoted");
   const won = shown().filter(p=>!["Enquiry","Quoted","Lost"].includes(p.stage));
-  let fees=0, paid=0; won.forEach(p=>{const m=money(p); fees+=m.fee; paid+=m.paid;});
-  const pipeline = shown().filter(p=>p.stage==="Quoted").reduce((a,p)=>a+(+p.fee||0),0);
+  const M = new Map(won.map(p=>[p, money(p)])), owing = p => { const m = M.get(p); return m.fee-m.paid; }, owedCur = c => Math.max(0, won.filter(p=>sdMoney.of(p).cur===c).reduce((a,p)=>a+owing(p),0));
+  const owed = sdMoney.total(["GBP","EUR"].map(c=>[owedCur(c), c]), region==="roi" ? "EUR" : "GBP"), owes = owedCur("GBP")>0 || owedCur("EUR")>0;
+  const pipeline = shown().filter(p=>p.stage==="Quoted");
   const late = shown().filter(isLate).length;
   $("stats").innerHTML = `
    <div class="stat"><div class="k">Live projects</div><b>${active.length}</b></div>
-   <div class="stat"><div class="k">Quotes out</div><b>${gbp(pipeline)}</b></div>
-   <div class="stat"><div class="k">Fees won</div><b>${gbp(fees)}</b></div>
-   <div class="stat"><div class="k">Paid</div><b>${gbp(paid)}</b></div>
-   <div class="stat ${fees-paid>0?"warn":""}"><div class="k">Still owed</div><b>${gbp(Math.max(0,fees-paid))}</b></div>
+   <div class="stat"><div class="k">Quotes out</div><b>${cashAll(pipeline, p=>p.fee)}</b></div>
+   <div class="stat"><div class="k">Fees won</div><b>${cashAll(won, p=>M.get(p).fee)}</b></div>
+   <div class="stat"><div class="k">Paid</div><b>${cashAll(won, p=>M.get(p).paid)}</b></div>
+   <div class="stat ${owes?"warn":""}"><div class="k">Still owed</div><b>${owed}</b></div>
    <div class="stat ${late?"warn":""}"><div class="k">Overdue actions</div><b>${late}</b></div>
 `;
   $("board").innerHTML = STAGES.filter(s=>s!=="Lost").map(s=>{
@@ -388,10 +392,10 @@ function drawSources(){
   const WON = p => !["Enquiry","Quoted","Lost"].includes(p.stage);
   const rows = [...FOUND, ""].map(f=>{ const L = shown().filter(p=>(p.found||"")===f); if(!L.length) return null;
     const won = L.filter(WON), lost = L.filter(p=>p.stage==="Lost"), decided = won.length + lost.length;
-    return {f: f || "Not known", n: L.length, won: won.length, lost: lost.length, rate: decided ? Math.round(won.length/decided*100)+"%" : "–", fees: won.reduce((a,p)=>a+(+p.fee||0),0)}; }).filter(Boolean).sort((a,b)=>b.n-a.n);
+    return {f: f || "Not known", n: L.length, won: won.length, lost: lost.length, rate: decided ? Math.round(won.length/decided*100)+"%" : "–", fees: cashAll(won, p=>p.fee)}; }).filter(Boolean).sort((a,b)=>b.n-a.n);
   $("srcview").innerHTML = rows.length ? `<div class="lsum"><h3>Where jobs come from</h3>
     <table style="width:100%;border-collapse:collapse;font-size:14px"><tr style="text-align:left;color:#8A6E4B;font-size:11px;letter-spacing:.1em;text-transform:uppercase"><th style="padding:6px 4px">Source</th><th>Enquiries</th><th>Won</th><th>Lost</th><th>Win rate</th><th>Fees won</th></tr>
-    ${rows.map(r=>`<tr style="border-top:1px solid #eee"><td style="padding:8px 4px"><b>${esc(r.f)}</b></td><td>${r.n}</td><td>${r.won}</td><td>${r.lost}</td><td>${r.rate}</td><td>${gbp(r.fees)}</td></tr>`).join("")}</table>
+    ${rows.map(r=>`<tr style="border-top:1px solid #eee"><td style="padding:8px 4px"><b>${esc(r.f)}</b></td><td>${r.n}</td><td>${r.won}</td><td>${r.lost}</td><td>${r.rate}</td><td>${r.fees}</td></tr>`).join("")}</table>
     <p class="sub" style="margin:10px 0 0">Win rate counts only jobs that are won or lost, not ones still open. Website enquiries fill this in when the client answers; pick it on the card for everyone else.</p></div>` : `<p class="empty-note">No projects yet.</p>`;
 }
 function card(p){
@@ -400,7 +404,7 @@ function card(p){
   return `<div class="pc ${p.stage==="Lost"?"lost":p.stage==="Complete"?"done":""} ${H?"held":""}" draggable="${H?"false":"true"}" data-id="${p.id}">
     ${H?`<div><span class="tag">${esc(p.stage)}</span><span class="tag hold">On hold</span></div>`:""}
     <div class="c">${esc(p.client)||"New client"}</div><div class="p">${esc(p.project)}</div><div class="eno">${regTag(p)}${p.enqNo?" "+esc(p.enqNo):""}</div>
-    ${m.fee&&p.stage!=="Lost"?`<div class="m"><span>Fee <b>${gbp(m.fee)}</b></span>${!["Enquiry","Quoted","Lost"].includes(p.stage)?`<span class="${m.owed?"owe":""}">${m.owed?"Owes "+gbp(m.owed):"Paid in full"}</span>`:""}</div>`:""}
+    ${m.fee&&p.stage!=="Lost"?`<div class="m"><span>Fee <b>${cash(p,m.fee)}</b></span>${!["Enquiry","Quoted","Lost"].includes(p.stage)?`<span class="${m.owed?"owe":""}">${m.owed?"Owes "+cash(p,m.owed):"Paid in full"}</span>`:""}</div>`:""}
     ${(()=>{ const x = expiry(p); if (!x || x.left > 5) return "";
       if (x.left >= 0) return `<div class="exp">Quote expires ${x.left===0?"today":fmtShort(x.exp)}<br><button type="button" class="btn ghost small" data-fu="${p.id}">Follow-up email</button></div>`;
       return `<div class="exp gone">Quote expired ${fmtShort(x.exp)}<br><button type="button" class="btn ghost small" data-ext="${p.id}">Extend 30 days</button><button type="button" class="btn ghost small" data-newq="${p.id}">New quote</button><button type="button" class="btn ghost small" data-lost="${p.id}">Mark lost</button></div>`; })()}
@@ -409,7 +413,7 @@ function card(p){
     ${p.moved&&p.moved.to===p.stage&&Date.now()-new Date(p.moved.at)<3*864e5?`<div class="auto" style="font-size:11.5px;color:#4F6B6E;margin-top:4px">↻ Moved here automatically</div>`:""}
     ${H ? `<div class="na ${isLate(p)?"late":""}">${p.holdUntil?(isLate(p)?"Check back now: ":"Check back ")+fmtShort(p.holdUntil):"No check-back date"}${p.holdNote?" · "+esc(p.holdNote):""}</div><button type="button" class="btn ghost small" data-restart="${p.id}" style="margin-top:8px">Restart job</button>`
       : p.next&&p.stage!=="Lost"?`<div class="na ${isLate(p)?"late":""}">${isLate(p)?"Overdue: ":""}${esc(p.next)}${p.nextDate?" · "+fmtShort(p.nextDate):""}</div>`:""}
-    ${p.stage==="Lost"?`<div class="why">${p.lostWhy?"<b>"+esc(p.lostWhy)+"</b>"+(p.lostNote?": "+esc(p.lostNote):""):"No reason given"}<br>Lost ${p.lostOn?fmtShort(p.lostOn):""}${p.lostFrom?" at "+esc(p.lostFrom):""}${p.fee?" · quoted "+gbp(p.fee):""}</div>${p.theirWhy?`<div class="why" style="color:#2f5a3b"><b>They said:</b> ${esc(p.theirWhy)}${p.theirNote?` · "${esc(p.theirNote)}"`:""}</div>`:p.askedWhy?`<div class="why">Asked why on ${fmtShort(p.askedWhy)}, no answer yet</div>`:""}
+    ${p.stage==="Lost"?`<div class="why">${p.lostWhy?"<b>"+esc(p.lostWhy)+"</b>"+(p.lostNote?": "+esc(p.lostNote):""):"No reason given"}<br>Lost ${p.lostOn?fmtShort(p.lostOn):""}${p.lostFrom?" at "+esc(p.lostFrom):""}${p.fee?" · quoted "+cash(p,p.fee):""}</div>${p.theirWhy?`<div class="why" style="color:#2f5a3b"><b>They said:</b> ${esc(p.theirWhy)}${p.theirNote?` · "${esc(p.theirNote)}"`:""}</div>`:p.askedWhy?`<div class="why">Asked why on ${fmtShort(p.askedWhy)}, no answer yet</div>`:""}
     <div>${!p.theirWhy?`<button type="button" class="btn ghost small" data-why="${p.id}" style="margin:8px 6px 0 0">${p.askedWhy?"Ask again":"Ask why"}</button>`:""}<button type="button" class="btn ghost small" data-reopen="${p.id}" style="margin-top:8px">Reopen</button></div>`:""}
   </div>`;
 }
@@ -429,11 +433,17 @@ function open(p){
   drawMoney(); $("delP").textContent="Delete"; delete $("delP").dataset.arm; $("edKept").textContent = ""; geoHref(); edBase = edVals();
   $("ed").classList.add("on");
 }
+/* A quoted fee is in the quote's currency. One typed by hand follows NI or ROI, but a fee that's already saved keeps its own. */
+function edCur(){
+  if ($("e_qref").value || (+editing.fee && +editing.fee === +$("e_fee").value)) return sdMoney.of(editing);
+  return {cur: $("e_region").value==="roi" ? "EUR" : "GBP", fx: sdMoney.rate()};
+}
 function drawMoney(){
-  const m = money({qref:$("e_qref").value, fee:$("e_fee").value});
+  const jc = edCur(), j = {qref:$("e_qref").value, fee:$("e_fee").value, ...jc}, m = money(j);
+  $("feeL").textContent = `Fixed fee (${sdMoney.sym(jc.cur)})`;
   $("e_money").style.display = $("e_qref").value || +$("e_fee").value ? "" : "none";
-  $("e_money").innerHTML = `<div>Fee<b>${gbp(m.fee)}</b></div><div>Paid<b>${gbp(m.paid)}</b></div><div>Still owed<b>${gbp(m.owed)}</b></div>` +
-    `<p class="inv" style="grid-column:1/-1">${m.inv.length ? "Invoices: " + m.inv.map(i=>i.type==="cn"?`${esc(i.num)} credit ${gbp(Math.abs(i.total))} ${i.paid?((i.cnHow||"").startsWith("Taken")?"(applied)":"(refunded)"):"(not settled)"}`:`${esc(i.num)} ${gbp(i.total)} ${i.paid?"(paid)":"(unpaid)"}`).join(" · ") : "No invoices for this quote yet. Paid amounts come from invoices marked paid in the invoice builder."}</p>`;
+  $("e_money").innerHTML = `<div>Fee<b>${cash(j,m.fee)}</b></div><div>Paid<b>${cash(j,m.paid)}</b></div><div>Still owed<b>${cash(j,m.owed)}</b></div>` +
+    `<p class="inv" style="grid-column:1/-1">${m.inv.length ? "Invoices: " + m.inv.map(i=>i.type==="cn"?`${esc(i.num)} credit ${sdMoney.fmt(Math.abs(i.total), i.cur)} ${i.paid?((i.cnHow||"").startsWith("Taken")?"(applied)":"(refunded)"):"(not settled)"}`:`${esc(i.num)} ${sdMoney.fmt(i.total, i.cur)} ${i.paid?"(paid)":"(unpaid)"}`).join(" · ") : "No invoices for this quote yet. Paid amounts come from invoices marked paid in the invoice builder."}</p>`;
 }
 function edShow(){ $("holdRow").style.display = $("e_hold").checked ? "" : "none"; $("lostBox").style.display = $("e_stage").value==="Lost" ? "" : "none"; }
 /* ---------- keep what's typed ----------
@@ -467,6 +477,7 @@ function regHint(){
   const g = sdPlace.guess(edSite()), n = $("regNote");
   if (!regTouched) $("e_region").value = g;
   const r = $("e_region").value, clash = g && r && g!==r;
+  if (editing) drawMoney();
   n.className = "fhint" + (clash ? " bad" : "");
   n.textContent = clash ? `Check this: the address looks like ${sdPlace.name(g)}.` : g && !regTouched ? "Worked out from the address. Change it if it's wrong." : "";
 }
@@ -514,6 +525,7 @@ $("geoMe").onclick = ()=>{
 /*MAPPICK*/
 function commit(){
   if (!geoCheck()) { $("e_geo").focus(); return false; }
+  Object.assign(editing, edCur());
   FIELDS.forEach(k=>editing[k]=$("e_"+k).value.trim());
   editing.site = sdPlace.join(editing.addr, editing.pcode);
   const wasHold = !!editing.hold; editing.hold = $("e_hold").checked;
@@ -535,7 +547,7 @@ $("fromQ").onclick = ()=>{
   if(!q){ $("fromQ").textContent="No quote in this browser yet"; setTimeout(()=>$("fromQ").textContent="+ From latest quote",2500); return; }
   const ex = P.find(p=>p.qref===q.ref);
   if(ex) return open(ex);
-  open(blank({client:q.client, email:q.email, project:q.project, site:q.site||q.addr, qref:q.ref, fee:+(+q.total).toFixed(2), stage:"Quoted", next:"Follow up on quote", nextDate:new Date(Date.now()+7*864e5).toISOString().slice(0,10)}));
+  open(blank({client:q.client, email:q.email, project:q.project, site:q.site||q.addr, qref:q.ref, fee:+(+q.total).toFixed(2), cur:q.cur||"GBP", fx:q.fx, stage:"Quoted", next:"Follow up on quote", nextDate:new Date(Date.now()+7*864e5).toISOString().slice(0,10)}));
 };
 $("saveP").onclick = commit;
 $("toQ").onclick = ()=>{ if (!commit()) return;
@@ -553,7 +565,7 @@ $("lostview").addEventListener("click", e=>{
   const w = e.target.dataset.why;
   if (w) { const p=P.find(x=>x.id===w); if(p){ if(!p.fbToken){ const a=new Uint8Array(9); crypto.getRandomValues(a); p.fbToken=[...a].map(x=>x.toString(36).padStart(2,"0")).join("").slice(0,14); p.updated=new Date().toISOString(); save(); } fuOpen(p,"why"); } return; }
   if (e.target.id === "lostCsv") { const q = v => `"${String(v??"").replace(/"/g,'""')}"`;
-    const rows = [["Enquiry number","NI or ROI","Client","Project","Lost on","Stage reached","Quoted fee","Your reason","Your note","Asked why on","Their answer","Their words","Answered on"], ...shown().filter(p=>p.stage==="Lost").map(p=>[p.enqNo||"",sdPlace.tag(sdPlace.region(p)),p.client,p.project,p.lostOn||"",p.lostFrom||"",p.fee||"",p.lostWhy||"",p.lostNote||"",p.askedWhy||"",p.theirWhy||"",p.theirNote||"",p.theirOn||""])];
+    const rows = [["Enquiry number","NI or ROI","Client","Project","Lost on","Stage reached","Quoted fee","Currency","Your reason","Your note","Asked why on","Their answer","Their words","Answered on"], ...shown().filter(p=>p.stage==="Lost").map(p=>[p.enqNo||"",sdPlace.tag(sdPlace.region(p)),p.client,p.project,p.lostOn||"",p.lostFrom||"",p.fee||"",p.fee?sdMoney.of(p).cur:"",p.lostWhy||"",p.lostNote||"",p.askedWhy||"",p.theirWhy||"",p.theirNote||"",p.theirOn||""])];
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([rows.map(r=>r.map(q).join(",")).join("\n")],{type:"text/csv"})); a.download = `studio-duchas-lost-jobs-${today()}.csv`; a.click(); return; }
   const r = e.target.dataset.reopen;
   if (r) { const p=P.find(x=>x.id===r); if(p){ p.stage = p.lostFrom && p.lostFrom!=="Lost" ? p.lostFrom : "Quoted"; p.lostWhy=""; p.lostNote=""; p.lostOn=""; p.next="Get back in touch"; p.nextDate=today(); p.updated=new Date().toISOString(); save(); view="board"; render(); } return; }
@@ -573,7 +585,7 @@ function fuText(){
   if (document.activeElement !== $("fuFirst")) $("fuFirst").value = FN();
   const q = getJSON("sdq-all",{})[p.qref], sum = q && q.sum, hi = sdGreet(sum && sum.trade ? sum.client : p.client);
   const proj = sdProj(p.project), own = sdOwn($("fuNote").value), sign = sdSign(FN(), getJSON("sdi-me",{}).me_email);
-  const facts = `Quote: ${p.qref}${p.project?`\nProject: ${p.project}`:""}${+p.fee?`\nFixed fee: ${gbp(p.fee)} (no VAT is charged)`:""}`;
+  const facts = `Quote: ${p.qref}${p.project?`\nProject: ${p.project}`:""}${+p.fee?`\nFixed fee: ${cash(p,p.fee)} (no VAT is charged)`:""}`;
   if (fuKind === "why") {
     $("fuTitle").textContent = "Ask why: email";
     $("fuSubj").value = `Your feedback on our quote${p.qref?` (${p.qref})`:""}`;
@@ -681,7 +693,7 @@ function drawList(){
     return `<div class="lrow ${n.late?"late":""}" data-job="${p.id}"><div><div class="c">${esc(p.client)||"New client"}</div><div class="p">${esc(p.project)}</div><div class="eno">${regTag(p)}${p.enqNo?" "+esc(p.enqNo):""}</div></div>
       <div>${progBar(p)}</div>
       <div class="na ${n.late?"late":""}">${n.t?`${n.late?"Overdue: ":""}${esc(n.t)}${n.d?` <span class="d">· ${fmtShort(n.d)}</span>`:""}`:`<span class="d">No next step set</span>`}</div>
-      <div class="mo ${won&&m.owed?"owe":""}">${m.fee?(won?(m.owed?"Owes "+gbp(m.owed):"Paid in full"):"Fee "+gbp(m.fee)):""}</div></div>`; };
+      <div class="mo ${won&&m.owed?"owe":""}">${m.fee?(won?(m.owed?"Owes "+cash(p,m.owed):"Paid in full"):"Fee "+cash(p,m.fee)):""}</div></div>`; };
   const head = `<div class="lhead"><span>Client</span><span>Stage</span><span>Next step</span><span>Money</span></div>`;
   $("listview").innerHTML = !live.length && !done.length ? `<p class="empty-note">${region?`No ${sdPlace.name(region)||"unmarked"} jobs to show here. Tap <b>All jobs</b> above to see everything.`:`No projects yet. Tap <b>+ New project</b> to add one, or new website enquiries and Cal.com bookings will appear here by themselves.`}</p>` :
     (win.length?`<div class="lgrp">Jobs in progress (${win.length})</div>${head}${win.map(row).join("")}`:"") +
@@ -715,7 +727,7 @@ function drawJob(p){
   const btnFor = (mm, cls) => mm.go==="quote" ? `<button type="button" class="btn small ${cls||""}" data-q="1">${q?"Open the quote":"Create a quote"}</button>` : mm.go ? `<a class="btn small ${cls||""}" href="${toolLink(mm.go,p)}">${TOOLNAME[mm.go]}</a>` : `<button type="button" class="btn small ${cls||""}" data-tick="${mm.k}">Mark done</button>`;
   const rem = p.next && p.stage!=="Lost" ? `<div class="rem ${isLate(p)?"late":""}">${isLate(p)?"Overdue reminder":"Your reminder"}: ${esc(p.next)}${p.nextDate?" · "+fmtShort(p.nextDate):""}</div>` : "";
   const nextBox = p.stage==="Lost" ? `<div class="jbox"><h3>Lost</h3><p style="margin:0 0 10px">${p.lostWhy?esc(p.lostWhy):"No reason given"}${p.lostOn?" · "+fmtShort(p.lostOn):""}</p><button type="button" class="btn small" data-reopen1="1">Reopen job</button></div>`
-    : p.stage==="Complete" ? `<div class="jbox jnext"><h3>Next step</h3><p class="big">Job complete. Nice work.</p>${m.owed?`<p style="margin:0">Still owed: <b>${gbp(m.owed)}</b></p>`:""}</div>`
+    : p.stage==="Complete" ? `<div class="jbox jnext"><h3>Next step</h3><p class="big">Job complete. Nice work.</p>${m.owed?`<p style="margin:0">Still owed: <b>${cash(p,m.owed)}</b></p>`:""}</div>`
     : nm ? `<div class="jbox jnext"><h3>Next step</h3><p class="big">${esc(nm.t==="Quote sent"?"Send the quote":nm.t)}</p>${nm.how?`<p style="margin:-4px 0 12px;font-size:14px;opacity:.85">${esc(nm.how)}.</p>`:""}<div style="display:flex;gap:8px;flex-wrap:wrap">${btnFor(nm)}${nm.go&&nm.k!=="created"?`<button type="button" class="btn small ghost" data-tick="${nm.k}">Already done</button>`:""}<button type="button" class="btn small ghost" data-skip="${nm.k}">Not needed</button></div>${rem}</div>`
     : `<div class="jbox jnext"><h3>Next step</h3><p class="big">Everything's ticked off.</p><button type="button" class="btn small" data-adv="1">Mark job complete</button>${rem}</div>`;
   let lastSt = "";
@@ -725,14 +737,14 @@ function drawJob(p){
     return g + `<li class="${x.s} ${nm===mm?"now":""}"><span class="ic">${x.s==="d"?"✓":""}</span><span class="tx">${esc(mm.t)}${extra?`: <b>${esc(extra)}</b>`:""}<small>${x.s==="d"?(x.on?fmtShort(x.on):"Done"):x.s==="x"?"Not needed":""}</small></span>
       <span class="ac">${x.s==="o"&&mm.k!=="created"?(mm.go?`${mm.go==="quote"?`<button type="button" class="lk" data-q="1">Open</button>`:`<a class="lk" href="${toolLink(mm.go,p)}">Open</a>`}`:"")+`<button type="button" class="lk" data-tick="${mm.k}">Tick off</button><button type="button" class="lk" data-skip="${mm.k}">Not needed</button>`:x.s==="x"||(x.s==="d"&&(p[mm.k]&&["conceptDone","drawingsDone"].includes(mm.k)||(p.manual||{})[mm.k]))?`<button type="button" class="lk" data-untick="${mm.k}">Undo</button>`:""}</span></li>`; }).join("");
   const calls = (p.calls||[]).filter(x=>x.start).sort((a,z)=>a.start<z.start?-1:1);
-  const inv = m.inv.length ? m.inv.map(v=>`${esc(v.num)} ${gbp(Math.abs(v.total))}${v.type==="cn"?" credit":""} ${v.paid?"✓ paid":"unpaid"}`).join("<br>") : "No invoices yet";
+  const inv = m.inv.length ? m.inv.map(v=>`${esc(v.num)} ${sdMoney.fmt(Math.abs(v.total), v.cur)}${v.type==="cn"?" credit":""} ${v.paid?"✓ paid":"unpaid"}`).join("<br>") : "No invoices yet";
   $("jobview").innerHTML = `<button type="button" class="jback" data-back="1">← All projects</button>
    <div class="jhead"><div><h1>${esc(p.client)||"New client"} ${regTag(p)} ${badge}</h1><p class="sub">${esc(p.project)||"No project details yet"}</p>${p.enqNo?`<p class="sub">Enquiry <b>${esc(p.enqNo)}</b></p>`:""}</div>
      <div class="btns"><button type="button" class="btn small" data-hr="1">+ Log hours</button><button type="button" class="btn ghost small" data-edit="1">Edit details</button>${p.stage!=="Lost"&&p.stage!=="Complete"?`<button type="button" class="btn ghost small" data-back1="1">◀ Back a stage</button><button type="button" class="btn ghost small" data-adv="1">Next stage ▶</button>`:""}</div></div>
    ${steps}
    <div class="jgrid"><div>${nextBox}${hrBox(p)}<div class="jbox"><h3>Checklist</h3><ul class="ms">${list}</ul></div></div>
    <div>
-    <div class="jbox"><h3>Money</h3><div class="kv2">Fee <b>${gbp(m.fee)}</b><br>Paid <b>${gbp(m.paid)}</b><br>${won||m.paid?`Still owed <b style="color:${m.owed?"#a4462f":"inherit"}">${gbp(m.owed)}</b><br>`:""}${p.qref?`Quote <b>${esc(p.qref)}</b>${q&&q.accepted?" (accepted)":q&&q.issued?" (sent)":" (draft)"}<br>`:""}</div>${bcLine(p)}<p class="inv">${inv}</p>${p.consultPaid?`<p class="inv"><b>Consultation paid ${gbp(p.consultPaid.amount)}</b>: take it off the first invoice</p>`:""}</div>
+    <div class="jbox"><h3>Money</h3><div class="kv2">Fee <b>${cash(p,m.fee)}</b><br>Paid <b>${cash(p,m.paid)}</b><br>${won||m.paid?`Still owed <b style="color:${m.owed?"#a4462f":"inherit"}">${cash(p,m.owed)}</b><br>`:""}${p.qref?`Quote <b>${esc(p.qref)}</b>${q&&q.accepted?" (accepted)":q&&q.issued?" (sent)":" (draft)"}<br>`:""}</div>${bcLine(p)}<p class="inv">${inv}</p>${p.consultPaid?`<p class="inv"><b>Consultation paid ${gbp(p.consultPaid.amount)}</b>: take it off the first invoice</p>`:""}</div>
     ${siteBox(p)}
     <div class="jbox"><h3>Client</h3><div class="kv2">${p.email?`<a href="mailto:${esc(p.email)}">${esc(p.email)}</a><br>`:""}${p.phone?`<a href="tel:${esc(p.phone)}">${esc(p.phone)}</a><br>`:""}${p.found?`Found you via ${esc(p.found)}<br>`:""}${!p.email&&!p.phone?`<span class="sub">No contact details yet</span>`:""}</div>${calls.length?`<div style="margin-top:6px">${calls.map(x=>`<div class="call ${x.status==="cancelled"?"x":""}">${esc(x.kind)} · ${callWhen(x.start)}${x.paid?" · paid":""}</div>`).join(" ")}</div>`:""}</div>
     <div class="jbox"><h3>Tools for this job</h3><div class="jtools"><a href="#" data-q="1">Quote</a><a href="${toolLink("build-costs.html",p)}">Build costs</a><a href="${toolLink("appointment-builder.html",p)}">Appointment</a><a href="${toolLink("invoice-builder.html",p)}">Invoices</a><a href="${toolLink("site-visit.html",p)}">Site visit</a><a href="${toolLink("planning-checklist.html",p)}">Planning</a><a href="${toolLink("handover-pack.html",p)}">Handover</a></div></div>

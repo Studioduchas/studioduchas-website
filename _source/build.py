@@ -906,6 +906,7 @@ if os.environ.get("QUOTE_BUILDER", "1") == "1":
      "notIncluded": ["Council planning fees, paid directly to the council (about £347 for a householder application, about £174 for a Certificate of Lawfulness for a planned extension or £347 if it is already built; for a new home it depends on the application and site)",
                      "Structural engineering and calculations", "Electrical, heating and ventilation design, calculations and certificates", "Topographical, drainage, tree, bat or other specialist surveys",
                      "Building Regulations drawings (can be discussed and quoted separately, case by case) and building control fees", "Travel beyond 15 miles of Derry, unless listed above"],
+     "feesRoi": "Council planning fees, paid directly to the council (usually €34 for a house extension and €65 for a new house)",
      "groups": [
       {"name": "Consultation and concept", "items": [
         {"id": "consult", "name": "Design consultation (1 hour)", "f": 95, "s": 95, "inc": "Video or on-site session with options sketched together"},
