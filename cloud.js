@@ -69,6 +69,7 @@ html:has(#emailBox.on) #sdPill,html:has(#fu.on) #sdPill,html:has(#ed.on) #sdPill
     p.className = bad ? "bad" : "";
     p.innerHTML = `<span>${text}</span>${client && !document.documentElement.classList.contains("sd-locked") ? '<button type="button">Sign out</button>' : ""}`;
     const b = p.querySelector("button"); if (b) b.onclick = signOut;
+    if (window.sdPlacePill) window.sdPlacePill();
   }
   async function signOut(){
     if (!confirm("Sign out on this device? Your work stays saved in the cloud.")) return;
