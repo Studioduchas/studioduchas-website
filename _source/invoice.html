@@ -43,10 +43,10 @@ details.me summary{cursor:pointer;font-weight:600;color:var(--slate)}
     <label class="f">Email</label><input type="email" id="me_email" value="hello@studioduchas.com">
     <label class="f">Account name</label><input type="text" id="me_accname">
     <div class="row2"><div><label class="f">Sort code</label><input type="text" id="me_sort" placeholder="00-00-00"></div><div><label class="f">Account number</label><input type="text" id="me_acc"></div></div>
-    <p class="sub" style="margin:12px 0 0"><b>Euro account</b>, shown on € invoices instead of the sort code and account number.</p>
-    <label class="f">Account name (euro)</label><input type="text" id="me_eacc">
+    <p class="sub" style="margin:12px 0 0"><b>International details</b>, for clients in the Republic of Ireland. Shown on € invoices, and added to £ invoices for ROI jobs. Your bank app lists them beside your UK details.</p>
+    <label class="f">Account name (international)</label><input type="text" id="me_eacc">
     <label class="f">IBAN</label><input type="text" id="me_iban" autocapitalize="characters" autocomplete="off">
-    <label class="f">BIC (optional)</label><input type="text" id="me_bic" autocapitalize="characters" autocomplete="off">
+    <label class="f">BIC</label><input type="text" id="me_bic" autocapitalize="characters" autocomplete="off">
     <label class="chk"><input type="checkbox" id="me_cash" checked> Accept cash</label>
     <label class="f">Card payment link (optional, e.g. Stripe)</label><input type="text" id="me_card" placeholder="Leave blank to not offer card">
   </details>
@@ -162,7 +162,11 @@ function nextCn(){ const y=new Date().getFullYear(); let used=0; Object.keys(get
 function fillCnOf(){ const q=$("qref").value, was=$("cnOf").value; const L=Object.values(getJSON("sdi-all",{})).filter(i=>i.type!=="cn" && (!q || i.qref===q)).sort((a,b)=>a.num<b.num?1:-1);
   $("cnOf").innerHTML = `<option value="">Choose the invoice</option>` + L.map(i=>`<option value="${esc(i.num)}">${esc(i.num)} · ${esc(i.client||"")} · ${cash(i.total, i.cur||"GBP")}${i.paid?" (paid)":""}</option>`).join(""); if(was) $("cnOf").value=was; }
 const isCn = () => type==="cn";
-const osName = () => cur==="EUR" ? "Tailte Éireann map" : "Ordnance Survey map", osAmt = () => cur==="EUR" ? sdMoney.price(60, fx) : 60;
+/* A job in the Republic, whichever currency it's charged in */
+const isRoi = () => { if (cur==="EUR" || (quote && quote.roi)) return true;
+  const jobs = getJSON("sdt-projects",[]), p = (quote && quote.pid && jobs.find(x=>x.id===quote.pid)) || ($("qref").value && jobs.find(x=>x.qref===$("qref").value)), g = p && sdPlace.region(p);
+  return (g || sdPlace.guess($("site").value) || sdPlace.guess($("addr").value)) === "roi"; };
+const osName = () => isRoi() ? "Tailte Éireann map" : "Ordnance Survey map", osAmt = () => cur==="EUR" ? sdMoney.price(60, fx) : 60;
 const amt = l => parseFloat(String(l.amt).replace(/[£€,]/g,""))||0;
 
 function loadMe(){ const me=getJSON("sdi-me",{}); ME.forEach(k=>{ if(me[k]!==undefined) $(k).value=me[k]; }); $("me_cash").checked = me.me_cash!==false; if(!me.me_name) $("meBox").open=true; }
@@ -252,7 +256,7 @@ function render(){
   const cashOnly = type==="full" && s.fo===10;
   const title = {dep:"Deposit invoice", bal:quote && quote.upfront===0 ? "Invoice" : "Final invoice", full:"Invoice", custom:"Invoice", stage:"Stage invoice"}[type];
   const rows = lines.length ? lines.map(l=>{ const v=parseFloat(String(l.amt).replace(/[£€,]/g,""))||0; return `<tr class="${v<0?"disc":""}"><td>${esc(l.desc)}</td><td class="a">${cash(v)}</td></tr>`; }).join("") : `<tr><td class="empty" colspan="2">Import a quote or add lines on the left.</td></tr>`;
-  const bank = cur==="EUR" ? (me.me_iban ? `<div><div class="k">Bank transfer in euro</div>${esc(me.me_eacc)}<br>IBAN ${esc(me.me_iban)}${me.me_bic?`<br>BIC ${esc(me.me_bic)}`:""}<br>Reference: <b>${esc(s.num)}</b></div>` : `<div><div class="k">Bank transfer in euro</div><span class="empty">Add your euro account under "Your details"</span></div>`) : me.me_acc ? `<div><div class="k">Bank transfer</div>${esc(me.me_accname)}<br>Sort code ${esc(me.me_sort)}<br>Account ${esc(me.me_acc)}<br>Reference: <b>${esc(s.num)}</b></div>` : `<div><div class="k">Bank transfer</div><span class="empty">Add your bank details under "Your details"</span></div>`;
+  const bank = cur==="EUR" ? (me.me_iban ? `<div><div class="k">Bank transfer in euro</div>${esc(me.me_eacc||me.me_accname)}<br>IBAN ${esc(me.me_iban)}${me.me_bic?`<br>BIC ${esc(me.me_bic)}`:""}<br>Reference: <b>${esc(s.num)}</b></div>` : `<div><div class="k">Bank transfer in euro</div><span class="empty">Add your IBAN and BIC under "Your details"</span></div>`) : me.me_acc ? `<div><div class="k">Bank transfer</div>${esc(me.me_accname)}<br>Sort code ${esc(me.me_sort)}<br>Account ${esc(me.me_acc)}${isRoi()&&me.me_iban?`<br>From outside the UK:<br>IBAN ${esc(me.me_iban)}${me.me_bic?`<br>BIC ${esc(me.me_bic)}`:""}`:""}<br>Reference: <b>${esc(s.num)}</b></div>` : `<div><div class="k">Bank transfer</div><span class="empty">Add your bank details under "Your details"</span></div>`;
   const other = [me.me_cash!==false ? `<div class="k">Cash</div>Cash is welcome. You'll get a written receipt for every payment.` : "", me.me_card ? `<div class="k" style="margin-top:8px">Card</div><a href="${esc(me.me_card)}">Pay by card online</a>` : ""].join("");
   $("sheet").innerHTML = `
   <div class="qhead"><img src="img/logo-stacked-lime.svg" alt="Studio Dúchas"><div class="meta"><b>${title}</b>${esc(s.num)}${issued?"":"<br>DRAFT, not yet issued"}<br>Date ${fmtDate(s.date)}<br>${s.paid?"Paid with thanks":"Due by "+due}${s.supplied&&["bal","stage","custom"].includes(type)?"<br>Work finished "+fmtDate(s.supplied):""}${s.qref?"<br>Quote "+esc(s.qref):""}${s.biz&&s.po?"<br>Your PO "+esc(s.po):""}</div></div>
@@ -260,7 +264,7 @@ function render(){
   <div><div class="k">Project</div>${esc(s.project)||'<span class="empty">Project</span>'}${s.site.trim()&&!(s.addr||"").toLowerCase().includes(s.site.trim().toLowerCase())?"<br>"+esc(s.site):""}</div></div>
   <table><tr><th>Description</th><th class="a">Amount</th></tr>${rows}</table>
   <div class="due"><span>${s.paid?"Amount paid":cashOnly?"Amount due <b style=\"font-family:Karla;font-size:15px;font-weight:700\">in cash</b>":"Amount due"}${cashOnly&&!s.paid?`<br><span class="small">Includes the ${cashPct()}% cash discount. ${quote?`If paying another way, the ${cashPct()===5?"standard fee":"5% pay-in-full price"} of ${cash(quote.total*(cashPct()===5?1:0.95))} applies.`:""}</span>`:""}</span>${s.paid?`<div class="stamp">PAID<small>${fmtDate(s.paidOn)} · ${esc(s.paidBy)}</small></div>`:""}<b>${cash(total)}</b></div>
-  <p class="small">No VAT is charged.</p>
+  <p class="small">${isRoi() && cur==="GBP" ? "All amounts are in pounds sterling (£). " : ""}No VAT is charged.</p>
   ${s.paid?"":`<h2>How to pay</h2>${cashOnly?`<div class="pay"><div><div class="k">Cash</div>Please pay ${cash(total)} in cash. You'll get a written receipt.</div></div>`:`<div class="pay">${bank}<div>${other}</div></div>`}
   <p class="small" style="margin-top:12px">Please pay by ${due}${cashOnly?"":", quoting "+esc(s.num)}. ${type==="dep"?"Work starts once the deposit is received.":type==="bal"&&!(quote&&quote.upfront===0)?"Final drawings are released once paid.":""}</p>${s.biz?`<p class="small">Payment is due within the terms above. On late payment, we may claim interest and fixed compensation under the Late Payment of Commercial Debts (Interest) Act 1998.</p>`:""}`}
   <p class="sign">Thank you,<br>${SIGNHTML()}<br><span class="small">Architectural design · ${esc(me.me_email||"hello@studioduchas.com")} · studioduchas.com</span></p>
@@ -278,7 +282,7 @@ function renderCn(s, total, me){
   <div><div class="k">Project</div>${esc(s.project)||'<span class="empty">Project</span>'}${s.site.trim()&&!(s.addr||"").toLowerCase().includes(s.site.trim().toLowerCase())?"<br>"+esc(s.site):""}</div></div>
   <table><tr><th>Description</th><th class="a">Credit</th></tr>${rows}</table>
   <div class="due"><span>Total credited${s.paid?`<br><span class="small">${refund?"Refunded":"Taken off the next invoice"}</span>`:""}</span>${s.paid?`<div class="stamp">${refund?"REFUNDED":"APPLIED"}<small>${fmtDate(s.paidOn)}${refund?" · "+esc(s.cnHow.replace("Refund ","").replace(/^by |^in |^to /,"")):""}</small></div>`:""}<b>${cash(cr)}</b></div>
-  <p class="small">No VAT is charged.</p>
+  <p class="small">${isRoi() && cur==="GBP" ? "All amounts are in pounds sterling (£). " : ""}No VAT is charged.</p>
   <h2>What happens next</h2>
   <p class="small" style="font-size:14px;color:inherit">${s.paid ? (refund ? `${cash(cr)} was refunded to you on ${fmtDate(s.paidOn)}.` : `${cash(cr)} has been taken off your next invoice.`) : refund ? `${cash(cr)} will be refunded to you ${s.cnHow.replace("Refund ","").replace("to card","to your card")} within 14 days of this credit note.` : `${cash(cr)} will be taken off your next invoice.`} This credit note reduces invoice ${esc(s.cnOf||"[invoice]")} by ${cash(cr)}.</p>
   <p class="sign">Thank you,<br>${SIGNHTML()}<br><span class="small">Architectural design · ${esc(me.me_email||"hello@studioduchas.com")} · studioduchas.com</span></p>
@@ -291,7 +295,7 @@ function missing(){
   const s = state(), me = getJSON("sdi-me",{}), m = [];
   if (!(me.me_name||"").trim()) m.push(["me_name","your full name"]);
   if (!(me.me_addr||"").trim()) m.push(["me_addr","your business address"]);
-  if (!isCn() && !s.paid && !(type==="full" && s.fo===10) && (cur==="EUR" ? !(me.me_eacc && me.me_iban) : !(me.me_accname && me.me_sort && me.me_acc))) m.push(cur==="EUR" ? [!me.me_eacc?"me_eacc":"me_iban","your euro account details"] : [!me.me_accname?"me_accname":!me.me_sort?"me_sort":"me_acc","your bank details"]);
+  if (!isCn() && !s.paid && !(type==="full" && s.fo===10) && (cur==="EUR" ? !((me.me_eacc||me.me_accname) && me.me_iban && me.me_bic) : !(me.me_accname && me.me_sort && me.me_acc))) m.push(cur==="EUR" ? [!(me.me_eacc||me.me_accname)?"me_eacc":!me.me_iban?"me_iban":"me_bic","your IBAN and BIC"] : [!me.me_accname?"me_accname":!me.me_sort?"me_sort":"me_acc","your bank details"]);
   if (s.biz ? !s.co.trim() : !s.client.trim()) m.push([s.biz?"co":"client", s.biz?"the company name":"the client's name"]);
   if (!lines.some(l=>amt(l))) m.push([null,"at least one line with an amount"]);
   if (isCn() && !s.cnOf) m.push(["cnOf","the invoice being credited"]);
@@ -376,14 +380,17 @@ ${sign}`;
     else {
       const acc = cur==="EUR" ? me.me_iban : me.me_acc;
       if (cur==="EUR" && acc) ways.push(`Bank transfer in euro
-Account name: ${me.me_eacc}
+Account name: ${me.me_eacc||me.me_accname}
 IBAN: ${me.me_iban}${me.me_bic?`
 BIC: ${me.me_bic}`:""}
 Reference: ${s.num}`);
       else if (acc) ways.push(`Bank transfer
 Account name: ${me.me_accname}
 Sort code: ${me.me_sort}
-Account number: ${me.me_acc}
+Account number: ${me.me_acc}${isRoi()&&me.me_iban?`
+From outside the UK:
+IBAN: ${me.me_iban}${me.me_bic?`
+BIC: ${me.me_bic}`:""}`:""}
 Reference: ${s.num}`);
       if (me.me_card) ways.push(`Card
 ${me.me_card}`);

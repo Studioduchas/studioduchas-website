@@ -129,11 +129,11 @@ ul.ni{margin:4px 0;padding-left:18px;font-size:13px;color:#4a4740}
 
   <fieldset><legend>Prices</legend>
     <div class="toggle" id="tier"><button type="button" data-t="f" class="on">Launch prices</button><button type="button" data-t="s">Standard prices</button></div>
-    <div class="toggle" id="curT" style="margin-top:8px"><button type="button" data-c="GBP">£ Northern Ireland</button><button type="button" data-c="EUR">€ Republic of Ireland</button></div>
+    <div class="toggle" id="curT" style="margin-top:8px"><button type="button" data-c="GBP">£ pounds</button><button type="button" data-c="EUR">€ euro</button></div>
     <p class="sub" id="curNote" role="status" style="margin:6px 0 0"></p>
     <div id="fxBox" style="display:none"><label class="f" for="fx">Your euro rate: £1 = €</label><input type="number" id="fx" min="0.5" max="3" step="0.01" inputmode="decimal">
-      <p class="sub" style="margin:4px 0 0">Used for every euro quote you haven't issued yet. Prices are rounded to the nearest €5. Issued quotes keep their own rate.</p>
-      <p class="locked-note" style="background:#f6e3d6;color:#8a3b12;margin:8px 0 0"><b>Check VAT before you send this.</b> The quote says no VAT is charged. Irish Revenue lists architects' work on property in Ireland among services that can need Irish VAT registration at any turnover, so ask your accountant first.</p></div>
+      <p class="sub" style="margin:4px 0 0">Used for every euro quote you haven't issued yet. Prices are rounded to the nearest €5. Issued quotes keep their own rate.</p></div>
+    <p class="locked-note" id="vatNote" style="display:none;background:#f6e3d6;color:#8a3b12;margin:8px 0 0"><b>Check VAT before you send this.</b> The quote says no VAT is charged. Irish Revenue lists architects' work on property in Ireland among services that can need Irish VAT registration at any turnover, so ask your accountant first. This applies in £ and in €.</p>
   </fieldset>
 
   <fieldset id="svc"><legend>Services</legend></fieldset>
@@ -226,6 +226,7 @@ const FN = () => { try { const m = JSON.parse(localStorage.getItem("sdi-me"))||{
 const setFN = v => { try { const m = JSON.parse(localStorage.getItem("sdi-me"))||{}; m.me_first = v.trim(); localStorage.setItem("sdi-me", JSON.stringify(m)); } catch(e){} };
 const SIGNHTML = () => (FN()?`<span style="font-family:Fraunces,serif;font-size:20px">${esc(FN())}</span><br><b style="font-size:14px">Studio Dúchas</b>`:`<span style="font-family:Fraunces,serif;font-size:20px">Studio Dúchas</span>`);
 let tier = "f", adhoc = [];
+let roi = false;   // a job in the Republic, whichever currency it is charged in
 let cur = "GBP", fx = sdMoney.rate(), curTouched = false;   // the quote's currency, its € rate, and whether you chose the currency yourself
 
 // Build service checkboxes
@@ -257,16 +258,20 @@ const price = o => toCur(listed(o));
 const stagePrice = (s, i) => cur!=="EUR" ? listed(s.stages[i]) : i < s.stages.length-1 ? Math.round(listed(s.stages[i])*fx) : toCur(sumP(s.stages)) - s.stages.slice(0,-1).reduce((a,x)=>a+Math.round(listed(x)*fx),0);
 const hourly = () => toCur(DATA.rate), mile = () => cur==="EUR" ? sdMoney.cents(0.45*fx) : 0.45;
 const mileTxt = () => Math.round(mile()*100) + (cur==="EUR" ? "c" : "p");
-const osName = () => cur==="EUR" ? "Tailte Éireann map and licence" : "Ordnance Survey map and licence";
-const isRoi = () => cur==="EUR";
+const osName = () => roi ? "Tailte Éireann map and licence" : "Ordnance Survey map and licence";
+function region(){
+  let P = []; try { P = JSON.parse(LS.getItem("sdt-projects"))||[]; } catch(e) {}
+  const p = pid && P.find(x=>x.id===pid);
+  return (p && sdPlace.region(p)) || sdPlace.guess($("site").value) || sdPlace.guess($("addr").value);
+}
 /* Follows the job's side of the border until you choose for yourself. Never touches a quote that's issued or already invoiced. */
 function autoCur(){
   if (issued || accepted) return;
   fx = sdMoney.rate();
+  const r = region(); roi = r==="roi" || (r!=="ni" && cur==="EUR");
   if (curTouched) return;
-  let P = [], I = {}; try { P = JSON.parse(LS.getItem("sdt-projects"))||[]; I = JSON.parse(LS.getItem("sdi-all"))||{}; } catch(e) {}
+  let I = {}; try { I = JSON.parse(LS.getItem("sdi-all"))||{}; } catch(e) {}
   if (Object.values(I).some(i=>i.qref===$("ref").value)) return;
-  const p = pid && P.find(x=>x.id===pid), r = (p && sdPlace.region(p)) || sdPlace.guess($("site").value) || sdPlace.guess($("addr").value);
   setCur(r==="roi" ? "EUR" : "GBP");
 }
 /* Amounts typed by hand are converted too, so £100 never turns into €100 */
@@ -305,7 +310,7 @@ let osTouched = false;
 let bc = null;   // a build cost estimate attached from build-costs.html
 let pid = null, fromMsg = "", issued = "", accepted = "", replacedBy = "";
 function state(){
-  const st = {tier, adhoc, sel:{}, stg:{}, q:{}, pid, fromMsg, issued, accepted, replacedBy, bc: bc||undefined, cur, fx, curTouched};
+  const st = {tier, adhoc, sel:{}, stg:{}, q:{}, pid, fromMsg, issued, accepted, replacedBy, bc: bc||undefined, cur, fx, curTouched, roi};
   ["client","co","email","addr","project","site","date","ref","note","hours","miles","upfront","valid"].forEach(k=>st[k]=$(k).value);
   st.osMap = $("osMap").checked; st.osTouched = osTouched;
   st.trade = $("trade").checked; st.acct = st.trade && $("acct").checked; if (st.acct) st.upfront = "0";
@@ -316,7 +321,7 @@ function state(){
   return st;
 }
 function load(st){
-  cur = st.cur||"GBP"; fx = st.fx||sdMoney.rate(); curTouched = !!st.curTouched;
+  cur = st.cur||"GBP"; fx = st.fx||sdMoney.rate(); curTouched = !!st.curTouched; roi = !!st.roi;
   tier = st.tier||"f"; adhoc = st.adhoc||[]; bc = st.bc||null; pid = st.pid||null; fromMsg = st.fromMsg||""; issued = st.issued||""; accepted = st.accepted||""; replacedBy = st.replacedBy||"";
   ["client","co","email","addr","project","site","date","ref","note","hours","miles","upfront","valid"].forEach(k=>{ if(st[k]!==undefined) $(k).value=st[k]; });
   $("osMap").checked = !!st.osMap; osTouched = !!st.osTouched;
@@ -350,7 +355,7 @@ function calc(){
     if (s.ask) lines.push({name:s.name, amt:n, inc:s.inc});
     else lines.push({name: s.unit ? `${s.name} (${n} ${n>1?s.unit+"s":s.unit})` : (n>1?n+" × ":"")+s.name, amt:Math.max(toCur(s.min||0), n*price(s)), inc:s.inc + (s.min && n*price(s)<toCur(s.min) ? `. Minimum fee ${cash(toCur(s.min))}` : ""), plan:s.plan}); } }
   const h=+st.hours||0; if(h>0) lines.push({name:`Additional design time (${h} hr at ${cash(hourly())}/hr)`, amt:h*hourly()});
-  if (st.osMap) lines.push({name:osName(), amt:toCur(DATA.osMap), inc:"Licensed map for the site location plan" + (isRoi() ? "" : " (OSNI)")});
+  if (st.osMap) lines.push({name:osName(), amt:toCur(DATA.osMap), inc:"Licensed map for the site location plan" + (roi ? "" : " (OSNI)")});
   const m=+st.miles||0; if(m>0) lines.push({name:`Travel beyond 15 miles of Derry (${m} miles at ${mileTxt()})`, amt:m*mile()});
   adhoc.filter(a=>a.kind==="c" && a.desc && parseFloat(a.amt)).forEach(a=>lines.push({name:a.desc, amt:parseFloat(String(a.amt).replace(/[£€,]/g,""))}));
   const sub = lines.reduce((a,l)=>a+l.amt,0);
@@ -361,7 +366,7 @@ function calc(){
     if (v) disc.push({name:(a.desc||"Discount")+(raw.endsWith("%")?` (${raw})`:""), amt:-Math.abs(v)});
   });
   if (st.repeat && st.trade) { const pd = lines.filter(l=>l.stages||l.plan).reduce((a,l)=>a+l.amt,0); if (pd) disc.push({name:"Trade repeat work: 10% off planning drawings", amt:-Math.round(pd*10)/100}); }
-  if (st.consultCredit) disc.push({name:"Design consultation already paid"+(isRoi()?" (£95)":""), amt:-toCur(95)});
+  if (st.consultCredit) disc.push({name:"Design consultation already paid"+(cur==="EUR"?" (£95)":""), amt:-toCur(95)});
   const total = Math.max(0, sub + disc.reduce((a,d)=>a+d.amt,0));
   return {st, lines, disc, sub, total};
 }
@@ -373,8 +378,8 @@ function render(){
   const locked = !!(issued || accepted);
   document.querySelectorAll("#curT button").forEach(b=>b.classList.toggle("on", b.dataset.c===cur));
   document.querySelectorAll(".curS").forEach(e=>e.textContent = sdMoney.sym(cur));
-  $("fxBox").style.display = isRoi() ? "" : "none"; if (document.activeElement!==$("fx")) $("fx").value = fx.toFixed(2).replace(/0$/,"") === String(fx) ? fx.toFixed(2) : fx;
-  $("curNote").textContent = locked ? "Fixed when the quote was issued." : curTouched ? "You chose this for the quote." : "Follows the job's address. Tap to change it.";
+  $("fxBox").style.display = cur==="EUR" ? "" : "none"; $("vatNote").style.display = roi || region()==="roi" ? "" : "none"; if (document.activeElement!==$("fx")) $("fx").value = fx.toFixed(2).replace(/0$/,"") === String(fx) ? fx.toFixed(2) : fx;
+  $("curNote").textContent = locked ? "Fixed when the quote was issued." : curTouched ? "You chose this for the quote." : roi ? "This is a Republic of Ireland job, so it starts in euro. Tap £ to charge in pounds." : "Northern Ireland jobs are in pounds. Tap € to charge in euro.";
   $("rate").textContent = cash(hourly()); $("osP").textContent = cash(toCur(DATA.osMap)); $("osN").textContent = osName(); $("mileP").textContent = mileTxt();
   // side prices
   document.querySelectorAll("[data-pp]").forEach(e=>{const s=ALL[e.dataset.pp]; e.textContent=cash(s.stages? toCur(sumP(s.stages)) : price(s));});
@@ -405,7 +410,7 @@ function render(){
   ${st.note?`<p class="note">${esc(st.note)}</p>`:`<p class="note">Thank you for asking Studio Dúchas to help with your project. This quote sets out what's included and what it will cost.</p>`}
   <h2>Your quote</h2>
   <table><tr><th>Item</th><th class="a">Fee</th></tr>${rows}</table>
-  <p class="small">No VAT is charged. The fee is fixed for the work described. Any extra work is agreed with you in writing first, at ${cash(hourly())} an hour. ${DATA.tierNote[tier]}${tier==="f" && VISUAL_JOBS.some(id=>st.sel[id]) ? " "+DATA.tierNote.v : ""}</p>
+  <p class="small">${roi && cur==="GBP" ? "All amounts are in pounds sterling (£). " : ""}No VAT is charged. The fee is fixed for the work described. Any extra work is agreed with you in writing first, at ${cash(hourly())} an hour. ${DATA.tierNote[tier]}${tier==="f" && VISUAL_JOBS.some(id=>st.sel[id]) ? " "+DATA.tierNote.v : ""}</p>
   ${bc && bc.show ? `<div class="offer"><div class="k">Rough build cost</div><p style="margin:4px 0;font-family:Fraunces,serif;font-size:20px">${esc(bc.range)}</p>
   <p class="small" style="color:inherit;margin:0">${bcText(bc).map(esc).join(" ")}</p></div>` : ""}
   <h2>Payment</h2>
@@ -418,7 +423,7 @@ function render(){
   <p class="small" style="margin-top:6px">Every payment, cash included, gets a written receipt.</p></div>`:""}
   <p class="small">${st.trade?`${up?"The deposit is due before work starts. Other invoices":"Invoices"} are payable within 30 days by bank transfer, made out to your company with your purchase order number if you use one.${up?" Final drawings and images are released once paid.":""}`:"Invoices are payable within 14 days by bank transfer. Final drawings are released once paid."}</p>
   <h2>Not included</h2>
-  <ul class="ni">${(st.trade ? ["Council planning fees, paid directly to the council", ...DATA.notIncluded.slice(1)] : isRoi() ? [DATA.feesRoi, ...DATA.notIncluded.slice(1)] : DATA.notIncluded).map(x=>`<li>${x}</li>`).join("")}</ul>
+  <ul class="ni">${(st.trade ? ["Council planning fees, paid directly to the council", ...DATA.notIncluded.slice(1)] : roi ? [DATA.feesRoi, ...DATA.notIncluded.slice(1)] : DATA.notIncluded).map(x=>`<li>${x}</li>`).join("")}</ul>
   <h2>Next steps</h2>
   <p class="small" style="font-size:14px;color:inherit">To go ahead, reply to confirm and we'll send ${st.trade ? (up?"the business terms and the first invoice":"the business terms") : "the terms of engagement and the first invoice"}. This quote is valid until ${until}.</p>
   <p class="sign">Kind regards,<br>${SIGNHTML()}<br><span class="small">Architectural design · hello@studioduchas.com · studioduchas.com</span></p>
@@ -426,7 +431,7 @@ function render(){
 
   drawBc();
   linkBack(st, total);
-  const sum = {ref:st.ref, cur, fx, trade:st.trade, acct:st.acct, co:st.trade?st.co:"", client:st.client, email:st.email, addr:st.addr, project:st.project, site:st.site, upfront:st.upfront===""?50:+st.upfront, offFull:st.offFull, offCash:st.offCash, total, lines:lines.map(l=>({name:l.name, amt:l.amt, stages:l.stages?l.stages.map(x=>({name:x.name, amt:x.p})):undefined})), disc:calc().disc};
+  const sum = {ref:st.ref, cur, fx, roi, trade:st.trade, acct:st.acct, co:st.trade?st.co:"", client:st.client, email:st.email, addr:st.addr, project:st.project, site:st.site, upfront:st.upfront===""?50:+st.upfront, offFull:st.offFull, offCash:st.offCash, total, lines:lines.map(l=>({name:l.name, amt:l.amt, stages:l.stages?l.stages.map(x=>({name:x.name, amt:x.p})):undefined})), disc:calc().disc};
   keepQuote(st, total, sum);
   LS.setItem("sdq-current", JSON.stringify(st));
   LS.setItem("sdq-summary", JSON.stringify(sum));

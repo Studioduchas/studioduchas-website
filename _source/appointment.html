@@ -251,7 +251,7 @@ function render(){
    <tr><td>Payment</td><td>${up?`${up}% (${cash(total*up/100)}) on acceptance, before work starts; ${100-up}% (${cash(total*(100-up)/100)}) on completion`:`${cash(total)}, invoiced on completion`}${s.biz?`. ${up?"The final invoice is":"Payment is"} due within 30 days`:""}</td></tr>
    <tr><td>Extra work</td><td>${hourly()} an hour, always agreed with you in writing first</td></tr>
    <tr><td>Travel</td><td>Included within 15 miles of Derry; ${mile()} a mile beyond</td></tr>
-   <tr><td>VAT</td><td>No VAT is charged</td></tr>
+   <tr><td>VAT</td><td>No VAT is charged${quote && quote.roi && cur()==="GBP" ? ". All amounts are in pounds sterling (£)" : ""}</td></tr>
   </table>
   <h2>Not included</h2>
   <ul class="ni">${NOT_INCLUDED.map(x=>`<li>${x}</li>`).join("")}</ul>
@@ -323,7 +323,7 @@ function renderVO(s, ref, total, up, me, rows, missing){
    ${s.time?`<tr><td>Turnaround</td><td>${esc(s.time)}</td></tr>`:""}
    <tr><td>What we need from you</td><td>${esc(s.vInfo)}</td></tr>
    <tr><td>Payment</td><td>${pay}</td></tr>
-   <tr><td>VAT</td><td>No VAT is charged</td></tr>
+   <tr><td>VAT</td><td>No VAT is charged${quote && quote.roi && cur()==="GBP" ? ". All amounts are in pounds sterling (£)" : ""}</td></tr>
   </table>
   <h2>Terms</h2>
   <div class="terms"><ol>${VT.map(t=>`<li>${t}</li>`).join("")}</ol></div>
