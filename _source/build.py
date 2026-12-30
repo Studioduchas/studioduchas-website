@@ -509,6 +509,28 @@ def stage_details(name):
 def prow(name, note, founding, standard):
     return f'<div class="prow"><div><h3>{name}</h3><p class="muted">{note}</p>{stage_line(name)}</div><div class="pp"><span class="from">from</span><span class="now">£{founding}</span><span class="was">standard from £{standard}</span></div></div>' + stage_details(name)
 
+# Summary table near the top of the pricing page. Prices come from feeguide.PACKAGES, so they always match the breakdowns below it.
+GLANCE = [("ext1", "Single-storey extension or dormer", "extensions"), ("ext2", "Two-storey extension", "extensions"), ("newhome", "New or replacement house", "planning")]
+def glance_table():
+    import feeguide, sketches
+    pk = {p[0]: p[3] for p in feeguide.PACKAGES}
+    notes = ["We visit, listen and look at what the site allows. Extensions include a measured survey",
+             "Hand-sketched options, a meeting to choose one, and a round of changes",
+             "Plans, elevations and sections, with site and location plans",
+             "We fill in the forms, submit, and deal with the council until a decision"]
+    r = lambda k: f'role="{k}"'
+    head = "".join(f'<th scope="col" {r("columnheader")}><span class="gsk">{sketches.SKETCHES[i]()}</span><span class="gn">{n}</span></th>' for i, n, _ in GLANCE)
+    total = "".join(f'<td {r("cell")}><span class="from">from</span><span class="now">£{sum(s[1] for s in pk[i]):,}</span><span class="was">standard from £{sum(s[2] for s in pk[i]):,}</span></td>' for i, _, _ in GLANCE)
+    rows = "".join(f'<tr {r("row")}><th scope="row" {r("rowheader")}>{n}<span>{notes[k]}</span></th>' + "".join(f'<td {r("cell")}>£{pk[i][k][1]:,}</td>' for i, _, _ in GLANCE) + "</tr>" for k, n in enumerate(STAGE_NAMES))
+    extra = f'<tr {r("row")}><th scope="row" {r("rowheader")}>One concept visual<span>A picture of your design, part of the 2027 launch offer</span></th>' + f'<td {r("cell")}>Free</td>' * 3 + "</tr>"
+    links = f'<tr class="glink" {r("row")}><td {r("cell")}></td>' + "".join(f'<td {r("cell")}><a class="link" href="#{a}" aria-label="{n}: see what\'s included">See details</a></td>' for _, n, a in GLANCE) + "</tr>"
+    return f'''<section class="glance" id="at-a-glance"><div class="wrap">
+  <div class="stack-sm"><span class="eyebrow">At a glance</span><h2>Our main jobs, side by side</h2></div>
+  <table class="gt" {r("table")}><thead {r("rowgroup")}><tr {r("row")}><td {r("cell")}></td>{head}</tr></thead>
+  <tbody {r("rowgroup")}><tr class="gtot" {r("row")}><th scope="row" {r("rowheader")}>The whole job<span>From first visit to council decision</span></th>{total}</tr>{rows}{extra}{links}</tbody></table>
+  <p class="muted gnote">Sketches are illustrative. All prices are starting points, and new house prices are for homes up to about 200 m². Each planning application also needs a £60 official map, and the council charges its own planning fee. <a href="#costs">See what else to budget for</a>.</p>
+</div></section>'''
+
 FEE_LINK = ("" if os.environ.get("INLINE_STAGES", "1") == "1" else '<p><a class="link" href="fee-guide.html">See what\'s included at each stage</a></p>') if os.environ.get("FEE_GUIDE", "1") == "1" else ""
 pricing = f'''
 <section class="hero" style="padding-bottom:24px"><div class="wrap stack">
@@ -518,6 +540,7 @@ pricing = f'''
 <section style="padding-top:8px;padding-bottom:8px"><div class="wrap">
   <div class="founding"><span class="eyebrow">2027 launch offer</span><p><strong>The studio is new, so every project booked before the end of 2027 gets launch prices,</strong> shown below. Extensions, dormers, full planning and reserved matters also include one free concept visual of your design.</p></div>
 </div></section>
+{glance_table()}
 <section><div class="wrap">
   <div class="pgroup" id="consult"><span class="eyebrow">Start here</span><h2>Consultations</h2>
     <div class="prow"><div><h3>Intro call · 30 minutes</h3><p class="muted">A relaxed chat about your site and ideas, and which service fits.</p></div><div class="pp"><span class="now">Free</span></div></div>

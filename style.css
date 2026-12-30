@@ -316,3 +316,41 @@ details.stages .pp .now{font-size:22px}
 .hero-slate .lead{color:var(--lime);opacity:.9;max-width:52ch}
 .hero-slate .btn.ghost{color:var(--lime);border-color:var(--lime)}
 .hero-slate .btn.ghost:hover{background:var(--lime);color:var(--slate)}
+
+/* pricing: jobs side by side */
+.glance{padding-bottom:0}
+.gt{width:100%;border-collapse:collapse;margin-top:20px;table-layout:fixed}
+.gt thead td,.gt tbody th{width:31%}
+.gt th,.gt td{text-align:left;font-weight:400;vertical-align:top;padding:16px 0 16px 28px}
+.gt th[scope=row],.gt thead td{padding-left:0}
+.gt thead th{vertical-align:bottom;padding-bottom:18px}
+.gt .gsk{display:block;max-width:270px;margin-bottom:14px}
+.gt .gsk svg{width:100%;height:auto}
+.gt .gn{font-family:var(--serif);font-size:22px;line-height:1.2;display:block;text-wrap:balance;min-height:2.4em}
+.gt tbody th{font-weight:600}
+.gt tbody th span{display:block;font-weight:400;font-size:15px;line-height:1.45;color:var(--muted);margin-top:2px}
+.gt tbody tr{border-top:1px solid var(--line)}
+.gt tbody td{font-size:19px;font-variant-numeric:lining-nums tabular-nums}
+.gt .gtot{background:var(--slate);color:var(--lime);border:0}
+.gt .gtot th{padding-left:20px;font-size:19px}
+.gt .gtot th span,.gt .gtot .from,.gt .gtot .was{color:var(--lime)}
+.gt .gtot td span{display:block}
+.gt .gtot .from{font-size:14px;line-height:1.2}
+.gt .gtot .now{font-family:var(--serif);font-size:36px;line-height:1.15}
+.gt .gtot .was{font-size:14px}
+.gt .gtot+tr{border-top:0}
+.gnote{font-size:15px;max-width:76ch;margin-top:12px}
+@media (max-width:760px){
+  .gt,.gt thead,.gt tbody{display:block}
+  .gt tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:12px;padding:14px 0}
+  .gt th,.gt td,.gt th[scope=row],.gt thead td,.gt tbody th{width:auto;padding:0}
+  .gt thead td,.gt .glink td:first-child{display:none}
+  .gt thead tr{align-items:end;padding-bottom:12px}
+  .gt .gsk{margin-bottom:8px}
+  .gt .gn{font-size:16px;min-height:3.6em}
+  .gt tbody th{grid-column:1/-1;margin-bottom:6px}
+  .gt .gtot{margin:0 -12px;padding:14px 12px}
+  .gt .gtot th{padding:0}
+  .gt .gtot .now{font-size:28px}
+  .gt .gtot .was{font-size:13px;line-height:1.3}
+}
