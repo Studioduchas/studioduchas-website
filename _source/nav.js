@@ -47,10 +47,10 @@
   const saved = k => { try { return JSON.parse(localStorage.getItem(k)); } catch(e) { return null; } };
   const cents = n => Math.round((+n||0)*100)/100;
   const cash = window.sdMoney = {
-    rate: () => { const r = +saved("sdm-fx"); return r > 0.5 && r < 3 ? r : 1.2; },
+    rate: () => { const r = +saved("sdm-fx"); return r > 0.5 && r < 3 ? r : 1.25; },
     sym: c => c === "EUR" ? "€" : "£",
-    /* A set £ price in €, rounded up: to the next €5, or the next €1 for small ones such as the hourly rate */
-    price: (n, fx) => { const v = cents(n*fx); return v >= 50 ? Math.ceil(v/5)*5 : Math.ceil(v); },
+    /* A set £ price in €, to the nearest €5 (nearest €1 below €50, so a small charge never rounds away) */
+    price: (n, fx) => { const v = cents(n*fx); return v >= 50 ? Math.round(v/5)*5 : Math.round(v); },
     cents,
     fmt: (n, c, dp) => { n = cents(n); return (n < 0 ? "−" : "") + cash.sym(c) + Math.abs(n).toLocaleString("en-GB", {minimumFractionDigits: dp ?? (n % 1 ? 2 : 0), maximumFractionDigits: 2}); },
     ofQuote: q => ({cur: (q.sum && q.sum.cur) || (q.state && q.state.cur) || "GBP", fx: (q.sum && q.sum.fx) || (q.state && q.state.fx) || cash.rate()}),
