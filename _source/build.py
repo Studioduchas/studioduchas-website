@@ -498,19 +498,28 @@ def stage_line(name):
     covered = ", ".join(STAGE_NAMES[i - 1] for i in cov)
     return f'<ol class="sline" aria-label="Stages included: {covered}">{items}<li class="end"><span class="dot"></span><span class="lbl">Council decision</span></li></ol>'
 
+def stage_rows(stages):
+    return "".join(f'<div class="stg"><span class="sn">Stage {i}</span><div><h4>{n}</h4><ul>{"".join(f"<li>{x}</li>" for x in inc)}</ul></div><div class="pp"><span class="now">£{a:,}</span><span class="was">standard £{b:,}</span></div></div>' for i, (n, a, b, inc) in enumerate(stages, 1))
+
+def fold(pid, title, hint, price, body):
+    """One tap-to-open row on the pricing page; its name and lowest price stay visible while closed."""
+    return f'<details class="pfold" id="{pid}"><summary><h3>{title}</h3><span class="pfh">{hint}</span><span class="pr">{price}</span></summary><div class="pbody">{body}</div></details>'
+
 def stage_details(name):
     import feeguide
     pid = STAGE_MAP.get(name)
     if not (INLINE_STAGES and pid): return ""
     stages = next(p[3] for p in feeguide.PACKAGES if p[0] == pid)
-    rows = "".join(f'<div class="stg"><span class="sn">Stage {i}</span><div><h4>{n}</h4><ul>{"".join(f"<li>{x}</li>" for x in inc)}</ul></div><div class="pp"><span class="now">£{a:,}</span><span class="was">standard £{b:,}</span></div></div>' for i, (n, a, b, inc) in enumerate(stages, 1))
+    rows = stage_rows(stages)
     return f'<details class="stages"><summary>See the stage breakdown</summary>{rows}</details>'
 
 def prow(name, note, founding, standard):
     return f'<div class="prow"><div><h3>{name}</h3><p class="muted">{note}</p>{stage_line(name)}</div><div class="pp"><span class="from">from</span><span class="now">£{founding}</span><span class="was">standard from £{standard}</span></div></div>' + stage_details(name)
 
 # Summary table near the top of the pricing page. Prices come from feeguide.PACKAGES, so they always match the breakdowns below it.
-GLANCE = [("ext1", "Single-storey extension or dormer", "extensions"), ("ext2", "Two-storey extension", "extensions"), ("newhome", "New or replacement house", "planning")]
+GLANCE = [("ext1", "Single-storey extension or dormer", "Survey, existing and proposed plans, elevations and sections, site and location plans."),
+          ("ext2", "Two-storey extension", "Survey, existing and proposed plans, elevations and sections, site and location plans, for a two-storey addition."),
+          ("newhome", "New or replacement house", "Survey of any existing building, full plans, elevations, sections, site layout and a design statement, for homes up to about 200 m².")]
 def glance_table():
     import feeguide, sketches
     pk = {p[0]: p[3] for p in feeguide.PACKAGES}
@@ -523,12 +532,14 @@ def glance_table():
     total = "".join(f'<td {r("cell")}><span class="from">from</span><span class="now">£{sum(s[1] for s in pk[i]):,}</span><span class="was">standard from £{sum(s[2] for s in pk[i]):,}</span></td>' for i, _, _ in GLANCE)
     rows = "".join(f'<tr {r("row")}><th scope="row" {r("rowheader")}>{n}<span>{notes[k]}</span></th>' + "".join(f'<td {r("cell")}>£{pk[i][k][1]:,}</td>' for i, _, _ in GLANCE) + "</tr>" for k, n in enumerate(STAGE_NAMES))
     extra = f'<tr {r("row")}><th scope="row" {r("rowheader")}>One concept visual<span>A picture of your design, part of the 2027 launch offer</span></th>' + f'<td {r("cell")}>Free</td>' * 3 + "</tr>"
-    links = f'<tr class="glink" {r("row")}><td {r("cell")}></td>' + "".join(f'<td {r("cell")}><a class="link" href="#{a}" aria-label="{n}: see what\'s included">See details</a></td>' for _, n, a in GLANCE) + "</tr>"
-    return f'''<section class="glance" id="at-a-glance"><div class="wrap">
+    inc = "".join(fold("inc-" + i, n, "", "", f'<p class="muted">{d}</p>' + stage_rows(pk[i])) for i, n, d in GLANCE)
+    return f'''<section class="glance" id="at-a-glance"><div class="wrap" id="extensions"><span id="planning"></span>
   <div class="stack-sm"><span class="eyebrow">At a glance</span><h2>Our main jobs, side by side</h2></div>
   <table class="gt" {r("table")}><thead {r("rowgroup")}><tr {r("row")}><td {r("cell")}></td>{head}</tr></thead>
-  <tbody {r("rowgroup")}><tr class="gtot" {r("row")}><th scope="row" {r("rowheader")}>The whole job<span>From first visit to council decision</span></th>{total}</tr>{rows}{extra}{links}</tbody></table>
+  <tbody {r("rowgroup")}><tr class="gtot" {r("row")}><th scope="row" {r("rowheader")}>The whole job<span>From first visit to council decision</span></th>{total}</tr>{rows}{extra}</tbody></table>
   <p class="muted gnote">Sketches are illustrative. All prices are starting points, and new house prices are for homes up to about 200 m². Each planning application also needs a £60 official map, and the council charges its own planning fee. <a href="#costs">See what else to budget for</a>.</p>
+  <h3 class="ginc">What each job includes</h3>
+  <div class="pfolds small">{inc}</div>
 </div></section>'''
 
 FEE_LINK = ("" if os.environ.get("INLINE_STAGES", "1") == "1" else '<p><a class="link" href="fee-guide.html">See what\'s included at each stage</a></p>') if os.environ.get("FEE_GUIDE", "1") == "1" else ""
@@ -541,38 +552,37 @@ pricing = f'''
   <div class="founding"><span class="eyebrow">2027 launch offer</span><p><strong>The studio is new, so every project booked before the end of 2027 gets launch prices,</strong> shown below. Extensions, dormers, full planning and reserved matters also include one free concept visual of your design.</p></div>
 </div></section>
 {glance_table()}
-<section><div class="wrap">
-  <div class="pgroup" id="consult"><span class="eyebrow">Start here</span><h2>Consultations</h2>
+<section class="pmore"><div class="wrap">
+  <div class="stack-sm"><span class="eyebrow">Everything else</span><h2>Other services</h2><p class="muted">Tap a service to see its prices.</p></div>
+  <div class="pfolds">
+  <details class="pfold" id="consult"><summary><h3>Consultations</h3><span class="pfh">Intro call, design consultation, site check</span><span class="pr">first call free</span></summary><div class="pbody">
     <div class="prow"><div><h3>Intro call · 30 minutes</h3><p class="muted">A relaxed chat about your site and ideas, and which service fits.</p></div><div class="pp"><span class="now">Free</span></div></div>
     <div class="prow"><div><h3>Design consultation · 1 hour</h3><p class="muted">A focused hour by video or on site: options sketched together and clear next steps. Already have plans? Bring them for a second opinion. The fee comes off your first invoice if you go ahead with a project.</p></div><div class="pp"><span class="now">£95</span></div></div>
     {prow("Site check", "For a plot you own or are thinking of buying. A site visit, a look at the planning history and policy, and a short written note on what's likely to be acceptable. The fee comes off your outline planning fee if you go ahead.", SITE_CHECK[0], SITE_CHECK[1]).replace('<span class="from">from</span>', "").replace("standard from", "standard")}
-  </div>
-  <div class="pgroup" id="concept"><span class="eyebrow">01</span><h2>Concept Design</h2>
+  </div></details>
+  <details class="pfold" id="concept"><summary><h3>Concept design</h3><span class="pfh">Hand-sketched options and a preferred layout</span><span class="pr">from £325</span></summary><div class="pbody">
     {prow("Concept pack", "Site visit, brief, hand-sketched options and a preferred layout with a short design summary.", "325", "450")}
-  </div>
-  <div class="pgroup" id="planning"><span class="eyebrow">02 · Planning Drawings</span><h2>New Homes</h2>
+  </div></details>
+  <details class="pfold" id="outline"><summary><h3>Outline planning and reserved matters</h3><span class="pfh">For a new house, one step at a time</span><span class="pr">from £395</span></summary><div class="pbody">
     {prow("Outline planning", "Site location and layout plans with an indicative design, to establish the principle of a house on the site.", "395", "650")}
-    {prow("Full planning: one new or replacement house", "Survey of any existing building, full plans, elevations, sections, site layout and a design statement, for homes up to about 200 m².", "1,595", "2,450")}
     {prow("Reserved matters", "Detailed design drawings after outline permission is granted.", "1,295", "1,950")}
-  </div>
-  <div class="pgroup" id="extensions"><span class="eyebrow">02 · Planning Drawings</span><h2>Extensions and alterations</h2>
-    {prow("Single-storey extension or dormer", "Survey, existing and proposed plans, elevations and sections, site and location plans.", "595", "950")}
-    {prow("Two-storey extension", "Survey, existing and proposed plans, elevations and sections, site and location plans, for a two-storey addition.", "795", "1,550")}
+  </div></details>
+  <details class="pfold" id="smaller-jobs"><summary><h3>Smaller jobs and certificates</h3><span class="pfh">Certificate of Lawfulness, loft or garage, work already built, remote drawings</span><span class="pr">from £{REMOTE[0]}</span></summary><div class="pbody">
     {prow("Certificate of Lawfulness", "Drawings and an application asking the council to confirm in writing that your project doesn't need planning permission. For homes in Northern Ireland.", "395", "550")}
-    {prow("Loft or garage conversion", "Survey, existing and proposed plans and elevations, and in Northern Ireland a Certificate of Lawfulness application if planning permission isn't needed. If your loft needs a dormer, see the dormer price above.", "395", "550")}
+    {prow("Loft or garage conversion", "Survey, existing and proposed plans and elevations, and in Northern Ireland a Certificate of Lawfulness application if planning permission isn't needed. If your loft needs a dormer, see the dormer price in the table above.", "395", "550")}
     {prow("Work already built without paperwork", "For homes in Northern Ireland, often before a sale. We draw what was built and prepare the application to put it right, either a Certificate of Lawfulness or retrospective planning permission. The council makes the decision, so approval can't be guaranteed. Building Control approval is separate.", "395", "550")}
     {prow("Remote drawings · no site visit", "For a single-storey extension or dormer. You send your measurements, photos and a rough sketch, and we draw existing and proposed plans and elevations, plus site and location plans, ready for you to submit. Submission and support can be added.", REMOTE[0], REMOTE[1])}
-  </div>
-  <div class="pgroup" id="visuals"><span class="eyebrow">03</span><h2>Architectural Visuals</h2>
+  </div></details>
+  <details class="pfold" id="visuals"><summary><h3>Architectural visuals</h3><span class="pfh">Concept visual, photoreal stills</span><span class="pr">from £125</span></summary><div class="pbody">
     {prow("Concept visual", "A single clear image to test an idea or explain a design.", "125", "175")}
     {prow("Photoreal still", "One high-quality interior or exterior image.", "245", "325")}
     {prow("Set of three photoreal stills", "Three views of the same project, ideal for marketing or approval.", "595", "800")}
-  </div>
-  <div class="pgroup" id="surveys"><span class="eyebrow">04</span><h2>Surveys</h2>
+  </div></details>
+  <details class="pfold" id="surveys"><summary><h3>Surveys</h3><span class="pfh">Measured survey, topographical survey</span><span class="pr">from £{SURVEY[0]}</span></summary><div class="pbody">
     {prow("Measured survey of a house", "A site visit to measure your house, drawn up as existing floor plans and elevations, sent as PDF. For a typical house up to about 150 m². Already included in every extension and Certificate of Lawfulness job, except remote drawings.", SURVEY[0], SURVEY[1])}
     <div class="prow"><div><h3>Topographical survey · add-on</h3><p class="muted">Can be added to any service above. We arrange a site survey with a local surveyor and check it before we design from it. The price depends on the site and project.</p></div><div class="pp"><span class="now" style="font-size:22px">Priced at quote</span></div></div>
-  </div>
-  <div class="pgroup" id="interior"><span class="eyebrow">05</span><h2>Interior Plans</h2>
+  </div></details>
+  <details class="pfold" id="interior"><summary><h3>Interior plans</h3><span class="pfh">Layout, lighting and M&amp;E plans</span><span class="pr">from £{LIGHTING[0]}</span></summary><div class="pbody">
     <p class="muted" style="margin:0 0 20px">For a home up to about 150 m². Order one on its own or add it to any project. We need a floor plan to draw on: send us yours, or add a measured survey.</p>
     {prow("Layout plan", "Two or three furnished floor plan options for rearranging the inside of your home, such as an open-plan kitchen, a new bathroom or a reworked upstairs. Your chosen option is then drawn up with dimensions. No planning application needed.", LAYOUT[0], LAYOUT[1])}
     {prow("Lighting plan", "Your floor plan with the position of every light, switch and dimmer, and a key to the type of fitting.", LIGHTING[0], LIGHTING[1])}
@@ -580,18 +590,30 @@ pricing = f'''
     {prow("Lighting and M&amp;E plans together", "Both plans for the same home, checked against each other.", LIGHT_MEP[0], LIGHT_MEP[1])}
     {prow("Full interior set", "Layout, lighting and M&amp;E plans together, for less than buying them separately.", INTERIOR[0], INTERIOR[1])}
     <p class="muted" style="font-size:14px;margin-top:16px">Lighting and M&amp;E plans show positions only. They don't include circuit design, heat-loss or load calculations, or certificates, which come from your electrician or heating engineer.</p>
+  </div></details>
   </div>
 </div></section>
+<script>
+(function(){{
+  function show(){{ var d = location.hash && document.getElementById(location.hash.slice(1)); if (d && d.matches("details.pfold")) {{ d.open = true; d.scrollIntoView(); }} }}
+  addEventListener("hashchange", show); show();
+  document.addEventListener("click", function(e){{ var a = e.target.closest('a[href*="#"]'); if (a && a.hash && a.hash === location.hash) setTimeout(show, 0); }});
+  var shut = [];
+  addEventListener("beforeprint", function(){{ shut = [].slice.call(document.querySelectorAll("details.pfold:not([open]),details.cfold:not([open])")); shut.forEach(function(d){{ d.open = true; }}); }});
+  addEventListener("afterprint", function(){{ shut.forEach(function(d){{ d.open = false; }}); }});
+}})();
+</script>
 <section class="band-paper" id="costs"><div class="wrap">
   <div class="stack" style="max-width:640px"><span class="eyebrow">Good to know</span><h2>What your fee covers, and what else to budget for</h2></div>
   <div class="costs">
-    <div class="stack-sm"><h3>Included in the fee</h3>
-      <ul class="ticks"><li>A fixed quote in writing before work starts</li><li>One round of changes on each stage</li><li>Drawings sent as PDF, ready to submit or print</li><li>Travel within 15 miles of Derry</li><li>One free concept visual of your design with an extension, dormer, full planning or reserved matters job (not remote drawings)</li></ul></div>
-    <div class="stack-sm"><h3>Added to your quote if needed</h3>
-      <ul class="ticks"><li>Official map and licence for the site location plan (Ordnance Survey, or Tailte Éireann in Donegal): £{OS_MAP} on every planning application</li><li>Topographical survey, sourced through the studio: priced in your quote, as it depends on the site and project</li><li>Travel beyond 15 miles of Derry: 45p a mile</li><li>Extra work beyond the quote: £40 an hour, always agreed with you first</li><li>Building Regulations drawings, if you want them: discussed and quoted case by case</li></ul></div>
-    <div class="stack-sm"><h3>Paid separately, to others</h3>
-      <ul class="ticks no"><li>The council's planning fee, paid to the council: £347 for a householder application in Northern Ireland and about £174 for a Certificate of Lawfulness for a planned extension. For a new home it depends on the application and site</li><li>A structural engineer, if the design needs one</li><li>Your electrician and heating engineer, who design, install and certify their own work</li><li>Surveys and reports the site may need, such as a tree, bat or drainage survey</li><li>Building control fees, if your project needs Building Regulations approval</li></ul></div>
+    <details class="cfold" open><summary><h3>Included in the fee</h3></summary>
+      <ul class="ticks"><li>A fixed quote in writing before work starts</li><li>One round of changes on each stage</li><li>Drawings sent as PDF, ready to submit or print</li><li>Travel within 15 miles of Derry</li><li>One free concept visual of your design with an extension, dormer, full planning or reserved matters job (not remote drawings)</li></ul></details>
+    <details class="cfold" open><summary><h3>Added to your quote if needed</h3></summary>
+      <ul class="ticks"><li>Official map and licence for the site location plan (Ordnance Survey, or Tailte Éireann in Donegal): £{OS_MAP} on every planning application</li><li>Topographical survey, sourced through the studio: priced in your quote, as it depends on the site and project</li><li>Travel beyond 15 miles of Derry: 45p a mile</li><li>Extra work beyond the quote: £40 an hour, always agreed with you first</li><li>Building Regulations drawings, if you want them: discussed and quoted case by case</li></ul></details>
+    <details class="cfold" open><summary><h3>Paid separately, to others</h3></summary>
+      <ul class="ticks no"><li>The council's planning fee, paid to the council: £347 for a householder application in Northern Ireland and about £174 for a Certificate of Lawfulness for a planned extension. For a new home it depends on the application and site</li><li>A structural engineer, if the design needs one</li><li>Your electrician and heating engineer, who design, install and certify their own work</li><li>Surveys and reports the site may need, such as a tree, bat or drainage survey</li><li>Building control fees, if your project needs Building Regulations approval</li></ul></details>
   </div>
+  <script>if (matchMedia("(max-width:900px)").matches) document.querySelectorAll(".cfold").forEach(function(d){{ d.open = false; }});</script>
   <p class="muted" style="font-size:14px;margin-top:28px">Everything we charge is listed on your written quote, and the quote is fixed. We'll tell you early on which of the "paid separately" costs your project is likely to need. Payment: 50% to start, 50% on completion. No VAT is charged on Northern Ireland projects. For Donegal, your written quote will confirm whether VAT applies.</p>
 </div></section>
 <section id="faq"><div class="wrap" style="max-width:820px">
